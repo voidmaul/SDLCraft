@@ -20,6 +20,7 @@ import SdlcRoadmap from "./components/SdlcRoadmap";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AudioProvider } from "./context/AudioContext";
 import { useAudio } from "./hooks/useAudio";
+import { observeLazySections } from "./utils/sectionObserver";
 
 // Section di bawah lipat layar dimuat secara lazy agar bundle awal ringan.
 const ModelComparison = lazy(() => import("./components/ModelComparison"));
@@ -76,28 +77,12 @@ function Navbar() {
     );
 
     const sections: NavSection[] = ["roadmap", "comparison", "quiz"];
-    const observed = new Set<string>();
-    const observeSections = () => {
-      sections.forEach((id) => {
-        if (observed.has(id)) return;
-        const el = document.getElementById(id);
-        if (el) {
-          observer.observe(el);
-          observed.add(id);
-        }
-      });
-    };
-    observeSections();
-
-    // Section comparison & quiz dimuat lazy; amati DOM agar section yang
-    // baru muncul tetap terdaftar di IntersectionObserver navigasi.
-    const mutationObserver = new MutationObserver(observeSections);
-    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    const disconnectLazyObserver = observeLazySections(sections, observer);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      disconnectLazyObserver();
       observer.disconnect();
-      mutationObserver.disconnect();
     };
   }, []);
 
