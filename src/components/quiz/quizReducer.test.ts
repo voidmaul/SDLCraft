@@ -88,12 +88,16 @@ describe("quizReducer", () => {
     expect(state.quizState).toBe("summary");
   });
 
-  it("REVIEW hanya dari summary; RETRY kembali ke idle bersih", () => {
+  it("REVIEW hanya dari summary; BACK_TO_SUMMARY kembali ke summary; RETRY kembali ke idle bersih", () => {
     const active = quizReducer(initialQuizState, { type: "START" });
     expect(quizReducer(active, { type: "REVIEW" })).toBe(active);
+    expect(quizReducer(active, { type: "BACK_TO_SUMMARY" })).toBe(active);
     const summary: QuizSessionState = { ...active, quizState: "summary" };
+    expect(quizReducer(summary, { type: "BACK_TO_SUMMARY" })).toBe(summary);
     const review = quizReducer(summary, { type: "REVIEW" });
     expect(review.quizState).toBe("review");
+    const backToSummary = quizReducer(review, { type: "BACK_TO_SUMMARY" });
+    expect(backToSummary).toEqual({ ...review, quizState: "summary" });
     expect(quizReducer(review, { type: "RETRY" })).toEqual(initialQuizState);
   });
 

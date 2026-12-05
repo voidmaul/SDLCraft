@@ -17,6 +17,7 @@ export type QuizAction =
   | { type: "SUBMIT"; questionId: number; phaseId: string; correctOptionId: string }
   | { type: "NEXT"; totalQuestions: number }
   | { type: "REVIEW" }
+  | { type: "BACK_TO_SUMMARY" }
   | { type: "RETRY" }
   | { type: "RETRY_CURRENT" };
 
@@ -74,6 +75,10 @@ export function quizReducer(state: QuizSessionState, action: QuizAction): QuizSe
     case "REVIEW":
       if (state.quizState !== "summary") return state;
       return { ...state, quizState: "review" };
+
+    case "BACK_TO_SUMMARY":
+      if (state.quizState !== "review") return state;
+      return { ...state, quizState: "summary" };
 
     case "RETRY":
       return initialQuizState;

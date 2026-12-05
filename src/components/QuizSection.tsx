@@ -170,6 +170,7 @@ export default function QuizSection({
 
   const handleNext = () => dispatch({ type: "NEXT", totalQuestions });
   const handleReview = () => dispatch({ type: "REVIEW" });
+  const handleBackToSummary = () => dispatch({ type: "BACK_TO_SUMMARY" });
   const handleRetry = () => dispatch({ type: "RETRY" });
   const handleRetryCurrent = () => dispatch({ type: "RETRY_CURRENT" });
 
@@ -509,7 +510,12 @@ export default function QuizSection({
           {/* ── REVIEW ── */}
           {quizState === "review" && (
             <div className="p-6">
-              <ReviewScreen answers={answers} onRetry={handleRetry} />
+              <ReviewScreen
+                answers={answers}
+                onBackToSummary={handleBackToSummary}
+                onRetry={handleRetry}
+                onFocusPhase={onFocusPhase}
+              />
             </div>
           )}
         </div>

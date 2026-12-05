@@ -1,5 +1,5 @@
 import { m } from "framer-motion";
-import { CheckCircle2, XCircle, RefreshCw } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, RefreshCw } from "lucide-react";
 import { quizQuestions, getQuizPhaseLabel } from "../../data/quizData";
 import { OptionButton } from "./OptionButton";
 import { FeedbackCard } from "./FeedbackCard";
@@ -7,21 +7,51 @@ import type { AnswerRecord } from "../../utils/scoreBadge";
 
 interface ReviewScreenProps {
   answers: AnswerRecord[];
+  onBackToSummary: () => void;
   onRetry: () => void;
+  onFocusPhase?: (phaseId: string) => void;
 }
 
-export function ReviewScreen({ answers, onRetry }: ReviewScreenProps) {
+function ReviewActions({
+  onBackToSummary,
+  onRetry,
+}: {
+  onBackToSummary: () => void;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        onClick={onBackToSummary}
+        className="flex items-center gap-1.5 text-xs sm:text-sm font-black text-brand-dark bg-brand-yellow border-2 border-brand-dark px-3 py-1.5 rounded-lg shadow-neo-sm hover:shadow-neo transition-all"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+        Kembali ke Ringkasan
+      </button>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 bg-white border-2 border-slate-200 hover:border-slate-900 px-3 py-1.5 rounded-lg transition-all"
+      >
+        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+        Coba Lagi
+      </button>
+    </div>
+  );
+}
+
+export function ReviewScreen({
+  answers,
+  onBackToSummary,
+  onRetry,
+  onFocusPhase,
+}: ReviewScreenProps) {
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-black text-lg text-slate-900">Review Pembahasan</h3>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-slate-900 border border-slate-200 hover:border-slate-900 px-3 py-1.5 rounded-lg transition-all"
-        >
-          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Coba Lagi
-        </button>
+        <ReviewActions onBackToSummary={onBackToSummary} onRetry={onRetry} />
       </div>
       {answers.map((record, i) => {
         const q = quizQuestions.find((item) => item.id === record.questionId);
@@ -71,11 +101,18 @@ export function ReviewScreen({ answers, onRetry }: ReviewScreenProps) {
                 question={q}
                 selectedOptionId={record.selectedOptionId}
                 isCorrect={record.isCorrect}
+                phaseId={q.phase}
+                hint={q.hint}
+                onFocusPhase={onFocusPhase}
               />
             </div>
           </m.div>
         );
       })}
+
+      <div className="pt-2 border-t-2 border-slate-100 flex justify-end">
+        <ReviewActions onBackToSummary={onBackToSummary} onRetry={onRetry} />
+      </div>
     </div>
   );
 }
