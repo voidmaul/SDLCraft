@@ -119,6 +119,7 @@ function DetailPanel({
 }: DetailPanelProps) {
   const [activeTab, setActiveTab] = useState<DetailTab>("overview");
   const [showPracticeAnswer, setShowPracticeAnswer] = useState(false);
+  const [practiceDraft, setPracticeDraft] = useState("");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   // Fallback agar tidak render crash jika ikon belum terdaftar di iconMap
   const Icon: React.ElementType = iconMap[phase.icon] || HelpCircle;
@@ -388,6 +389,23 @@ function DetailPanel({
                 <p className="text-sm text-slate-700 leading-relaxed">{phase.practice.prompt}</p>
               </div>
 
+              <div>
+                <label
+                  htmlFor={`practice-draft-${phase.id}`}
+                  className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5"
+                >
+                  Catatan Jawabanmu (Opsional)
+                </label>
+                <textarea
+                  id={`practice-draft-${phase.id}`}
+                  rows={3}
+                  value={practiceDraft}
+                  onChange={(event) => setPracticeDraft(event.target.value)}
+                  placeholder="Tuliskan poin jawaban atau langkah analisismu sebelum membandingkan dengan contoh jawaban..."
+                  className="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors"
+                />
+              </div>
+
               <button
                 type="button"
                 onClick={() => setShowPracticeAnswer((value) => !value)}
@@ -443,6 +461,7 @@ interface SdlcRoadmapProps {
 export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoadmapProps) {
   const { playChime, playPop } = useAudio();
   const [selectedPhase, setSelectedPhase] = useState<SdlcPhase | null>(null);
+  const detailPanelRef = useRef<HTMLDivElement | null>(null);
   const [learnedPhases, setLearnedPhases] = useState<Set<string>>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -458,13 +477,21 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
     }
   });
 
-  // Deep-link dari kuis: pilih fase yang diminta lalu bersihkan sinyalnya.
+  // Deep-link dari kuis: buka fase yang diminta dan gulir langsung ke panel detail.
   useEffect(() => {
     if (!focusedPhaseId) return;
     const phase = sdlcPhases.find((item) => item.id === focusedPhaseId);
     if (phase) {
       setSelectedPhase(phase);
       onFocusHandled?.();
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const timer = window.setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({
+          behavior: reduce ? "auto" : "smooth",
+          block: "start",
+        });
+      }, 80);
+      return () => window.clearTimeout(timer);
     }
   }, [focusedPhaseId, onFocusHandled]);
 
@@ -584,19 +611,21 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
         </div>
 
         {/* Detail panel */}
-        <AnimatePresence>
-          {selectedPhase && (
-            <DetailPanel
-              key={selectedPhase.id}
-              phase={selectedPhase}
-              isLearned={learnedPhases.has(selectedPhase.id)}
-              nextPhase={nextPhase}
-              onClose={() => setSelectedPhase(null)}
-              onToggleLearned={() => handleToggleLearned(selectedPhase.id)}
-              onNextPhase={handleNextPhase}
-            />
-          )}
-        </AnimatePresence>
+        <div ref={detailPanelRef} className="scroll-mt-20">
+          <AnimatePresence>
+            {selectedPhase && (
+              <DetailPanel
+                key={selectedPhase.id}
+                phase={selectedPhase}
+                isLearned={learnedPhases.has(selectedPhase.id)}
+                nextPhase={nextPhase}
+                onClose={() => setSelectedPhase(null)}
+                onToggleLearned={() => handleToggleLearned(selectedPhase.id)}
+                onNextPhase={handleNextPhase}
+              />
+            )}
+          </AnimatePresence>
+        </div>
 
         {!selectedPhase && (
           <m.p

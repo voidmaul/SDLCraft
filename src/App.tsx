@@ -389,7 +389,6 @@ function MainContent() {
         return;
       }
       setFocusedPhaseId(phaseId);
-      scrollToSection("roadmap");
     },
     [scrollToSection]
   );

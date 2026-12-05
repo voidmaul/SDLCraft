@@ -100,27 +100,33 @@ export function ModelMatcher() {
 
       {/* Action / Result */}
       <div className="px-5 pb-5">
-        {!showResult ? (
-          <m.button
-            type="button"
-            whileHover={{ y: -2 }}
-            whileTap={{ y: 1 }}
-            disabled={answeredCount < totalQ}
-            onClick={() => setShowResult(true)}
-            className={`w-full py-3 rounded-xl border-2 font-black text-sm transition-all
-              ${
-                answeredCount === totalQ
-                  ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
-                  : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
-              }`}
-          >
-            Lihat Rekomendasi Model →
-          </m.button>
-        ) : result ? (
-          <AnimatePresence>
+        <AnimatePresence mode="wait">
+          {!showResult ? (
+            <m.button
+              key="matcher-submit"
+              type="button"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ y: 1 }}
+              disabled={answeredCount < totalQ}
+              onClick={() => setShowResult(true)}
+              className={`w-full py-3 rounded-xl border-2 font-black text-sm transition-all
+                ${
+                  answeredCount === totalQ
+                    ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
+                    : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                }`}
+            >
+              Lihat Rekomendasi Model →
+            </m.button>
+          ) : result ? (
             <m.div
+              key="matcher-result"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
               className={`rounded-xl border-2 p-4 ${
                 result.model === "waterfall"
                   ? "bg-blue-50 border-blue-900"
@@ -224,8 +230,8 @@ export function ModelMatcher() {
                 <RotateCcw className="w-3 h-3" aria-hidden="true" /> Ulangi Matcher
               </button>
             </m.div>
-          </AnimatePresence>
-        ) : null}
+          ) : null}
+        </AnimatePresence>
       </div>
     </div>
   );

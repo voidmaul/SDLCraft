@@ -7,6 +7,8 @@ interface OptionButtonProps {
   selected: boolean;
   answered: boolean;
   isCorrect: boolean;
+  /** Tampilkan sorotan hijau untuk kunci jawaban saat mode review/pembahasan dibuka. */
+  revealCorrect?: boolean;
   onClick?: () => void;
   /** Mode baca-saja: render sebagai elemen statis, bukan tombol. */
   readOnly?: boolean;
@@ -21,6 +23,7 @@ export function OptionButton({
   selected,
   answered,
   isCorrect,
+  revealCorrect = true,
   onClick,
   readOnly = false,
   id,
@@ -32,7 +35,7 @@ export function OptionButton({
   let iconEl: React.ReactNode = null;
 
   if (answered) {
-    if (isCorrect) {
+    if (isCorrect && revealCorrect) {
       containerClass = "bg-emerald-50 border-emerald-900 shadow-neo-green cursor-default";
       labelClass = "bg-emerald-600 text-white border-emerald-700";
       iconEl = <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" aria-hidden="true" />;

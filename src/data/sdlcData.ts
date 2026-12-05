@@ -351,7 +351,7 @@ export const sdlcPhases: SdlcPhase[] = [
       inputs: [
         "SRS & Use Case Specification",
         "Source Code & Build Artifact",
-        "Test Plan Draft / SRS & Use Case Specification",
+        "Test Plan Draft & Acceptance Criteria",
         "Database Schema",
       ],
       outputs: [

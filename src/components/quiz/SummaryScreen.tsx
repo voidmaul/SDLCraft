@@ -284,7 +284,7 @@ export function SummaryScreen({
       {/* Answer map */}
       <div className="mb-6">
         <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-3">Peta Jawaban</p>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
           {answers.map((ans) => (
             <button
               key={ans.questionId}

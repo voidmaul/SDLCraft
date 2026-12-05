@@ -57,6 +57,7 @@ export default function QuizSection({
   const { quizState, currentIndex, selectedOption, answered, answers, streak } = state;
 
   const [bestScore, setBestScore] = useState<number | null>(loadBestScore);
+  const [solutionRevealed, setSolutionRevealed] = useState(false);
 
   // userName: persisted in localStorage
   const [userName, setUserName] = useState<string>(() => {
@@ -117,6 +118,7 @@ export default function QuizSection({
 
   const handleStart = () => {
     if (!isNameValid) return;
+    setSolutionRevealed(false);
     dispatch({ type: "START" });
   };
 
@@ -168,11 +170,25 @@ export default function QuizSection({
     });
   };
 
-  const handleNext = () => dispatch({ type: "NEXT", totalQuestions });
+  const handleNext = () => {
+    setSolutionRevealed(false);
+    dispatch({ type: "NEXT", totalQuestions });
+  };
   const handleReview = () => dispatch({ type: "REVIEW" });
   const handleBackToSummary = () => dispatch({ type: "BACK_TO_SUMMARY" });
-  const handleRetry = () => dispatch({ type: "RETRY" });
-  const handleRetryCurrent = () => dispatch({ type: "RETRY_CURRENT" });
+  const handleRetry = () => {
+    setSolutionRevealed(false);
+    dispatch({ type: "RETRY" });
+  };
+  const handleRetryCurrent = () => {
+    setSolutionRevealed(false);
+    dispatch({ type: "RETRY_CURRENT" });
+  };
+
+  const isCurrentCorrect =
+    Boolean(answered && selectedOption && currentQuestion) &&
+    selectedOption === currentQuestion?.correctOptionId;
+  const canShowSolution = isCurrentCorrect || solutionRevealed;
 
   return (
     <section id="quiz" className="py-14 sm:py-20 px-4 bg-slate-50">
@@ -263,77 +279,84 @@ export default function QuizSection({
                 </ul>
               </div>
 
-              {/* ── Name Input ── */}
-              <div className="max-w-sm mx-auto mb-5 sm:mb-7 text-left">
-                <label
-                  htmlFor="quiz-user-name"
-                  className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2"
-                >
-                  Masukkan Nama Kamu untuk mendapatkan Badge!
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <User className="w-4 h-4 text-slate-500" aria-hidden="true" />
-                  </span>
-                  <input
-                    id="quiz-user-name"
-                    type="text"
-                    value={userName}
-                    onChange={(e) => handleUserNameChange(e.target.value)}
-                    placeholder="Contoh: Budi Santoso"
-                    maxLength={48}
-                    aria-invalid={userName.length > 0 && !isNameValid}
-                    aria-describedby="quiz-name-feedback"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-900 font-semibold text-sm
-                      placeholder:text-slate-500 placeholder:font-normal
-                      focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30
-                      transition-all"
-                  />
-                </div>
-                <div id="quiz-name-feedback" aria-live="polite">
-                  <AnimatePresence>
-                    {userName.length > 0 && !isNameValid && (
-                      <m.p
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        className="text-xs text-rose-600 font-semibold mt-1.5 flex items-center gap-1"
-                      >
-                        <AlertCircle className="w-3 h-3" aria-hidden="true" />
-                        Nama minimal 2 karakter ya!
-                      </m.p>
-                    )}
-                    {isNameValid && (
-                      <m.p
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        className="text-xs text-emerald-600 font-semibold mt-1.5 flex items-center gap-1"
-                      >
-                        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                        Siap! Badge akan dicetak atas nama <strong>{userName.trim()}</strong>.
-                      </m.p>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {/* Start button: full width on mobile */}
-              <m.button
-                whileHover={isNameValid ? { y: -2, boxShadow: "6px 6px 0px #FFC908" } : {}}
-                whileTap={isNameValid ? { y: 1 } : {}}
-                onClick={handleStart}
-                disabled={!isNameValid}
-                className={`flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-8 py-4 font-black text-sm rounded-xl border-2 shadow-neo transition-all
-                  ${
-                    isNameValid
-                      ? "bg-brand-dark text-brand-yellow border-brand-dark cursor-pointer"
-                      : "bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed shadow-none"
-                  }`}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleStart();
+                }}
               >
-                Mulai Kuis Sekarang
-                <ArrowRight className="w-5 h-5" />
-              </m.button>
+                {/* ── Name Input ── */}
+                <div className="max-w-sm mx-auto mb-5 sm:mb-7 text-left">
+                  <label
+                    htmlFor="quiz-user-name"
+                    className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-2"
+                  >
+                    Masukkan Nama Kamu untuk mendapatkan Badge!
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <User className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                    </span>
+                    <input
+                      id="quiz-user-name"
+                      type="text"
+                      value={userName}
+                      onChange={(e) => handleUserNameChange(e.target.value)}
+                      placeholder="Contoh: Budi Santoso"
+                      maxLength={48}
+                      aria-invalid={userName.length > 0 && !isNameValid}
+                      aria-describedby="quiz-name-feedback"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-900 font-semibold text-sm
+                        placeholder:text-slate-500 placeholder:font-normal
+                        focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30
+                        transition-all"
+                    />
+                  </div>
+                  <div id="quiz-name-feedback" aria-live="polite">
+                    <AnimatePresence>
+                      {userName.length > 0 && !isNameValid && (
+                        <m.p
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          className="text-xs text-rose-600 font-semibold mt-1.5 flex items-center gap-1"
+                        >
+                          <AlertCircle className="w-3 h-3" aria-hidden="true" />
+                          Nama minimal 2 karakter ya!
+                        </m.p>
+                      )}
+                      {isNameValid && (
+                        <m.p
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          className="text-xs text-emerald-600 font-semibold mt-1.5 flex items-center gap-1"
+                        >
+                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                          Siap! Badge akan dicetak atas nama <strong>{userName.trim()}</strong>.
+                        </m.p>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* Start button: full width on mobile */}
+                <m.button
+                  type="submit"
+                  whileHover={isNameValid ? { y: -2, boxShadow: "6px 6px 0px #FFC908" } : {}}
+                  whileTap={isNameValid ? { y: 1 } : {}}
+                  disabled={!isNameValid}
+                  className={`flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-8 py-4 font-black text-sm rounded-xl border-2 shadow-neo transition-all
+                    ${
+                      isNameValid
+                        ? "bg-brand-dark text-brand-yellow border-brand-dark cursor-pointer"
+                        : "bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed shadow-none"
+                    }`}
+                >
+                  Mulai Kuis Sekarang
+                  <ArrowRight className="w-5 h-5" />
+                </m.button>
+              </form>
             </m.div>
           )}
 
@@ -419,6 +442,7 @@ export default function QuizSection({
                           selected={selectedOption === opt.id}
                           answered={answered}
                           isCorrect={opt.id === currentQuestion.correctOptionId}
+                          revealCorrect={canShowSolution}
                           tabIndex={optionTabIndex}
                           onKeyDown={(event) => handleOptionKeyDown(event, index)}
                           onClick={() => handleSelectOption(opt.id)}
@@ -431,9 +455,11 @@ export default function QuizSection({
                     <FeedbackCard
                       question={currentQuestion}
                       selectedOptionId={selectedOption}
-                      isCorrect={selectedOption === currentQuestion.correctOptionId}
+                      isCorrect={isCurrentCorrect}
                       phaseId={currentQuestion.phase}
                       hint={currentQuestion.hint}
+                      showSolution={canShowSolution}
+                      onRevealSolution={() => setSolutionRevealed(true)}
                       onFocusPhase={onFocusPhase}
                     />
                   )}
@@ -441,6 +467,7 @@ export default function QuizSection({
                   <div className="mt-5 flex flex-wrap justify-end gap-2">
                     {!answered ? (
                       <m.button
+                        type="button"
                         whileHover={{ y: -1 }}
                         whileTap={{ y: 1 }}
                         onClick={handleSubmit}
@@ -457,18 +484,22 @@ export default function QuizSection({
                       </m.button>
                     ) : (
                       <>
+                        {!isCurrentCorrect && !solutionRevealed && (
+                          <m.button
+                            type="button"
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            whileHover={{ y: -1 }}
+                            whileTap={{ y: 1 }}
+                            onClick={handleRetryCurrent}
+                            className="flex items-center gap-2 px-4 py-3 bg-white text-slate-700 border-2 border-slate-300 rounded-xl font-bold text-sm hover:border-slate-900 hover:shadow-neo-sm transition-all"
+                          >
+                            <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                            Ulangi soal ini
+                          </m.button>
+                        )}
                         <m.button
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          whileHover={{ y: -1 }}
-                          whileTap={{ y: 1 }}
-                          onClick={handleRetryCurrent}
-                          className="flex items-center gap-2 px-4 py-3 bg-white text-slate-700 border-2 border-slate-300 rounded-xl font-bold text-sm hover:border-slate-900 hover:shadow-neo-sm transition-all"
-                        >
-                          <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                          Ulangi soal ini
-                        </m.button>
-                        <m.button
+                          type="button"
                           initial={{ opacity: 0, scale: 0.9 }}
                           animate={{ opacity: 1, scale: 1 }}
                           whileHover={{ y: -1 }}

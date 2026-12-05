@@ -5,6 +5,9 @@ import App from "./App";
 import ModelComparison from "./components/ModelComparison";
 import QuizSection from "./components/QuizSection";
 import { ReviewScreen } from "./components/quiz/ReviewScreen";
+import { FeedbackCard } from "./components/quiz/FeedbackCard";
+import { OptionButton } from "./components/quiz/OptionButton";
+import { quizQuestions } from "./data/quizData";
 import { AudioProvider } from "./context/AudioContext";
 
 // Smoke test: memastikan seluruh pohon komponen (Navbar, Hero, Roadmap,
@@ -64,5 +67,51 @@ describe("App render smoke test", () => {
     expect(html).toContain("Kembali ke Ringkasan");
     expect(html).toContain("Coba Lagi");
     expect(html).toContain("Lihat materi fase ini");
+  });
+
+  it("hides full solution & green highlight before user reveals key on wrong answer", () => {
+    const q = quizQuestions[0];
+    const wrongOptionId = q.options.find((opt) => opt.id !== q.correctOptionId)!.id;
+
+    const hiddenHtml = renderToString(
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <OptionButton
+            optionId={q.correctOptionId}
+            text="Kunci"
+            selected={false}
+            answered
+            isCorrect
+            revealCorrect={false}
+          />
+          <FeedbackCard
+            question={q}
+            selectedOptionId={wrongOptionId}
+            isCorrect={false}
+            showSolution={false}
+            onRevealSolution={() => {}}
+          />
+        </MotionConfig>
+      </LazyMotion>
+    );
+
+    expect(hiddenHtml).not.toContain("bg-emerald-50");
+    expect(hiddenHtml).toContain("Lihat kunci &amp; pembahasan");
+    expect(hiddenHtml).not.toContain("Pembahasan jawaban benar");
+
+    const revealedHtml = renderToString(
+      <LazyMotion features={domAnimation} strict>
+        <MotionConfig reducedMotion="user">
+          <FeedbackCard
+            question={q}
+            selectedOptionId={wrongOptionId}
+            isCorrect={false}
+            showSolution
+          />
+        </MotionConfig>
+      </LazyMotion>
+    );
+
+    expect(revealedHtml).toContain("Pembahasan jawaban benar");
   });
 });

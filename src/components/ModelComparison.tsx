@@ -6,6 +6,27 @@ import { WaterfallVisualization } from "./comparison/WaterfallVisualization";
 import { AgileVisualization } from "./comparison/AgileVisualization";
 import { ModelMatcher } from "./comparison/ModelMatcher";
 
+const MODEL_CARDS = [
+  {
+    id: "waterfall" as const,
+    label: "Waterfall",
+    icon: Layers,
+    activeBorder: "border-blue-900 shadow-neo-blue",
+    activeHeader: "bg-blue-900 border-blue-900",
+    initialX: -16,
+    renderVisualization: () => <WaterfallVisualization />,
+  },
+  {
+    id: "agile" as const,
+    label: "Agile Scrum",
+    icon: RefreshCw,
+    activeBorder: "border-indigo-900 shadow-neo-blue",
+    activeHeader: "bg-indigo-900 border-indigo-900",
+    initialX: 16,
+    renderVisualization: () => <AgileVisualization />,
+  },
+];
+
 export default function ModelComparison() {
   const [activeModel, setActiveModel] = useState<"waterfall" | "agile">("waterfall");
 
@@ -31,81 +52,67 @@ export default function ModelComparison() {
           </p>
         </m.div>
 
-        {/* Visualizations + Matcher: stack on mobile, side-by-side on lg */}
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8 sm:mb-10">
-          {/* Visualizations col */}
-          <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Waterfall card */}
-            <m.button
-              type="button"
-              initial={{ opacity: 0, x: -16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              onClick={() => setActiveModel("waterfall")}
-              aria-label="Tampilkan penjelasan model Waterfall"
-              aria-pressed={activeModel === "waterfall"}
-              className={`w-full flex flex-col text-left rounded-2xl border-2 cursor-pointer transition-all duration-150 overflow-hidden
-                ${
-                  activeModel === "waterfall"
-                    ? "border-blue-900 shadow-neo-blue"
-                    : "border-slate-200 hover:border-slate-900 hover:shadow-neo-sm"
-                }`}
-            >
-              <div
-                className={`px-4 py-3 flex items-center gap-2 border-b-2 ${
-                  activeModel === "waterfall"
-                    ? "bg-blue-900 border-blue-900"
-                    : "bg-slate-800 border-slate-800"
-                }`}
-              >
-                <Layers className="w-4 h-4 text-white" aria-hidden="true" />
-                <p className="font-black text-sm text-white">Waterfall</p>
-                {activeModel === "waterfall" && (
-                  <span className="ml-auto text-[10px] font-black bg-brand-yellow text-brand-dark px-2 py-0.5 rounded-md">
-                    AKTIF
-                  </span>
-                )}
-              </div>
-              <div className="bg-white">
-                <WaterfallVisualization />
-              </div>
-            </m.button>
+        {/* Visualizations + Notes + Matcher: stack on mobile, side-by-side on lg */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8 sm:mb-10 items-start">
+          {/* Visualizations + active model notes col */}
+          <div className="lg:col-span-3 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {MODEL_CARDS.map((card) => {
+                const CardIcon = card.icon;
+                const isActive = activeModel === card.id;
+                return (
+                  <m.div
+                    key={card.id}
+                    initial={{ opacity: 0, x: card.initialX }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    onClick={() => setActiveModel(card.id)}
+                    className={`w-full flex flex-col text-left rounded-2xl border-2 cursor-pointer transition-all duration-150 overflow-hidden
+                      ${
+                        isActive
+                          ? card.activeBorder
+                          : "border-slate-200 hover:border-slate-900 hover:shadow-neo-sm"
+                      }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setActiveModel(card.id);
+                      }}
+                      aria-label={`Tampilkan penjelasan model ${card.label}`}
+                      aria-pressed={isActive}
+                      className={`w-full px-4 py-3 flex items-center gap-2 border-b-2 text-left cursor-pointer ${
+                        isActive ? card.activeHeader : "bg-slate-800 border-slate-800"
+                      }`}
+                    >
+                      <CardIcon className="w-4 h-4 text-white" aria-hidden="true" />
+                      <span className="font-black text-sm text-white">{card.label}</span>
+                      {isActive && (
+                        <span className="ml-auto text-[10px] font-black bg-brand-yellow text-brand-dark px-2 py-0.5 rounded-md">
+                          AKTIF
+                        </span>
+                      )}
+                    </button>
+                    <div className="bg-white">{card.renderVisualization()}</div>
+                  </m.div>
+                );
+              })}
+            </div>
 
-            {/* Agile card */}
-            <m.button
-              type="button"
-              initial={{ opacity: 0, x: 16 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              onClick={() => setActiveModel("agile")}
-              aria-label="Tampilkan penjelasan model Agile Scrum"
-              aria-pressed={activeModel === "agile"}
-              className={`w-full flex flex-col text-left rounded-2xl border-2 cursor-pointer transition-all duration-150 overflow-hidden
-                ${
-                  activeModel === "agile"
-                    ? "border-indigo-900 shadow-neo-blue"
-                    : "border-slate-200 hover:border-slate-900 hover:shadow-neo-sm"
-                }`}
+            {/* Model notes: langsung berada di bawah kartu pada mobile & desktop */}
+            <m.div
+              key={activeModel}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="rounded-2xl border-2 border-slate-900 bg-brand-yellow/10 p-4 sm:p-5"
             >
-              <div
-                className={`px-4 py-3 flex items-center gap-2 border-b-2 ${
-                  activeModel === "agile"
-                    ? "bg-indigo-900 border-indigo-900"
-                    : "bg-slate-800 border-slate-800"
-                }`}
-              >
-                <RefreshCw className="w-4 h-4 text-white" aria-hidden="true" />
-                <p className="font-black text-sm text-white">Agile Scrum</p>
-                {activeModel === "agile" && (
-                  <span className="ml-auto text-[10px] font-black bg-brand-yellow text-brand-dark px-2 py-0.5 rounded-md">
-                    AKTIF
-                  </span>
-                )}
-              </div>
-              <div className="bg-white">
-                <AgileVisualization />
-              </div>
-            </m.button>
+              <p className="text-[11px] font-black uppercase tracking-widest text-slate-700 mb-1">
+                Catatan model aktif: {activeModel === "waterfall" ? "Waterfall" : "Agile Scrum"}
+              </p>
+              <p className="text-sm text-slate-700 leading-relaxed">{modelNotes[activeModel]}</p>
+            </m.div>
           </div>
 
           {/* Model Matcher col */}
@@ -113,20 +120,6 @@ export default function ModelComparison() {
             <ModelMatcher />
           </div>
         </div>
-
-        {/* Model notes: makes card selection meaningful */}
-        <m.div
-          key={activeModel}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2 }}
-          className="mb-6 sm:mb-8 rounded-2xl border-2 border-slate-900 bg-brand-yellow/10 p-4 sm:p-5"
-        >
-          <p className="text-[11px] font-black uppercase tracking-widest text-slate-700 mb-1">
-            Catatan model aktif: {activeModel === "waterfall" ? "Waterfall" : "Agile Scrum"}
-          </p>
-          <p className="text-sm text-slate-700 leading-relaxed">{modelNotes[activeModel]}</p>
-        </m.div>
 
         {/* Comparison table: horizontal scroll on mobile */}
         <m.div
