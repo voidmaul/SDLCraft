@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import {
+  bindAudioUnlockListeners,
   createAudioContext,
   playCorrect as playCorrectFn,
   playWrong as playWrongFn,
@@ -26,23 +27,28 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   // tetap stabil (tidak dibuat ulang setiap kali state `muted` berubah).
   const mutedRef = useRef(muted);
 
-  useEffect(() => {
-    const init = () => {
-      if (!ctxRef.current) {
-        try {
-          ctxRef.current = createAudioContext();
-        } catch {
-          // Browser tanpa dukungan Web Audio: biarkan audio nonaktif.
-        }
+  const ensureAudioContext = useCallback((): AudioContext | null => {
+    if (!ctxRef.current) {
+      try {
+        ctxRef.current = createAudioContext();
+      } catch {
+        // Browser tanpa dukungan Web Audio: biarkan audio nonaktif.
       }
-    };
-    window.addEventListener("pointerdown", init, { once: true });
-    return () => window.removeEventListener("pointerdown", init);
+    }
+    return ctxRef.current;
   }, []);
+
+  useEffect(() => {
+    return bindAudioUnlockListeners(window, () => Boolean(ensureAudioContext()));
+  }, [ensureAudioContext]);
 
   const toggleMute = useCallback(() => {
     const next = !mutedRef.current;
     mutedRef.current = next;
+    if (!next) {
+      // Pastikan audio aktif juga saat pengguna membuka mute lewat keyboard.
+      ensureAudioContext();
+    }
     try {
       // Simpan status "enabled" (kebalikan muted) agar default tetap mute
       // sampai pengguna benar-benar mengaktifkan audio.
@@ -51,14 +57,14 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       // ignore storage errors
     }
     setMuted(next);
-  }, []);
+  }, [ensureAudioContext]);
 
   const getRef = useCallback(
     (): AudioCtxRef => ({
-      ctx: ctxRef.current,
+      ctx: mutedRef.current ? ctxRef.current : ensureAudioContext(),
       muted: mutedRef.current,
     }),
-    []
+    [ensureAudioContext]
   );
 
   const playCorrect = useCallback(() => playCorrectFn(getRef()), [getRef]);

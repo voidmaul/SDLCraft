@@ -7,6 +7,30 @@ export function createAudioContext(): AudioContext {
   return new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
 }
 
+/**
+ * Mendaftarkan listener aktivasi audio untuk pointer maupun keyboard, lalu
+ * langsung melepas keduanya setelah konteks audio berhasil dibuat.
+ */
+export function bindAudioUnlockListeners(
+  target: Pick<Window, "addEventListener" | "removeEventListener">,
+  onUnlock: () => boolean
+): () => void {
+  const cleanup = () => {
+    target.removeEventListener("pointerdown", handleGesture);
+    target.removeEventListener("keydown", handleGesture);
+  };
+
+  const handleGesture = () => {
+    if (onUnlock()) {
+      cleanup();
+    }
+  };
+
+  target.addEventListener("pointerdown", handleGesture);
+  target.addEventListener("keydown", handleGesture);
+  return cleanup;
+}
+
 function playTone(
   ref: AudioCtxRef,
   frequency: number,
@@ -18,7 +42,9 @@ function playTone(
   if (ref.muted || !ref.ctx) return;
   try {
     const ctx = ref.ctx;
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") {
+      void Promise.resolve(ctx.resume()).catch(() => {});
+    }
     const osc = ctx.createOscillator();
     const gainNode = ctx.createGain();
     osc.connect(gainNode);
