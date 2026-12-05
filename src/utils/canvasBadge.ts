@@ -24,25 +24,32 @@ function drawHexagon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: n
   ctx.closePath();
 }
 
-function drawStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, spikes: number, outerRadius: number, innerRadius: number) {
+export function drawStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  spikes: number,
+  outerRadius: number,
+  innerRadius: number
+) {
   let rot = (Math.PI / 2) * 3;
-  const x = cx;
-  const y = cy;
   const step = Math.PI / spikes;
   ctx.beginPath();
   ctx.moveTo(cx, cy - outerRadius);
   for (let i = 0; i < spikes; i++) {
-    cx = x + Math.cos(rot) * outerRadius;
-    cy = y + Math.sin(rot) * outerRadius;
-    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
     rot += step;
-    cx = x + Math.cos(rot) * innerRadius;
-    cy = y + Math.sin(rot) * innerRadius;
-    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
     rot += step;
   }
   ctx.lineTo(cx, cy - outerRadius);
   ctx.closePath();
+}
+
+function setLetterSpacing(ctx: CanvasRenderingContext2D, value: string) {
+  if ("letterSpacing" in ctx) {
+    ctx.letterSpacing = value;
+  }
 }
 
 function wrapText(
@@ -53,7 +60,7 @@ function wrapText(
   maxWidth: number,
   lineHeight: number,
   align: CanvasTextAlign
-) {
+): number {
   ctx.textAlign = align;
   const words = text.split(" ");
   let line = "";
@@ -68,7 +75,11 @@ function wrapText(
       line = test;
     }
   }
-  if (line) ctx.fillText(line, x, curY);
+  if (line) {
+    ctx.fillText(line, x, curY);
+    curY += lineHeight;
+  }
+  return curY;
 }
 
 // Perkecil ukuran font secara otomatis sampai teks muat dalam lebar maksimum.
@@ -167,12 +178,12 @@ export function generateStoryBadge(
   ctx.fillStyle = DARK;
   ctx.font = "bold 24px Arial, sans-serif";
   ctx.textAlign = "center";
-  ctx.letterSpacing = "3px";
+  setLetterSpacing(ctx, "3px");
   ctx.fillText("SDLCRAFT · INTERACTIVE LEARNING", W / 2, barY + 36);
 
   ctx.fillStyle = SLATE;
   ctx.font = "500 18px Arial, sans-serif";
-  ctx.letterSpacing = "4px";
+  setLetterSpacing(ctx, "4px");
   ctx.fillText("OFFICIAL BADGE OF COMPETENCY", W / 2, barY + 92);
 
   ctx.fillStyle = "rgba(255,201,8,0.3)";
@@ -214,22 +225,22 @@ export function generateStoryBadge(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // Score — auto-fit agar tidak keluar hexagon
+  // Score — reset letterSpacing sebelum fitFontSize agar pengukuran lebar akurat
   const scoreText = `${score}%`;
   const scoreMaxWidth = innerR * 1.6; // ruang aman di dalam hexagon
+  setLetterSpacing(ctx, "0px");
   const scoreSize = fitFontSize(ctx, scoreText, scoreMaxWidth, 128, "900", FONT_STACK, 60);
   ctx.fillStyle = YELLOW;
   ctx.textAlign = "center";
-  ctx.letterSpacing = "0px";
   ctx.fillText(scoreText, cx, cy + scoreSize * 0.34);
 
   ctx.fillStyle = DARK;
   ctx.font = "bold 28px Arial, sans-serif";
-  ctx.letterSpacing = "6px";
+  setLetterSpacing(ctx, "6px");
   ctx.fillText("SCORE", cx, cy + scoreSize * 0.34 + 48);
 
   // "X dari Y Jawaban Benar"
-  ctx.letterSpacing = "0px";
+  setLetterSpacing(ctx, "0px");
   ctx.fillStyle = SLATE;
   ctx.font = "500 26px Arial, sans-serif";
   ctx.fillText(`${correctCount} dari ${totalCount} Jawaban Benar`, cx, cy + outerR + 58);
@@ -241,14 +252,15 @@ export function generateStoryBadge(
 
   // ── Recipient section ─────────────────────────────────────────────────
   const recipientY = 866;
-  ctx.letterSpacing = "2px";
+  setLetterSpacing(ctx, "2px");
   ctx.fillStyle = SLATE;
   ctx.font = "bold 32px Arial, sans-serif";
   ctx.fillText("DIBERIKAN KEPADA", cx, recipientY);
 
   // Nama — auto-fit agar tidak melewati frame
-  const nameText = userName.toUpperCase();
+  const nameText = (userName.trim() || "Peserta").toUpperCase();
   const nameMaxWidth = W - FRAME * 2 - 120;
+  setLetterSpacing(ctx, "2px");
   const nameSize = fitFontSize(ctx, nameText, nameMaxWidth, 60, "900", FONT_STACK, 30);
   const nameBaseline = recipientY + 88;
   ctx.fillStyle = DARK;
@@ -256,7 +268,7 @@ export function generateStoryBadge(
   ctx.fillText(nameText, cx, nameBaseline);
 
   // "dengan lencana kompetensi" — lebih besar & lebih dekat ke title box
-  ctx.letterSpacing = "1px";
+  setLetterSpacing(ctx, "1px");
   ctx.fillStyle = SLATE;
   ctx.font = "500 38px Arial, sans-serif";
   ctx.fillText("dengan lencana kompetensi", cx, recipientY + 152);
@@ -283,18 +295,18 @@ export function generateStoryBadge(
   ctx.lineWidth = 5;
   ctx.stroke();
 
-  // Judul — auto-fit agar muat dalam kotak
+  // Judul — set letterSpacing sebelum fitFontSize agar pengukuran konsisten
   const titleText = badgeTitle.toUpperCase();
+  setLetterSpacing(ctx, "1px");
   const titleSize = fitFontSize(ctx, titleText, titleBoxW - 70, 44, "900", FONT_STACK, 24);
   ctx.fillStyle = DARK;
   ctx.font = `900 ${titleSize}px ${FONT_STACK}`;
-  ctx.letterSpacing = "1px";
   ctx.fillText(titleText, cx, titleY + titleBoxH / 2 + titleSize * 0.36);
 
   // Tanggal (jarak nyaman dari kotak)
   const today = new Date();
   const dateStr = today.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  ctx.letterSpacing = "1px";
+  setLetterSpacing(ctx, "1px");
   ctx.fillStyle = SLATE;
   ctx.font = "500 24px Arial, sans-serif";
   ctx.fillText(dateStr, cx, titleY + titleBoxH + 40);
@@ -322,17 +334,33 @@ export function generateStoryBadge(
   ctx.stroke();
 
   // Headline
-  ctx.letterSpacing = "2px";
+  setLetterSpacing(ctx, "2px");
   ctx.fillStyle = YELLOW;
   ctx.font = "900 44px 'Arial Black', Arial, sans-serif";
   ctx.fillText("🔥 TANTANG TEMANMU!", cx, boxY + 70);
 
   // Challenge text
-  ctx.letterSpacing = "0px";
+  setLetterSpacing(ctx, "0px");
   ctx.fillStyle = WHITE;
   ctx.font = "500 29px Arial, sans-serif";
-  wrapText(ctx, "Aku berhasil menyelesaikan Studi Kasus SDLC.", cx, boxY + 132, boxW - 90, 40, "center");
-  wrapText(ctx, "Bisakah kamu mengalahkan skorku?", cx, boxY + 176, boxW - 90, 40, "center");
+  const nextLineY = wrapText(
+    ctx,
+    "Aku berhasil menyelesaikan Studi Kasus SDLC.",
+    cx,
+    boxY + 132,
+    boxW - 90,
+    40,
+    "center"
+  );
+  wrapText(
+    ctx,
+    "Bisakah kamu mengalahkan skorku?",
+    cx,
+    Math.max(boxY + 176, nextLineY),
+    boxW - 90,
+    40,
+    "center"
+  );
 
   // URL pill
   const urlPillW = 640;
@@ -348,7 +376,7 @@ export function generateStoryBadge(
 
   ctx.fillStyle = YELLOW;
   ctx.font = "bold 28px Arial, sans-serif";
-  ctx.letterSpacing = "0px";
+  setLetterSpacing(ctx, "0px");
   ctx.fillText("sdlc-craft.vercel.app", cx, urlPillY + 38);
 
   // CTA
@@ -359,19 +387,24 @@ export function generateStoryBadge(
   // Hashtags (di dalam box, dengan jarak aman dari tepi bawah box)
   ctx.fillStyle = "rgba(255,201,8,0.85)";
   ctx.font = "bold 24px Arial, sans-serif";
-  ctx.letterSpacing = "1px";
+  setLetterSpacing(ctx, "1px");
   ctx.fillText("#BelajarSDLC   #SoftwareEngineering   #SDLCraft", cx, boxY + boxH - 40);
 
   // ── Bottom branding strip (di bawah box, di dalam frame) ──────────────
-  ctx.letterSpacing = "3px";
+  setLetterSpacing(ctx, "3px");
   ctx.fillStyle = SLATE;
   ctx.font = "500 18px Arial, sans-serif";
   ctx.fillText("SDLCRAFT · INTERACTIVE LEARNING PLATFORM", cx, H - FRAME - 30);
 
   // ── Trigger download ──────────────────────────────────────────────────
+  const safeName = (userName.trim() || "Peserta")
+    .replace(/[\\/:*?"<>|]+/g, "_")
+    .replace(/\s+/g, "_");
   const dataUrl = canvas.toDataURL("image/png");
   const link = document.createElement("a");
   link.href = dataUrl;
-  link.download = `SDLC-Badge-${userName.replace(/\s+/g, "_")}.png`;
+  link.download = `SDLC-Badge-${safeName}.png`;
+  document.body?.appendChild(link);
   link.click();
+  link.remove();
 }
