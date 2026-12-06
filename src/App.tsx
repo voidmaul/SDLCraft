@@ -15,6 +15,8 @@ import {
   VolumeX,
   Loader2,
   Mail,
+  ChevronDown,
+  CheckCircle2,
 } from "lucide-react";
 import SdlcRoadmap from "./components/SdlcRoadmap";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -197,6 +199,21 @@ function HeroSection() {
     { icon: Users, label: "Kuis Praktis Interaktif", sub: "Asah insting analis dan raih lencana kamu" },
   ];
 
+  const learningOutcomes = [
+    "Menjelaskan alur dan keterkaitan 7 fase SDLC secara runtut.",
+    "Mengidentifikasi tanggung jawab peran stakeholder profesional di setiap fase.",
+    "Menganalisis studi kasus proyek nyata beserta artefak input-output standarnya.",
+    "Memilih model kerja (Waterfall, Agile Scrum, atau Hybrid) berdasarkan karakteristik proyek.",
+    "Menyelesaikan skenario evaluasi kuis dengan skor kelulusan minimal 70%.",
+  ];
+
+  // Di desktop daftar langsung terbuka; di mobile kecil default ringkas agar CTA
+  // utama tetap mudah dijangkau tanpa scroll berlebihan.
+  const [showOutcomes, setShowOutcomes] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    return window.matchMedia("(min-width: 640px)").matches;
+  });
+
   return (
     <section id="hero" className="relative min-h-[92vh] flex flex-col items-center justify-center px-4 pt-28 pb-16 bg-slate-50 overflow-hidden">
       {/* Dot grid background - light neobrutalism pattern */}
@@ -244,45 +261,96 @@ function HeroSection() {
           Mari eksplorasi setiap tahapan secara visual, coba simulasi pemilihan model kerja, dan uji insting kamu lewat skenario nyata di dunia kerja.
         </p>
 
-        {/* Feature cards: 2 col on mobile, 4 col on sm+ */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 w-full max-w-3xl mx-auto mb-9">
-          {features.map(({ icon: Icon, label, sub }, i) => (
-            <m.div
-              key={label}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + i * 0.08 }}
-              className="bg-white border-2 border-slate-900 rounded-2xl p-3 sm:p-3.5 text-left shadow-neo-sm hover:shadow-neo hover:-translate-y-0.5 transition-all"
-            >
-              <div className="w-8 h-8 rounded-lg bg-amber-100 border-2 border-slate-900 flex items-center justify-center mb-2 shadow-neo-sm">
-                <Icon className="w-4 h-4 text-slate-900" strokeWidth={2.5} />
-              </div>
-              <p className="text-slate-900 text-xs sm:text-sm font-black leading-snug">{label}</p>
-              <p className="text-slate-600 text-[11px] sm:text-xs mt-1 leading-relaxed">{sub}</p>
-            </m.div>
-          ))}
-        </div>
+        <div className="flex flex-col w-full">
+          {/* Feature cards: 2 col on mobile, 4 col on sm+ */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 w-full max-w-3xl mx-auto mb-9">
+            {features.map(({ icon: Icon, label, sub }, i) => (
+              <m.div
+                key={label}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 + i * 0.08 }}
+                className="bg-white border-2 border-slate-900 rounded-2xl p-3 sm:p-3.5 text-left shadow-neo-sm hover:shadow-neo hover:-translate-y-0.5 transition-all"
+              >
+                <div className="w-8 h-8 rounded-lg bg-amber-100 border-2 border-slate-900 flex items-center justify-center mb-2 shadow-neo-sm">
+                  <Icon className="w-4 h-4 text-slate-900" strokeWidth={2.5} />
+                </div>
+                <p className="text-slate-900 text-xs sm:text-sm font-black leading-snug">{label}</p>
+                <p className="text-slate-600 text-[11px] sm:text-xs mt-1 leading-relaxed">{sub}</p>
+              </m.div>
+            ))}
+          </div>
 
-        {/* CTA: stack on mobile */}
-        <div className="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto items-center">
-          <m.button
-            whileHover={{ y: -2, boxShadow: "6px 6px 0px #0F172A" }}
-            whileTap={{ y: 1 }}
-            onClick={scrollToRoadmap}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-brand-yellow text-slate-900 font-black text-sm rounded-xl border-2 border-slate-900 shadow-neo transition-all cursor-pointer"
+          {/* CTA: stack on mobile, tetap dekat dengan fitur utama */}
+          <div className="flex flex-col sm:flex-row gap-3.5 justify-center w-full sm:w-auto items-center">
+            <m.button
+              whileHover={{ y: -2, boxShadow: "6px 6px 0px #0F172A" }}
+              whileTap={{ y: 1 }}
+              onClick={scrollToRoadmap}
+              className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-brand-yellow text-slate-900 font-black text-sm rounded-xl border-2 border-slate-900 shadow-neo transition-all cursor-pointer"
+            >
+              Mulai Jelajahi Alur
+              <ArrowRight className="w-4 h-4" />
+            </m.button>
+            <m.button
+              whileHover={{ y: -2, boxShadow: "4px 4px 0px #0F172A" }}
+              whileTap={{ y: 1 }}
+              onClick={() => document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" })}
+              className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-white text-slate-900 font-bold text-sm rounded-xl border-2 border-slate-900 shadow-neo-sm hover:bg-slate-50 transition-all cursor-pointer"
+            >
+              Langsung Coba Kuis
+              <HelpCircle className="w-4 h-4 text-slate-700" />
+            </m.button>
+          </div>
+
+          {/* Overall learning outcomes: ringkas di mobile, terbuka di desktop */}
+          <m.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.55 }}
+            className="mt-7 w-full max-w-3xl mx-auto text-left"
           >
-            Mulai Jelajahi Alur
-            <ArrowRight className="w-4 h-4" />
-          </m.button>
-          <m.button
-            whileHover={{ y: -2, boxShadow: "4px 4px 0px #0F172A" }}
-            whileTap={{ y: 1 }}
-            onClick={() => document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" })}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-white text-slate-900 font-bold text-sm rounded-xl border-2 border-slate-900 shadow-neo-sm hover:bg-slate-50 transition-all cursor-pointer"
-          >
-            Langsung Coba Kuis
-            <HelpCircle className="w-4 h-4 text-slate-700" />
-          </m.button>
+            <div className="rounded-2xl border-2 border-slate-900 bg-white shadow-neo-sm overflow-hidden">
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 bg-brand-yellow/25 border-b-2 border-slate-900/10">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-6 h-6 rounded-md bg-brand-yellow border-2 border-slate-900 flex items-center justify-center flex-shrink-0 shadow-neo-sm">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-slate-900" aria-hidden="true" />
+                  </span>
+                  <h2 className="text-[11px] sm:text-sm font-black text-slate-900 uppercase tracking-wide leading-tight">
+                    Apa yang Akan Kamu Kuasai
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowOutcomes((value) => !value)}
+                  aria-expanded={showOutcomes}
+                  aria-controls="hero-learning-outcomes"
+                  className="flex items-center gap-1 flex-shrink-0 rounded-lg border-2 border-slate-900 bg-white px-2.5 py-1.5 text-[10px] sm:text-[11px] font-black text-slate-900 hover:bg-brand-yellow transition-colors shadow-neo-sm"
+                >
+                  {showOutcomes ? "Ringkas" : "Lihat 5 Capaian"}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${showOutcomes ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+              <div id="hero-learning-outcomes" hidden={!showOutcomes}>
+                <ul className="grid gap-1.5 sm:grid-cols-2 p-3 sm:p-4">
+                  {learningOutcomes.map((outcome, index) => (
+                    <li
+                      key={outcome}
+                      className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2"
+                    >
+                      <span className="mt-0.5 w-4 h-4 rounded-md bg-brand-yellow border border-slate-900 text-[9px] font-black text-slate-900 flex items-center justify-center flex-shrink-0">
+                        {index + 1}
+                      </span>
+                      <span className="text-[11px] sm:text-xs font-medium text-slate-700 leading-snug">{outcome}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </m.div>
         </div>
       </m.div>
 

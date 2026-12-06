@@ -9,6 +9,7 @@ import {
   Rocket,
   Wrench,
   ChevronRight,
+  ChevronDown,
   FileText,
   Users,
   BookOpen,
@@ -120,6 +121,7 @@ function DetailPanel({
   const [activeTab, setActiveTab] = useState<DetailTab>("overview");
   const [showPracticeAnswer, setShowPracticeAnswer] = useState(false);
   const [practiceDraft, setPracticeDraft] = useState("");
+  const [showFullStory, setShowFullStory] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   // Fallback agar tidak render crash jika ikon belum terdaftar di iconMap
   const Icon: React.ElementType = iconMap[phase.icon] || HelpCircle;
@@ -358,20 +360,64 @@ function DetailPanel({
           )}
 
           {activeTab === "casestudy" && (
-            <div>
-              <div className={`rounded-xl border-l-4 border-current ${colors.accent} ${colors.bg} border-2 ${colors.border} p-5`}>
-                <div className="flex items-center gap-2 mb-3">
-                  <BookOpen className={`w-4 h-4 ${colors.accent}`} aria-hidden="true" />
-                  <span className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}>
-                    Studi Kasus Ilustratif
-                  </span>
+            <div className="space-y-4">
+              <div className={`rounded-xl ${colors.bg} border-2 ${colors.border} p-5`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <BookOpen className={`w-4 h-4 ${colors.accent}`} aria-hidden="true" />
+                    <span className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}>
+                      Studi Kasus Ilustratif
+                    </span>
+                  </div>
+                  {phase.caseStudy.domainTag && (
+                    <span className="text-[10px] font-black text-slate-900 bg-brand-yellow px-2 py-0.5 rounded-md border-2 border-slate-900 shadow-neo-sm">
+                      {phase.caseStudy.domainTag}
+                    </span>
+                  )}
                 </div>
                 <p className="text-[11px] font-bold text-slate-600 uppercase tracking-widest mb-1">Proyek</p>
                 <p className="text-sm font-black text-slate-900 mb-3">{phase.caseStudy.projectName}</p>
-                <p className="text-sm text-slate-600 leading-relaxed mb-4">{phase.caseStudy.description}</p>
+
                 <div className="bg-white rounded-xl p-3 border-2 border-slate-200">
+                  <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-1">
+                    Executive Summary
+                  </p>
+                  <p className="text-sm text-slate-700 leading-relaxed">{phase.caseStudy.executiveSummary}</p>
+                </div>
+
+                <div className="mt-3 bg-white rounded-xl p-3 border-2 border-slate-200">
                   <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-1">Output Kunci</p>
                   <p className="text-sm text-slate-700 font-semibold">{phase.caseStudy.highlight}</p>
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowFullStory((value) => !value)}
+                  aria-expanded={showFullStory}
+                  aria-controls={`case-story-${phase.id}`}
+                  className="flex w-full items-center justify-between gap-2 px-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-900 text-xs font-black hover:shadow-neo-sm transition-all"
+                >
+                  <span className="flex items-center gap-2">
+                    <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
+                    {showFullStory ? "Ringkas Cerita" : "Baca Cerita Lengkap"}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${showFullStory ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <div
+                  id={`case-story-${phase.id}`}
+                  hidden={!showFullStory}
+                  className="mt-3 rounded-xl border-2 border-slate-200 bg-slate-50 p-4"
+                >
+                  <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-2">
+                    Cerita Lengkap
+                  </p>
+                  <p className="text-sm text-slate-700 leading-relaxed">{phase.caseStudy.description}</p>
                 </div>
               </div>
             </div>

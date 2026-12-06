@@ -26,6 +26,15 @@ describe("App render smoke test", () => {
     expect(html).toContain("Memuat");
   });
 
+  it("renders the overall learning outcomes block with a collapsible toggle", () => {
+    const html = renderToString(<App />);
+    expect(html).toContain("Apa yang Akan Kamu Kuasai");
+    expect(html).toContain("Lihat 5 Capaian");
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('aria-controls="hero-learning-outcomes"');
+    expect(html).toContain("Menyelesaikan skenario evaluasi kuis dengan skor kelulusan minimal 70%.");
+  });
+
   it("renders lazy sections (Comparison & Quiz) within the motion/audio providers", () => {
     const html = renderToString(
       <LazyMotion features={domAnimation} strict>
