@@ -16,13 +16,13 @@ export interface WaterfallPhaseItem {
 }
 
 export const waterfallPhases: WaterfallPhaseItem[] = [
-  { name: "Planning", color: "bg-violet-600 border-violet-900" },
-  { name: "Analysis", color: "bg-sky-600 border-sky-900" },
-  { name: "Design", color: "bg-cyan-600 border-cyan-900" },
-  { name: "Development", color: "bg-emerald-600 border-emerald-900" },
-  { name: "Testing", color: "bg-amber-500 border-amber-900" },
-  { name: "Deployment", color: "bg-orange-500 border-orange-900" },
-  { name: "Maintenance", color: "bg-rose-600 border-rose-900" },
+  { name: "Planning", color: "bg-violet-700 border-violet-900" },
+  { name: "Analysis", color: "bg-sky-700 border-sky-900" },
+  { name: "Design", color: "bg-cyan-700 border-cyan-900" },
+  { name: "Development", color: "bg-emerald-700 border-emerald-900" },
+  { name: "Testing", color: "bg-amber-700 border-amber-900" },
+  { name: "Deployment", color: "bg-orange-700 border-orange-900" },
+  { name: "Maintenance", color: "bg-rose-700 border-rose-900" },
 ];
 
 export interface AgileSprintItem {
@@ -31,12 +31,12 @@ export interface AgileSprintItem {
 }
 
 export const agileSprintCycle: AgileSprintItem[] = [
-  { name: "Sprint\nPlanning", color: "bg-indigo-600 border-indigo-900" },
-  { name: "Daily\nScrum", color: "bg-blue-600 border-blue-900" },
-  { name: "Sprint\nReview", color: "bg-cyan-600 border-cyan-900" },
-  { name: "Retro-\nspective", color: "bg-teal-600 border-teal-900" },
-  { name: "Product\nBacklog", color: "bg-green-600 border-green-900" },
-  { name: "Sprint\nExecute", color: "bg-emerald-600 border-emerald-900" },
+  { name: "Sprint\nPlanning", color: "bg-indigo-700 border-indigo-900" },
+  { name: "Daily\nScrum", color: "bg-blue-700 border-blue-900" },
+  { name: "Sprint\nReview", color: "bg-cyan-700 border-cyan-900" },
+  { name: "Retro-\nspective", color: "bg-teal-700 border-teal-900" },
+  { name: "Product\nBacklog", color: "bg-green-700 border-green-900" },
+  { name: "Sprint\nExecute", color: "bg-emerald-700 border-emerald-900" },
 ];
 
 export interface ComparisonRow {

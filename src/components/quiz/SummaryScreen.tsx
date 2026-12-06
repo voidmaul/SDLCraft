@@ -137,7 +137,7 @@ export function SummaryScreen({
       {/* Score ring */}
       <div className="flex flex-col items-center mb-8">
         <div className="relative w-36 h-36 mb-4">
-          <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120">
+          <svg className="w-full h-full -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" strokeWidth="10" />
             <m.circle
               cx="60"
@@ -165,7 +165,7 @@ export function SummaryScreen({
             <span className="text-xs text-slate-600 font-bold">/ 100</span>
           </div>
         </div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-600">
           <strong className="text-slate-800">{correct}</strong> benar dari {answers.length} soal
         </p>
       </div>
@@ -204,7 +204,7 @@ export function SummaryScreen({
         </div>
 
         {/* Score & date row */}
-        <div className="flex items-center justify-center gap-3 text-xs text-slate-500 flex-wrap">
+        <div className="flex items-center justify-center gap-3 text-xs text-slate-600 flex-wrap">
           <span className="flex items-center gap-1">
             <Trophy className="w-3.5 h-3.5" /> Skor {score}% &middot; {correct}/{answers.length} Benar
           </span>
@@ -214,7 +214,7 @@ export function SummaryScreen({
         </div>
 
         {passed ? (
-          <p className="text-xs text-emerald-600 font-bold mt-3">🎉 Selamat! Kamu telah lulus!</p>
+          <p className="text-xs text-emerald-700 font-bold mt-3">🎉 Selamat! Kamu telah lulus!</p>
         ) : score >= 60 ? (
           <p className="text-xs text-amber-700 font-bold mt-3">
             Lencana System Analyst tercapai. Untuk dinyatakan lulus, capai ≥{PASS_SCORE}%.
@@ -253,7 +253,7 @@ export function SummaryScreen({
                     {strong ? "Kuat" : "Perlu penguatan"}
                   </span>
                   {onFocusPhase && (
-                    <ChevronRight className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                    <ChevronRight className="w-4 h-4 text-slate-600" aria-hidden="true" />
                   )}
                 </div>
               </>

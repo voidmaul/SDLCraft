@@ -77,7 +77,7 @@ function PhaseCard({ phase, index, isSelected, isLearned, onClick }: PhaseCardPr
 
       {/* Learned check */}
       {isLearned && (
-        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-sm">
+        <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-emerald-700 border-2 border-white flex items-center justify-center shadow-sm">
           <CheckCircle2 className="w-3 h-3 text-white" strokeWidth={3} />
         </span>
       )}
@@ -175,7 +175,7 @@ function DetailPanel({
             type="button"
             onClick={onClose}
             aria-label="Tutup detail fase"
-            className="w-8 h-8 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-900 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors flex-shrink-0"
+            className="w-8 h-8 rounded-xl bg-white border-2 border-slate-200 hover:border-slate-900 flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors flex-shrink-0"
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -191,7 +191,7 @@ function DetailPanel({
             className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border-2 transition-all w-full sm:w-auto justify-center sm:justify-start
               ${
                 isLearned
-                  ? "bg-emerald-500 text-white border-emerald-700"
+                  ? "bg-emerald-700 text-white border-emerald-900"
                   : "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow"
               }`}
           >
@@ -224,7 +224,7 @@ function DetailPanel({
                 ${
                   isSelected
                     ? `${colors.accent} border-current bg-white`
-                    : "text-slate-500 border-transparent hover:text-slate-700 hover:bg-white/60"
+                    : "text-slate-600 border-transparent hover:text-slate-800 hover:bg-white/60"
                 }`}
             >
               <TabIcon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -448,7 +448,7 @@ function DetailPanel({
                   value={practiceDraft}
                   onChange={(event) => setPracticeDraft(event.target.value)}
                   placeholder="Tuliskan poin jawaban atau langkah analisismu sebelum membandingkan dengan contoh jawaban..."
-                  className="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 transition-colors"
+                  className="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-600 focus:border-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 transition-colors"
                 />
               </div>
 
@@ -507,6 +507,7 @@ interface SdlcRoadmapProps {
 export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoadmapProps) {
   const { playChime, playPop } = useAudio();
   const [selectedPhase, setSelectedPhase] = useState<SdlcPhase | null>(null);
+  const [learnedAnnouncement, setLearnedAnnouncement] = useState("");
   const detailPanelRef = useRef<HTMLDivElement | null>(null);
   const [learnedPhases, setLearnedPhases] = useState<Set<string>>(() => {
     try {
@@ -555,18 +556,27 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
   };
 
   const handleToggleLearned = (phaseId: string) => {
-    setLearnedPhases((prev) => {
-      const next = new Set(prev);
-      if (next.has(phaseId)) {
-        next.delete(phaseId);
-        playPop();
-      } else {
-        next.add(phaseId);
-        playChime();
-      }
-      persistLearned(next);
-      return next;
-    });
+    const phase = sdlcPhases.find((item) => item.id === phaseId);
+    const wasLearned = learnedPhases.has(phaseId);
+    const next = new Set(learnedPhases);
+
+    if (wasLearned) {
+      next.delete(phaseId);
+      playPop();
+    } else {
+      next.add(phaseId);
+      playChime();
+    }
+
+    setLearnedPhases(next);
+    persistLearned(next);
+
+    const phaseLabel = `Fase ${phase?.number ?? ""} ${phase?.name ?? ""}`.trim();
+    setLearnedAnnouncement(
+      wasLearned
+        ? `Tanda paham ${phaseLabel} dibatalkan. Total ${next.size} dari ${sdlcPhases.length} fase.`
+        : `${phaseLabel} ditandai paham. Total ${next.size} dari ${sdlcPhases.length} fase.`
+    );
   };
 
   const handleNextPhase = () => {
@@ -590,6 +600,10 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
   return (
     <section id="roadmap" className="py-14 sm:py-20 px-4 bg-slate-50">
       <div className="max-w-6xl mx-auto">
+        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {learnedAnnouncement}
+        </p>
+
         {/* Section header */}
         <m.div
           initial={{ opacity: 0, y: 16 }}
@@ -606,7 +620,7 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
                 7 Fase SDLC Pipeline
               </h2>
-              <p className="text-slate-500 max-w-md text-sm mt-2 leading-relaxed">
+              <p className="text-slate-600 max-w-md text-sm mt-2 leading-relaxed">
                 Klik setiap fase untuk menjelajahi tujuan, peran, artefak, dan studi kasus ilustratif.
                 Tandai fase yang sudah kamu pahami.
               </p>
@@ -619,7 +633,7 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
                 <div className="flex items-center gap-2">
                   <span className="text-lg sm:text-3xl font-black text-slate-900">{learnedCount}</span>
                   <span className="text-xs text-slate-600 font-bold">/ {sdlcPhases.length}</span>
-                  <Trophy className="w-4 h-4 text-brand-yellow" aria-hidden="true" />
+                  <Trophy className="w-4 h-4 text-amber-600" aria-hidden="true" />
                 </div>
               </div>
               <div

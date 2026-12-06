@@ -22,7 +22,7 @@ export function StreakBanner({ streak }: StreakBannerProps) {
       transition={{ type: "spring", stiffness: 300, damping: 15 }}
       className="flex items-center justify-center gap-2 py-2 px-4 bg-brand-yellow border-2 border-brand-dark rounded-xl shadow-neo-sm mb-4 mx-auto w-fit"
     >
-      <Flame className="w-4 h-4 text-orange-600" />
+      <Flame className="w-4 h-4 text-orange-600" aria-hidden="true" />
       <span className="text-xs font-black text-brand-dark uppercase tracking-wide">{label}</span>
     </m.div>
   );

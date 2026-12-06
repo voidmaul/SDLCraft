@@ -31,18 +31,18 @@ export function OptionButton({
   onKeyDown,
 }: OptionButtonProps) {
   let containerClass = "bg-white border-slate-200 hover:border-slate-900 hover:shadow-neo-sm cursor-pointer";
-  let labelClass = "bg-slate-100 text-slate-500 border-slate-200";
+  let labelClass = "bg-slate-100 text-slate-700 border-slate-200";
   let iconEl: React.ReactNode = null;
 
   if (answered) {
     if (isCorrect && revealCorrect) {
       containerClass = "bg-emerald-50 border-emerald-900 shadow-neo-green cursor-default";
-      labelClass = "bg-emerald-600 text-white border-emerald-700";
+      labelClass = "bg-emerald-700 text-white border-emerald-900";
       iconEl = <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" aria-hidden="true" />;
     } else if (selected && !isCorrect) {
       containerClass = "bg-rose-50 border-rose-900 cursor-default";
-      labelClass = "bg-rose-600 text-white border-rose-700";
-      iconEl = <XCircle className="w-5 h-5 text-rose-500 flex-shrink-0" aria-hidden="true" />;
+      labelClass = "bg-rose-700 text-white border-rose-900";
+      iconEl = <XCircle className="w-5 h-5 text-rose-600 flex-shrink-0" aria-hidden="true" />;
     } else {
       containerClass = "bg-white border-slate-100 opacity-50 cursor-default";
     }

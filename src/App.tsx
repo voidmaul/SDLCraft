@@ -35,8 +35,8 @@ function SectionFallback({ label }: { label: string }) {
       role="status"
       aria-label={`Memuat ${label}`}
     >
-      <Loader2 className="w-6 h-6 text-slate-400 animate-spin" aria-hidden="true" />
-      <p className="text-xs font-bold text-slate-400 font-mono">Memuat {label}…</p>
+      <Loader2 className="w-6 h-6 text-slate-600 animate-spin" aria-hidden="true" />
+      <p className="text-xs font-bold text-slate-600 font-mono">Memuat {label}…</p>
     </div>
   );
 }
@@ -257,7 +257,7 @@ function HeroSection() {
           Mulai dari obrolan kebutuhan bareng klien, perancangan sistem, pengujian menyeluruh, hingga aplikasi sukses digunakan banyak orang.
         </p>
 
-        <p className="text-slate-500 text-sm mb-8 max-w-xl mx-auto hidden sm:block">
+        <p className="text-slate-600 text-sm mb-8 max-w-xl mx-auto hidden sm:block">
           Mari eksplorasi setiap tahapan secara visual, coba simulasi pemilihan model kerja, dan uji insting kamu lewat skenario nyata di dunia kerja.
         </p>
 
@@ -375,7 +375,7 @@ function Footer() {
               </div>
               <div>
                 <p className="font-black text-slate-900 text-base tracking-tight">SDLCraft</p>
-                <p className="text-xs text-slate-500 font-mono">Belajar SDLC Interaktif</p>
+                <p className="text-xs text-slate-600 font-mono">Belajar SDLC Interaktif</p>
               </div>
             </button>
             <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
@@ -427,12 +427,12 @@ function Footer() {
               ].map((r) => (
                 <p key={r} className="text-slate-600 mb-1.5 font-medium">{r}</p>
               ))}
-              <p className="mt-1 text-[11px] italic text-slate-500">Peran lainnya...</p>
+              <p className="mt-1 text-[11px] italic text-slate-600">Peran lainnya...</p>
             </div>
           </div>
         </div>
 
-        <div className="border-t-2 border-slate-100 pt-6 text-xs text-center text-slate-500 font-mono">
+        <div className="border-t-2 border-slate-100 pt-6 text-xs text-center text-slate-600 font-mono">
           <p>
             © 2026 SDLCraft. Bersama memahami cara membangun aplikasi yang berkualitas.
           </p>

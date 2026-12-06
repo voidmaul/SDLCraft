@@ -23,6 +23,7 @@ export function AgileVisualization() {
         <title>Siklus Sprint Agile Scrum</title>
         {/* Dashed orbit ring */}
         <m.circle
+          aria-hidden="true"
           cx={AGILE_CX}
           cy={AGILE_CY}
           r={AGILE_R}
@@ -36,7 +37,15 @@ export function AgileVisualization() {
         />
 
         {/* Centre hub background circle */}
-        <circle cx={AGILE_CX} cy={AGILE_CY} r={30} fill="#eef2ff" stroke="#1e1b4b" strokeWidth="2" />
+        <circle
+          aria-hidden="true"
+          cx={AGILE_CX}
+          cy={AGILE_CY}
+          r={30}
+          fill="#eef2ff"
+          stroke="#1e1b4b"
+          strokeWidth="2"
+        />
 
         {/* Orbit node pills via foreignObject */}
         {agileSprintCycle.map((item, i) => {

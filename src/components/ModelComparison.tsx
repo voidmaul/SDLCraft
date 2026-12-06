@@ -47,7 +47,7 @@ export default function ModelComparison() {
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
             Waterfall vs. Agile Scrum
           </h2>
-          <p className="text-slate-500 max-w-md text-sm mt-2">
+          <p className="text-slate-600 max-w-md text-sm mt-2">
             Pahami kapan waktu yang pas untuk merekomendasikan masing-masing model kepada klien, atau gunakan Model Matcher untuk rekomendasi cepat.
           </p>
         </m.div>
@@ -158,17 +158,17 @@ export default function ModelComparison() {
                     </div>
                     <div className="px-4 py-3 sm:px-5 sm:py-3.5 text-slate-600 flex items-start gap-2 text-xs">
                       {row.waterfall.positive ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <XCircle className="w-4 h-4 text-rose-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                       )}
                       {row.waterfall.text}
                     </div>
                     <div className="px-4 py-3 sm:px-5 sm:py-3.5 text-slate-600 flex items-start gap-2 text-xs">
                       {row.agile.positive ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <XCircle className="w-4 h-4 text-rose-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
                       )}
                       {row.agile.text}
                     </div>

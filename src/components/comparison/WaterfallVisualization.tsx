@@ -22,7 +22,7 @@ export function WaterfallVisualization() {
             {phase.name}
           </div>
           {i < waterfallPhases.length - 1 && (
-            <ArrowDown className="text-slate-400 flex-shrink-0 w-4 h-4" aria-hidden="true" />
+            <ArrowDown className="text-slate-600 flex-shrink-0 w-4 h-4" aria-hidden="true" />
           )}
         </m.div>
       ))}

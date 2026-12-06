@@ -62,7 +62,7 @@ export function ModelMatcher() {
         {matcherQuestions.map((q, qi) => (
           <div key={q.id}>
             <p className="text-sm font-bold text-slate-800 mb-2.5">
-              <span className="text-brand-yellow font-black mr-1">{qi + 1}.</span>
+              <span className="text-amber-700 font-black mr-1">{qi + 1}.</span>
               {q.question}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label={q.question}>
@@ -85,7 +85,7 @@ export function ModelMatcher() {
                   >
                     <ChevronRight
                       className={`inline w-3 h-3 mr-1 ${
-                        isSelected ? "text-brand-dark" : "text-slate-500"
+                        isSelected ? "text-brand-dark" : "text-slate-600"
                       }`}
                       aria-hidden="true"
                     />
@@ -116,7 +116,7 @@ export function ModelMatcher() {
                 ${
                   answeredCount === totalQ
                     ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
-                    : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                    : "bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed"
                 }`}
             >
               Lihat Rekomendasi Model →

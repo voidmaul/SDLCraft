@@ -35,6 +35,13 @@ describe("App render smoke test", () => {
     expect(html).toContain("Menyelesaikan skenario evaluasi kuis dengan skor kelulusan minimal 70%.");
   });
 
+  it("exposes a polite live region for the 'Tandai Paham' progress announcement", () => {
+    const html = renderToString(<App />);
+    expect(html).toContain('role="status"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('aria-atomic="true"');
+  });
+
   it("renders lazy sections (Comparison & Quiz) within the motion/audio providers", () => {
     const html = renderToString(
       <LazyMotion features={domAnimation} strict>
@@ -50,6 +57,8 @@ describe("App render smoke test", () => {
     expect(html).toContain("Interactive Model Matcher");
     expect(html).toContain("Kuis Studi Kasus SDLC");
     expect(html).toContain("Siap Memulai Kuis?");
+    expect(html).toContain("placeholder:text-slate-600");
+    expect(html).toContain("focus-visible:outline-2");
   });
 
   it("renders ReviewScreen with back-to-summary and phase deep-link actions", () => {
@@ -107,6 +116,8 @@ describe("App render smoke test", () => {
     expect(hiddenHtml).not.toContain("bg-emerald-50");
     expect(hiddenHtml).toContain("Lihat kunci &amp; pembahasan");
     expect(hiddenHtml).not.toContain("Pembahasan jawaban benar");
+    expect(hiddenHtml).toContain('role="status"');
+    expect(hiddenHtml).toContain('aria-live="polite"');
 
     const revealedHtml = renderToString(
       <LazyMotion features={domAnimation} strict>

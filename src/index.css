@@ -26,4 +26,41 @@
   *::after {
     box-sizing: border-box;
   }
+
+  /*
+   * Ring fokus global yang kontras tinggi (WCAG 2.1 AA — 2.4.7).
+   * Latar terang memakai navy; permukaan gelap memakai brand-yellow.
+   */
+  :is(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0f172a;
+    outline-offset: 2px;
+  }
+
+  :is(button, a, input, textarea, select, summary, [tabindex]):is(
+      .bg-brand-dark,
+      .bg-slate-800,
+      .bg-slate-900,
+      .bg-blue-900,
+      .bg-indigo-900
+    ):focus-visible,
+  :is(.bg-brand-dark, .bg-slate-800, .bg-slate-900, .bg-blue-900, .bg-indigo-900)
+    :is(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline-color: #ffc908;
+  }
+}
+
+/* Hormati preferensi pengguna yang mengurangi animasi (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

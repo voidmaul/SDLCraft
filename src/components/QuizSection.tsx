@@ -207,7 +207,7 @@ export default function QuizSection({
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
             Kuis Studi Kasus SDLC
           </h2>
-          <p className="text-slate-500 max-w-md text-sm mt-2">
+          <p className="text-slate-600 max-w-md text-sm mt-2">
             Tersedia <strong>{totalQuestions} soal seru berbasis skenario industri</strong> dan bukan sekadar hafalan teori.
             Raih lencana kompetensimu dan unduh badge IG Story!
           </p>
@@ -226,7 +226,7 @@ export default function QuizSection({
                 <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-brand-dark" />
               </div>
               <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-2">Siap Memulai Kuis?</h3>
-              <p className="text-slate-500 text-sm mb-5 max-w-sm mx-auto leading-relaxed">
+              <p className="text-slate-600 text-sm mb-5 max-w-sm mx-auto leading-relaxed">
                 {totalQuestions} skenario industri dari berbagai fase SDLC. Jawab dengan benar dan raih
                 streak combo!
               </p>
@@ -295,7 +295,7 @@ export default function QuizSection({
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <User className="w-4 h-4 text-slate-500" aria-hidden="true" />
+                      <User className="w-4 h-4 text-slate-600" aria-hidden="true" />
                     </span>
                     <input
                       id="quiz-user-name"
@@ -307,12 +307,12 @@ export default function QuizSection({
                       aria-invalid={userName.length > 0 && !isNameValid}
                       aria-describedby="quiz-name-feedback"
                       className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-900 font-semibold text-sm
-                        placeholder:text-slate-500 placeholder:font-normal
-                        focus:outline-none focus:border-brand-yellow focus:ring-2 focus:ring-brand-yellow/30
+                        placeholder:text-slate-600 placeholder:font-normal
+                        focus:border-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900
                         transition-all"
                     />
                   </div>
-                  <div id="quiz-name-feedback" aria-live="polite">
+                  <div id="quiz-name-feedback" role="status" aria-live="polite" aria-atomic="true">
                     <AnimatePresence>
                       {userName.length > 0 && !isNameValid && (
                         <m.p
@@ -330,7 +330,7 @@ export default function QuizSection({
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
-                          className="text-xs text-emerald-600 font-semibold mt-1.5 flex items-center gap-1"
+                          className="text-xs text-emerald-700 font-semibold mt-1.5 flex items-center gap-1"
                         >
                           <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                           Siap! Badge akan dicetak atas nama <strong>{userName.trim()}</strong>.
@@ -350,7 +350,7 @@ export default function QuizSection({
                     ${
                       isNameValid
                         ? "bg-brand-dark text-brand-yellow border-brand-dark cursor-pointer"
-                        : "bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed shadow-none"
+                        : "bg-slate-200 text-slate-600 border-slate-300 cursor-not-allowed shadow-none"
                     }`}
                 >
                   Mulai Kuis Sekarang
@@ -476,7 +476,7 @@ export default function QuizSection({
                           ${
                             selectedOption
                               ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
-                              : "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+                              : "bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed"
                           }`}
                       >
                         Konfirmasi Jawaban
