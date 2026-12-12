@@ -14,6 +14,8 @@ interface OptionButtonProps {
   readOnly?: boolean;
   id?: string;
   tabIndex?: number;
+  /** radio untuk single-choice, checkbox untuk SATA. */
+  inputType?: "radio" | "checkbox";
   onKeyDown?: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
 }
 
@@ -28,6 +30,7 @@ export function OptionButton({
   readOnly = false,
   id,
   tabIndex,
+  inputType = "radio",
   onKeyDown,
 }: OptionButtonProps) {
   let containerClass = "bg-white border-slate-200 hover:border-slate-900 hover:shadow-neo-sm cursor-pointer";
@@ -82,7 +85,7 @@ export function OptionButton({
       whileHover={!answered ? { y: -1 } : {}}
       whileTap={!answered ? { y: 1 } : {}}
       onClick={!answered ? onClick : undefined}
-      role="radio"
+      role={inputType}
       aria-checked={selected}
       className={baseClass}
     >

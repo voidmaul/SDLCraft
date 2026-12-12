@@ -102,7 +102,14 @@ describe("canvasBadge", () => {
       body: { appendChild },
     });
 
-    generateStoryBadge("Budi / Santoso", 90, "Lead Solution Architect", 10, 11);
+    generateStoryBadge(
+      "Budi / Santoso",
+      90,
+      "Lead Solution Architect · Distinguished",
+      10,
+      11,
+      "Penguasaan arsitektur tingkat tinggi"
+    );
 
     const scoreMeasure = calls.find((c) => c.op === "measureText" && c.args[0] === "90%");
     const scoreDraw = calls.find((c) => c.op === "fillText" && c.args[0] === "90%");
@@ -110,13 +117,22 @@ describe("canvasBadge", () => {
     expect(scoreDraw?.letterSpacing).toBe("0px");
 
     const titleMeasure = calls.find(
-      (c) => c.op === "measureText" && c.args[0] === "LEAD SOLUTION ARCHITECT"
+      (c) => c.op === "measureText" && c.args[0] === "LEAD SOLUTION ARCHITECT · DISTINGUISHED"
     );
     const titleDraw = calls.find(
-      (c) => c.op === "fillText" && c.args[0] === "LEAD SOLUTION ARCHITECT"
+      (c) => c.op === "fillText" && c.args[0] === "LEAD SOLUTION ARCHITECT · DISTINGUISHED"
     );
     expect(titleMeasure?.letterSpacing).toBe("1px");
     expect(titleDraw?.letterSpacing).toBe("1px");
+
+    // Sub-tier ikut tercetak pada badge unduhan.
+    expect(
+      calls.some(
+        (c) =>
+          c.op === "fillText" &&
+          c.args[0] === "PENGUASAAN ARSITEKTUR TINGKAT TINGGI"
+      )
+    ).toBe(true);
 
     expect(link.download).toBe("SDLC-Badge-Budi___Santoso.png");
     expect(appendChild).toHaveBeenCalledWith(link);

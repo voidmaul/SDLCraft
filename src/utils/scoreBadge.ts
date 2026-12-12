@@ -6,8 +6,19 @@ export const PASS_SCORE = 70;
 export interface AnswerRecord {
   questionId: number;
   phaseId: string;
+  /** Representasi utama jawaban (single: id, SATA: id dipisah koma, matching: ringkasan). */
   selectedOptionId: string;
+  /** Opsi terpilih untuk soal SATA. */
+  selectedOptionIds?: string[];
+  /** Pasangan terpilih untuk soal matching (`leftId` -> `rightId`). */
+  selectedPairs?: Record<string, string>;
+  /**
+   * Benar/salah percobaan pertama. Nilai ini tidak berubah oleh re-attempt
+   * sehingga skor akhir tetap adil (REQ-QZ-01).
+   */
   isCorrect: boolean;
+  /** Eksplisit menandai skor berbasis percobaan pertama. */
+  firstAttemptCorrect?: boolean;
 }
 
 export interface ScoreBadge {
@@ -26,11 +37,15 @@ export function isPassingScore(score: number): boolean {
   return score >= PASS_SCORE;
 }
 
+/**
+ * Sub-tier lencana (REQ-GAM-01). `PASS_SCORE` tetap 70 sehingga tier di bawah
+ * 70 tidak dianggap lulus, sedangkan tier 70+ dipecah lebih granular.
+ */
 export function getScoreBadge(score: number): ScoreBadge {
-  if (score > 85) {
+  if (score >= 86) {
     return {
-      label: "Lead Solution Architect",
-      subtitle: "Pemahaman Sangat Matang",
+      label: "Lead Solution Architect · Distinguished",
+      subtitle: "Penguasaan arsitektur tingkat tinggi",
       color: "text-violet-700",
       bg: "bg-violet-50",
       border: "border-violet-900",
@@ -40,10 +55,23 @@ export function getScoreBadge(score: number): ScoreBadge {
     };
   }
 
+  if (score >= 80) {
+    return {
+      label: "System Analyst · Proficient",
+      subtitle: "Lulus - Analisis skenario matang",
+      color: "text-indigo-700",
+      bg: "bg-indigo-50",
+      border: "border-indigo-900",
+      dark: "bg-indigo-900",
+      icon: Target,
+      passed: true,
+    };
+  }
+
   if (score >= PASS_SCORE) {
     return {
-      label: "System Analyst",
-      subtitle: "Lulus / Pemahaman alur matang",
+      label: "System Analyst · Emerging",
+      subtitle: "Lulus - Fondasi alur SDLC terbentuk",
       color: "text-sky-700",
       bg: "bg-sky-50",
       border: "border-sky-900",
@@ -56,7 +84,7 @@ export function getScoreBadge(score: number): ScoreBadge {
   if (score >= 60) {
     return {
       label: "System Analyst",
-      subtitle: "Progres baik — belum lulus",
+      subtitle: "Progres baik - belum lulus",
       color: "text-sky-700",
       bg: "bg-sky-50",
       border: "border-sky-900",

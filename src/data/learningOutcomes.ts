@@ -41,15 +41,14 @@ export interface RequiredConcept {
   keywords: string[];
 }
 
-/** Item latihan aplikasi per fase, lengkap dengan contoh jawaban, konsep kunci, dan refleksi. */
+/** Item latihan aplikasi per fase, lengkap dengan contoh jawaban dan konsep kunci. */
 export interface PracticeItem {
   prompt: string;
   expectedAnswer: string;
   requiredConcepts: RequiredConcept[];
-  reflectionPrompt: string;
 }
 
-/** Latihan aplikasi singkat per fase, lengkap dengan contoh jawaban, konsep kunci, dan pertanyaan reflektif. */
+/** Latihan aplikasi singkat per fase, lengkap dengan contoh jawaban dan konsep kunci. */
 export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
   planning: {
     prompt:
@@ -70,8 +69,6 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["TELOS", "teknis", "ekonomis", "hukum", "operasional", "jadwal", "infrastruktur", "tim"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama waktu yang dibutuhkan untuk menyelesaikan studi kelayakan di fase ini? Apa kendala utama yang mungkin dihadapi saat mengumpulkan data kelayakan dan menetapkan ruang lingkup?",
   },
   analysis: {
     prompt:
@@ -92,8 +89,6 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["validasi", "MoSCoW", "prioritas", "acceptance criteria", "sign-off", "konflik", "diskusi"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama waktu untuk menyelesaikan elicasi kebutuhan dan validasi SRS? Apa kendala komunikasi yang sering muncul antara analis dan stakeholder saat ada kebutuhan bertentangan?",
   },
   design: {
     prompt:
@@ -114,8 +109,6 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["wireframe", "mockup", "Figma", "UI/UX", "API", "OpenAPI", "prototype", "design system"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama merancang ERD dan API specification? Apa kendala dalam menyelaraskan desain teknis dengan kebutuhan pengguna dan standar usability?",
   },
   development: {
     prompt:
@@ -136,8 +129,6 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["implementasi", "coding", "frontend", "backend", "JSDoc", "dokumentasi teknis", "Sprint", "fitur"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama implementasi satu fitur besar hingga code review selesai? Apa kendala dalam menjaga kualitas kode saat tim besar bekerja secara paralel?",
   },
   testing: {
     prompt:
@@ -158,8 +149,6 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["bug", "defect log", "UAT", "sign-off", "QA", "pengguna akhir", "kesalahan"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama eksekusi semua test case dan regression testing? Apa kendala saat melaporkan bug dan memverifikasi perbaikan tanpa merusak fitur lain?",
   },
   deployment: {
     prompt:
@@ -180,8 +169,6 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["pelatihan", "user manual", "training", "end user", "dokumentasi", "helpdesk", "user manual"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama waktu jendela rilis dan smoke test pasca-deploy? Apa kendala dalam migrasi data dari sistem lama tanpa kehilangan riwayat transaksi?",
   },
   maintenance: {
     prompt:
@@ -202,7 +189,5 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
         keywords: ["change request", "CR", "roadmap", "enhancement", "versi", "prioritas", "backlog"],
       },
     ],
-    reflectionPrompt:
-      "Estimasi berapa lama penanganan bug kritis menurut SLA? Apa kendala dalam mengelola change request dari banyak pengguna sambil menjaga stabilitas sistem produksi?",
   },
 };

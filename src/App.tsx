@@ -23,11 +23,13 @@ import {
   ChevronDown,
   CheckCircle2,
   Download,
+  Send,
 } from "lucide-react";
 import { sdlcPhases } from "./data/sdlcData";
 import SdlcRoadmap from "./components/SdlcRoadmap";
 import OnboardingModal from "./components/OnboardingModal";
 import ProgressManagerModal from "./components/ProgressManagerModal";
+import { ContactModal } from "./components/ContactModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AudioProvider } from "./context/AudioContext";
 import { useAudio } from "./hooks/useAudio";
@@ -532,7 +534,16 @@ interface FooterProps {
   onOpenProgressManager: () => void;
 }
 
+/** Tautan pencarian browser untuk detail sebuah peran industri. */
+function roleSearchUrl(role: string): string {
+  return `https://www.google.com/search?q=${encodeURIComponent(
+    `${role} peran tanggung jawab`,
+  )}`;
+}
+
 function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
+  const [contactOpen, setContactOpen] = useState(false);
+
   return (
     <footer className="bg-white border-t-2 border-slate-900 text-slate-700 py-12 px-4">
       <div className="max-w-6xl mx-auto">
@@ -556,24 +567,6 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
                 </p>
               </div>
             </button>
-            <button
-              type="button"
-              onClick={onOpenOnboarding}
-              aria-label="Buka Panduan (tutorial FTUE)"
-              className="mt-3 flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm min-h-[44px]"
-            >
-              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              Panduan
-            </button>
-            <button
-              type="button"
-              onClick={onOpenProgressManager}
-              aria-label="Kelola Progres Belajar (ekspor/impor)"
-              className="mt-2 flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm min-h-[44px]"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              Kelola Progres
-            </button>
             <p className="text-xs text-slate-600 max-w-sm leading-relaxed mt-3">
               Ruang belajar interaktif bagi siapa saja yang ingin memahami alur
               kerja tim teknologi dengan cara yang seru dan mudah dipahami.
@@ -587,19 +580,25 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
                 Masukan & Laporan Bug
               </p>
               <p className="text-xs text-slate-700 leading-relaxed">
-                Bantu SDLCraft jadi lebih baik. Laporkan bug atau kirim saran ke{" "}
-                <a
-                  href="mailto:maulanairfaanmuh@gmail.com?subject=Masukan%20SDLCraft"
-                  className="font-bold text-slate-900 underline decoration-slate-900 decoration-2 underline-offset-2 hover:bg-brand-yellow/40 break-all"
-                >
-                  maulanairfaanmuh@gmail.com
-                </a>
-                .
+                Bantu SDLCraft jadi lebih baik. Punya saran, menemukan bug, atau
+                temuan lain? Kirim lewat formulir singkat berikut.
               </p>
+              <button
+                type="button"
+                onClick={() => setContactOpen(true)}
+                className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-lg border-2 border-slate-900 bg-white px-3 py-2 text-xs font-black text-slate-800 transition-colors hover:bg-brand-yellow hover:text-slate-900"
+              >
+                <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                Kirim Masukan / Temuan
+              </button>
             </div>
+            <ContactModal
+              open={contactOpen}
+              onClose={() => setContactOpen(false)}
+            />
           </div>
 
-          <div className="grid grid-cols-2 gap-8 text-xs">
+          <div className="grid grid-cols-2 gap-8 text-xs md:grid-cols-3">
             <div>
               <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">
                 Navigasi Cepat
@@ -620,6 +619,29 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
             </div>
             <div>
               <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">
+                Bantuan & Progres
+              </p>
+              <button
+                type="button"
+                onClick={onOpenOnboarding}
+                aria-label="Buka Panduan (tutorial FTUE)"
+                className="flex min-h-[44px] items-center gap-1.5 text-left font-bold text-slate-600 transition-colors hover:text-slate-900"
+              >
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                Panduan
+              </button>
+              <button
+                type="button"
+                onClick={onOpenProgressManager}
+                aria-label="Kelola Progres Belajar (ekspor/impor)"
+                className="flex min-h-[44px] items-center gap-1.5 text-left font-bold text-slate-600 transition-colors hover:text-slate-900"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Kelola Progres
+              </button>
+            </div>
+            <div>
+              <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">
                 Peran di Industri
               </p>
               {[
@@ -631,13 +653,25 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
                 "DevOps Engineer",
                 "Database Administrator",
               ].map((r) => (
-                <p key={r} className="text-slate-600 mb-1.5 font-medium">
+                <a
+                  key={r}
+                  href={roleSearchUrl(r)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Cari informasi tentang ${r} di browser`}
+                  className="mb-1.5 block font-medium text-slate-600 underline-offset-2 transition-colors hover:text-slate-900 hover:underline"
+                >
                   {r}
-                </p>
+                </a>
               ))}
-              <p className="mt-1 text-[11px] italic text-slate-600">
+              <a
+                href={roleSearchUrl("peran dalam tim pengembangan perangkat lunak")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 block text-[11px] italic text-slate-600 underline-offset-2 transition-colors hover:text-slate-900 hover:underline"
+              >
                 Peran lainnya...
-              </p>
+              </a>
             </div>
           </div>
         </div>

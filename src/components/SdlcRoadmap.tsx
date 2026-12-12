@@ -30,7 +30,13 @@ import {
 } from "lucide-react";
 import { sdlcPhases, type SdlcPhase } from "../data/sdlcData";
 import { useAudio } from "../hooks/useAudio";
-import { getItem, setItem, STORAGE_KEYS } from "../utils/progressStorage";
+import {
+  getItem,
+  setItem,
+  getSessionItem,
+  setSessionItem,
+  STORAGE_KEYS,
+} from "../utils/progressStorage";
 import {
   isPracticeDraftValid,
   computePracticeAccuracy,
@@ -145,9 +151,27 @@ function DetailPanel({
   onNextPhase,
 }: DetailPanelProps) {
   const [activeTab, setActiveTab] = useState<DetailTab>("overview");
-  const [showPracticeAnswer, setShowPracticeAnswer] = useState(false);
-  const [practiceDraft, setPracticeDraft] = useState("");
-  const [phaseReflection, setPhaseReflection] = useState("");
+  // Inisialisasi langsung dari storage (bukan lewat effect) agar nilai tersimpan
+  // tidak sempat tertimpa nilai awal kosong saat panel fase di-mount ulang.
+  const [showPracticeAnswer, setShowPracticeAnswer] = useState(() => {
+    try {
+      const raw =
+        getSessionItem("sdlc_practice_ui_state") ?? getItem("sdlc_practice_ui_state");
+      return raw ? Boolean(JSON.parse(raw)[phase.id]?.showPracticeAnswer) : false;
+    } catch {
+      return false;
+    }
+  });
+  const [practiceDraft, setPracticeDraft] = useState(() => {
+    try {
+      const raw =
+        getSessionItem(STORAGE_KEYS.PRACTICE_DRAFTS) ??
+        getItem(STORAGE_KEYS.PRACTICE_DRAFTS);
+      return raw ? (JSON.parse(raw)[phase.id] ?? "") : "";
+    } catch {
+      return "";
+    }
+  });
   const [showFullStory, setShowFullStory] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   // Fallback agar tidak render crash jika ikon belum terdaftar di iconMap
@@ -212,29 +236,9 @@ function DetailPanel({
     scrollActiveTabIntoView();
   }, [scrollActiveTabIntoView]);
 
-  // ── Persistensi catatan jawaban & refleksi per fase ──────────────────────
-  // Muat draft, refleksi, serta status tampilan contoh jawaban dari localStorage
-  // saat panel fase dibuka, sehingga data tidak hilang saat berpindah fase,
-  // menutup panel, atau me-refresh halaman.
-  useEffect(() => {
-    let drafts: Record<string, string> = {};
-    let reflections: Record<string, string> = {};
-    let uiState: Record<string, { showPracticeAnswer: boolean }> = {};
-    try {
-      const rawDrafts = getItem(STORAGE_KEYS.PRACTICE_DRAFTS);
-      if (rawDrafts) drafts = JSON.parse(rawDrafts);
-      const rawReflections = getItem(STORAGE_KEYS.PHASE_REFLECTIONS);
-      if (rawReflections) reflections = JSON.parse(rawReflections);
-      const rawUI = getItem("sdlc_practice_ui_state");
-      if (rawUI) uiState = JSON.parse(rawUI);
-    } catch {
-      // Biarkan nilai awal kosong saat storage rusak/kosong.
-    }
-    setPracticeDraft(drafts[phase.id] ?? "");
-    setPhaseReflection(reflections[phase.id] ?? "");
-    setShowPracticeAnswer(!!uiState[phase.id]?.showPracticeAnswer);
-  }, [phase.id]);
-
+  // ── Persistensi catatan jawaban per fase ─────────────────────────────────
+  // Nilai awal sudah dibaca dari storage di atas (lazy initializer), sehingga
+  // effect penyimpanan di bawah tidak menimpa data tersimpan saat mount.
   // Simpan draft saat berubah; reset tampilan contoh jawaban jika draft tidak
   // lagi memenuhi syarat minimal (tombol terkunci kembali).
   useEffect(() => {
@@ -256,37 +260,38 @@ function DetailPanel({
     }
   }, [practiceDraft, phase.id, showPracticeAnswer]);
 
-  // Simpan refleksi fase saat berubah.
-  useEffect(() => {
-    try {
-      const raw = getItem(STORAGE_KEYS.PHASE_REFLECTIONS);
-      const reflections = raw ? JSON.parse(raw) : {};
-      if (reflections[phase.id] !== phaseReflection) {
-        setItem(
-          STORAGE_KEYS.PHASE_REFLECTIONS,
-          JSON.stringify({ ...reflections, [phase.id]: phaseReflection }),
-        );
-      }
-    } catch {
-      // Abaikan error penyimpanan.
-    }
-  }, [phaseReflection, phase.id]);
-
   // Simpan status terbukanya contoh jawaban per fase.
   useEffect(() => {
     try {
       const raw = getItem("sdlc_practice_ui_state");
       const ui = raw ? JSON.parse(raw) : {};
       if (ui[phase.id]?.showPracticeAnswer !== showPracticeAnswer) {
-        setItem(
-          "sdlc_practice_ui_state",
-          JSON.stringify({ ...ui, [phase.id]: { showPracticeAnswer } }),
-        );
+        const payload = JSON.stringify({
+          ...ui,
+          [phase.id]: { showPracticeAnswer },
+        });
+        setItem("sdlc_practice_ui_state", payload);
+        setSessionItem("sdlc_practice_ui_state", payload);
       }
     } catch {
       // Abaikan error penyimpanan.
     }
   }, [showPracticeAnswer, phase.id]);
+
+  // Tulis sinkron setiap perubahan agar tidak ada risiko kehilangan input
+  // terakhir saat pengguna langsung berpindah fase.
+  const updatePracticeDraft = (value: string) => {
+    setPracticeDraft(value);
+    try {
+      const raw = getItem(STORAGE_KEYS.PRACTICE_DRAFTS);
+      const drafts = raw ? JSON.parse(raw) : {};
+      const payload = JSON.stringify({ ...drafts, [phase.id]: value });
+      setItem(STORAGE_KEYS.PRACTICE_DRAFTS, payload);
+      setSessionItem(STORAGE_KEYS.PRACTICE_DRAFTS, payload);
+    } catch {
+      // Abaikan error penyimpanan.
+    }
+  };
 
   // ── Validasi & akurasi latihan ───────────────────────────────────────────
   const validation = isPracticeDraftValid(practiceDraft);
@@ -832,7 +837,7 @@ function DetailPanel({
                   id={`practice-draft-${phase.id}`}
                   rows={3}
                   value={practiceDraft}
-                  onChange={(event) => setPracticeDraft(event.target.value)}
+                  onChange={(event) => updatePracticeDraft(event.target.value)}
                   placeholder="Tuliskan poin jawaban atau langkah analisimu sebelum membandingkan dengan contoh jawaban..."
                   className="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-600 focus:border-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 transition-colors"
                 />
@@ -912,33 +917,6 @@ function DetailPanel({
                 </m.div>
               )}
 
-              {/* Refleksi Fase */}
-              <div
-                className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4`}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <FileText className={`w-4 h-4 ${colors.accent}`} aria-hidden="true" />
-                  <span
-                    className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}
-                  >
-                    Refleksi Fase
-                  </span>
-                </div>
-                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">
-                  {phase.practice.reflectionPrompt}
-                </p>
-                <textarea
-                  id={`phase-reflection-${phase.id}`}
-                  rows={2}
-                  value={phaseReflection}
-                  onChange={(event) => setPhaseReflection(event.target.value)}
-                  placeholder="Tuliskan refleksi singkat Anda tentang fase ini..."
-                  className="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-600 focus:border-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 transition-colors"
-                />
-                <p className="text-[10px] text-emerald-600 font-bold mt-1.5">
-                  Refleksi disimpan otomatis ke perangkat Anda.
-                </p>
-              </div>
             </div>
           )}
         </m.div>

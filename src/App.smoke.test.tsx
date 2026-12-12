@@ -4,7 +4,6 @@ import { LazyMotion, domAnimation, MotionConfig } from "framer-motion";
 import App from "./App";
 import ModelComparison from "./components/ModelComparison";
 import QuizSection from "./components/QuizSection";
-import { ReviewScreen } from "./components/quiz/ReviewScreen";
 import { FeedbackCard } from "./components/quiz/FeedbackCard";
 import { OptionButton } from "./components/quiz/OptionButton";
 import { quizQuestions } from "./data/quizData";
@@ -59,32 +58,6 @@ describe("App render smoke test", () => {
     expect(html).toContain("Siap Memulai Kuis?");
     expect(html).toContain("placeholder:text-slate-600");
     expect(html).toContain("focus-visible:outline-2");
-  });
-
-  it("renders ReviewScreen with back-to-summary and phase deep-link actions", () => {
-    const html = renderToString(
-      <LazyMotion features={domAnimation} strict>
-        <MotionConfig reducedMotion="user">
-          <ReviewScreen
-            answers={[
-              {
-                questionId: 1,
-                phaseId: "planning",
-                selectedOptionId: "b",
-                isCorrect: true,
-              },
-            ]}
-            onBackToSummary={() => {}}
-            onRetry={() => {}}
-            onFocusPhase={() => {}}
-          />
-        </MotionConfig>
-      </LazyMotion>
-    );
-    expect(html).toContain("Review Pembahasan");
-    expect(html).toContain("Kembali ke Ringkasan");
-    expect(html).toContain("Coba Lagi");
-    expect(html).toContain("Lihat materi fase ini");
   });
 
   it("menampilkan Global Linear Progress Bar dan label X/7 Fase di Navbar", () => {

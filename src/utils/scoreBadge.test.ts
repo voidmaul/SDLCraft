@@ -3,19 +3,12 @@ import { getScoreBadge, isPassingScore, PASS_SCORE } from "./scoreBadge";
 import { calculateModelScore, matcherQuestions } from "../data/comparisonData";
 
 describe("scoreBadge & certification tiers", () => {
-  it("Lead Solution Architect untuk skor > 85 dan lulus", () => {
-    const badge = getScoreBadge(90);
-    expect(badge.label).toBe("Lead Solution Architect");
-    expect(badge.subtitle).toBe("Pemahaman Sangat Matang");
-    expect(badge.passed).toBe(true);
-  });
-
-  it("System Analyst lulus untuk skor 70–85", () => {
-    [70, 75, 85].forEach((score) => {
+  it("Junior Analyst untuk skor < 60 (batas 59)", () => {
+    [0, 40, 59].forEach((score) => {
       const badge = getScoreBadge(score);
-      expect(badge.label).toBe("System Analyst");
-      expect(badge.subtitle).toBe("Lulus / Pemahaman alur matang");
-      expect(badge.passed).toBe(true);
+      expect(badge.label).toBe("Junior Analyst");
+      expect(badge.subtitle).toBe("Perlu penguatan konsep dasar");
+      expect(badge.passed).toBe(false);
     });
   });
 
@@ -23,20 +16,62 @@ describe("scoreBadge & certification tiers", () => {
     [60, 65, 69].forEach((score) => {
       const badge = getScoreBadge(score);
       expect(badge.label).toBe("System Analyst");
-      expect(badge.subtitle).toBe("Progres baik — belum lulus");
+      expect(badge.subtitle).toBe("Progres baik - belum lulus");
       expect(badge.passed).toBe(false);
     });
   });
 
-  it("Junior Analyst untuk skor < 60", () => {
-    [0, 40, 59].forEach((score) => {
-      expect(getScoreBadge(score).label).toBe("Junior Analyst");
-      expect(getScoreBadge(score).passed).toBe(false);
+  it("System Analyst · Emerging untuk skor 70–79", () => {
+    [70, 75, 79].forEach((score) => {
+      const badge = getScoreBadge(score);
+      expect(badge.label).toBe("System Analyst · Emerging");
+      expect(badge.subtitle).toBe("Lulus - Fondasi alur SDLC terbentuk");
+      expect(badge.passed).toBe(true);
+    });
+  });
+
+  it("System Analyst · Proficient untuk skor 80–85", () => {
+    [80, 82, 85].forEach((score) => {
+      const badge = getScoreBadge(score);
+      expect(badge.label).toBe("System Analyst · Proficient");
+      expect(badge.subtitle).toBe("Lulus - Analisis skenario matang");
+      expect(badge.passed).toBe(true);
+    });
+  });
+
+  it("Lead Solution Architect · Distinguished untuk skor 86–100", () => {
+    [86, 90, 100].forEach((score) => {
+      const badge = getScoreBadge(score);
+      expect(badge.label).toBe("Lead Solution Architect · Distinguished");
+      expect(badge.subtitle).toBe("Penguasaan arsitektur tingkat tinggi");
+      expect(badge.passed).toBe(true);
+    });
+  });
+
+  it("memetakan semua batas threshold secara konsisten", () => {
+    const boundaries: Array<[number, string, boolean]> = [
+      [59, "Junior Analyst", false],
+      [60, "System Analyst", false],
+      [69, "System Analyst", false],
+      [70, "System Analyst · Emerging", true],
+      [79, "System Analyst · Emerging", true],
+      [80, "System Analyst · Proficient", true],
+      [85, "System Analyst · Proficient", true],
+      [86, "Lead Solution Architect · Distinguished", true],
+      [100, "Lead Solution Architect · Distinguished", true],
+    ];
+
+    boundaries.forEach(([score, label, passed]) => {
+      const badge = getScoreBadge(score);
+      expect(badge.label).toBe(label);
+      expect(badge.passed).toBe(passed);
     });
   });
 
   it("isPassingScore konsisten dengan PASS_SCORE", () => {
     expect(PASS_SCORE).toBe(70);
+    expect(isPassingScore(59)).toBe(false);
+    expect(isPassingScore(60)).toBe(false);
     expect(isPassingScore(69)).toBe(false);
     expect(isPassingScore(70)).toBe(true);
     expect(isPassingScore(100)).toBe(true);

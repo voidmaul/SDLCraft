@@ -5,7 +5,7 @@
  * - Wrapper aman terhadap `QuotaExceededError` / Private Browsing dengan
  *   fallback in-memory dan flag `isStorageAvailable` untuk banner peringatan.
  * - Semua key `sdlc_*` dikelola terpusat (learned_phases, quiz_session,
- *   best_score, user_name, practice_drafts, phase_reflections, question_history).
+ *   best_score, user_name, practice_drafts, question_history).
  * - `lastUpdatedAt` (epoch ms) pada sesi kuis; TTL 30 hari dibersihkan otomatis
  *   saat memulihkan, tanpa menghapus data selain sesi kuis.
  * - `exportProgressData()` / `importProgressData()` dengan validasi skema ketat
@@ -25,10 +25,10 @@ export const STORAGE_KEYS = {
   BEST_SCORE: "sdlc_best_score",
   USER_NAME: "sdlc_user_name",
   PRACTICE_DRAFTS: "sdlc_practice_drafts",
-  PHASE_REFLECTIONS: "sdlc_phase_reflections",
   QUESTION_HISTORY: "sdlc_question_history",
   ONBOARDING_DONE: "sdlc_onboarding_done",
   MODEL_SIMULATION: "sdlc_model_simulation",
+  QUIZ_REFLECTIONS: "sdlc_quiz_reflections",
 } as const;
 
 export const STORAGE_KEY_LIST: readonly string[] = Object.values(STORAGE_KEYS);
@@ -47,7 +47,6 @@ export interface ProgressExportData {
   learnedPhases: string[];
   bestScore: number | null;
   practiceDrafts: Record<string, string>;
-  phaseReflections: Record<string, string>;
   questionHistory: Record<string, unknown>;
 }
 
@@ -126,6 +125,32 @@ export function isStorageAvailable(): boolean {
   return storage.isAvailable();
 }
 
+/**
+ * Lapisan sessionStorage untuk data yang sedang diketik (draft latihan).
+ * sessionStorage bertahan selama tab aktif, sehingga perpindahan
+ * fase/komponen di sesi yang sama tidak kehilangan input. localStorage tetap
+ * dipakai sebagai sumber jangka panjang dan untuk export/import.
+ */
+export function getSessionItem(key: string): string | null {
+  try {
+    return typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem(key)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionItem(key: string, value: string): void {
+  try {
+    if (typeof sessionStorage !== "undefined") {
+      sessionStorage.setItem(key, value);
+    }
+  } catch {
+    // Mode privat / kuota penuh: abaikan, localStorage tetap menjadi cadangan.
+  }
+}
+
 /** Ambil semua key `sdlc_*` yang tersimpan (hanya yang ada). */
 export function getAllSdlcData(): Record<string, string> {
   const data: Record<string, string> = {};
@@ -179,20 +204,6 @@ export function exportProgressData(): ProgressExportData {
       })()
     : {};
 
-  const rawReflections = getItem(STORAGE_KEYS.PHASE_REFLECTIONS);
-  const phaseReflections: Record<string, string> = rawReflections
-    ? (() => {
-        try {
-          const parsed = JSON.parse(rawReflections);
-          return typeof parsed === "object" && parsed !== null
-            ? parsed
-            : {};
-        } catch {
-          return {};
-        }
-      })()
-    : {};
-
   const rawHistory = getItem(STORAGE_KEYS.QUESTION_HISTORY);
   const questionHistory: Record<string, unknown> = rawHistory
     ? (() => {
@@ -214,7 +225,6 @@ export function exportProgressData(): ProgressExportData {
     learnedPhases,
     bestScore: Number.isFinite(bestScore!) ? bestScore! : null,
     practiceDrafts,
-    phaseReflections,
     questionHistory,
   };
 }
@@ -235,20 +245,28 @@ export function downloadProgressJson(): void {
   URL.revokeObjectURL(url);
 }
 
-/** Buat tautan `mailto:` dengan ringkasan progres dalam body email. */
-export function createProgressMailto(): string {
+/**
+ * Ringkasan progres dalam teks biasa yang siap ditempel ke badan email.
+ * Lebih ramah dibaca daripada URL `mailto:` mentah.
+ */
+export function createProgressSummaryText(): string {
   const data = exportProgressData();
   const learnedCount = data.learnedPhases.length;
   const totalPhases = 7;
   const pct = Math.round((learnedCount / totalPhases) * 100);
-  const body = encodeURIComponent(
-    `Halo,\n\nIni ringkasan progres belajar SDLCraft saya:\n\n` +
-      `Nama: ${data.userName}\n` +
-      `Fase dipahami: ${learnedCount}/${totalPhases} (${pct}%)\n` +
-      `Skor terbaik: ${data.bestScore ?? "-"}\n` +
-      `Diekspor: ${new Date(data.exportedAt).toLocaleString("id-ID")}\n\n` +
-      `Terima kasih.`,
+  return (
+    `Ringkasan Progres Belajar SDLCraft\n\n` +
+    `Nama: ${data.userName || "-"}\n` +
+    `Fase dipahami: ${learnedCount}/${totalPhases} (${pct}%)\n` +
+    `Skor terbaik: ${data.bestScore ?? "-"}\n` +
+    `Diekspor: ${new Date(data.exportedAt).toLocaleString("id-ID")}\n\n` +
+    `Terima kasih.`
   );
+}
+
+/** Buat tautan `mailto:` dengan ringkasan progres dalam body email. */
+export function createProgressMailto(): string {
+  const body = encodeURIComponent(createProgressSummaryText());
   return `mailto:?subject=Ringkasan%20Progres%20SDLCraft&body=${body}`;
 }
 
@@ -332,19 +350,6 @@ export function importProgressData(rawJson: string): void {
     practiceDraftsToSave = drafts;
   }
 
-  let phaseReflectionsToSave: Record<string, string> | undefined;
-  if (
-    obj.phaseReflections &&
-    typeof obj.phaseReflections === "object" &&
-    !Array.isArray(obj.phaseReflections)
-  ) {
-    const reflections: Record<string, string> = {};
-    for (const [key, value] of Object.entries(obj.phaseReflections)) {
-      if (typeof value === "string") reflections[key] = value;
-    }
-    phaseReflectionsToSave = reflections;
-  }
-
   let questionHistoryToSave: string | undefined;
   if (
     obj.questionHistory &&
@@ -375,13 +380,6 @@ export function importProgressData(rawJson: string): void {
     setItem(STORAGE_KEYS.PRACTICE_DRAFTS, JSON.stringify(practiceDraftsToSave));
   }
 
-  if (phaseReflectionsToSave !== undefined) {
-    setItem(
-      STORAGE_KEYS.PHASE_REFLECTIONS,
-      JSON.stringify(phaseReflectionsToSave),
-    );
-  }
-
   if (questionHistoryToSave !== undefined) {
     setItem(STORAGE_KEYS.QUESTION_HISTORY, questionHistoryToSave);
   }
@@ -403,4 +401,182 @@ export function isQuizSessionExpired(raw: string | null): boolean {
   } catch {
     return true;
   }
+}
+
+// ── Spaced Repetition History (REQ-QZ-01) ──────────────────────────────────
+// Statistik per soal disimpan di `sdlc_question_history` dan hanya dihitung
+// dari percobaan pertama (bukan re-attempt) agar konsisten dengan skor.
+
+export interface QuestionHistoryEntry {
+  /** Jumlah percobaan pertama pada soal ini. */
+  attempts: number;
+  /** Berapa kali percobaan pertama salah. */
+  wrongCount: number;
+  /** Epoch ms saat terakhir salah, atau null bila belum pernah salah. */
+  lastWrongAt: number | null;
+  /** Jumlah jawaban benar beruntun sejak salah terakhir. */
+  masteryStreak: number;
+}
+
+export type QuestionHistory = Record<string, QuestionHistoryEntry>;
+
+const EMPTY_HISTORY_ENTRY: QuestionHistoryEntry = {
+  attempts: 0,
+  wrongCount: 0,
+  lastWrongAt: null,
+  masteryStreak: 0,
+};
+
+function sanitizeHistoryEntry(value: unknown): QuestionHistoryEntry | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const attempts =
+    typeof raw.attempts === "number" && Number.isFinite(raw.attempts)
+      ? Math.max(0, Math.floor(raw.attempts))
+      : 0;
+  const wrongCount =
+    typeof raw.wrongCount === "number" && Number.isFinite(raw.wrongCount)
+      ? Math.max(0, Math.floor(raw.wrongCount))
+      : 0;
+  const masteryStreak =
+    typeof raw.masteryStreak === "number" && Number.isFinite(raw.masteryStreak)
+      ? Math.max(0, Math.floor(raw.masteryStreak))
+      : 0;
+  const lastWrongAt =
+    typeof raw.lastWrongAt === "number" && Number.isFinite(raw.lastWrongAt)
+      ? raw.lastWrongAt
+      : null;
+  return { attempts, wrongCount, lastWrongAt, masteryStreak };
+}
+
+/** Baca riwayat soal dari storage dengan sanitasi bentuk data. */
+export function loadQuestionHistory(): QuestionHistory {
+  const raw = getItem(STORAGE_KEYS.QUESTION_HISTORY);
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const history: QuestionHistory = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      const entry = sanitizeHistoryEntry(value);
+      if (entry) history[key] = entry;
+    }
+    return history;
+  } catch {
+    return {};
+  }
+}
+
+export function saveQuestionHistory(history: QuestionHistory): void {
+  setItem(STORAGE_KEYS.QUESTION_HISTORY, JSON.stringify(history));
+}
+
+/**
+ * Rekam satu percobaan pertama. Jawaban salah mereset `masteryStreak` dan
+ * memperbarui `lastWrongAt`; jawaban benar menaikkan `masteryStreak`.
+ */
+export function recordQuestionAttempt(
+  questionId: number,
+  isCorrect: boolean,
+): QuestionHistory {
+  const history = loadQuestionHistory();
+  const key = String(questionId);
+  const previous = history[key] ?? EMPTY_HISTORY_ENTRY;
+  history[key] = {
+    attempts: previous.attempts + 1,
+    wrongCount: previous.wrongCount + (isCorrect ? 0 : 1),
+    lastWrongAt: isCorrect ? previous.lastWrongAt : Date.now(),
+    masteryStreak: isCorrect ? previous.masteryStreak + 1 : 0,
+  };
+  saveQuestionHistory(history);
+  return history;
+}
+
+/**
+ * Soal yang perlu diulang: pernah salah dan belum mencapai mastery 2.
+ * Diurutkan dari yang paling lemah (mastery terendah, salah terbanyak,
+ * lalu yang paling baru salah).
+ */
+export function getQuestionsNeedingReview(history: QuestionHistory): number[] {
+  return Object.entries(history)
+    .filter(([, entry]) => entry.wrongCount > 0 && entry.masteryStreak < 2)
+    .sort(([, a], [, b]) => {
+      if (a.masteryStreak !== b.masteryStreak) return a.masteryStreak - b.masteryStreak;
+      if (a.wrongCount !== b.wrongCount) return b.wrongCount - a.wrongCount;
+      return (b.lastWrongAt ?? 0) - (a.lastWrongAt ?? 0);
+    })
+    .map(([key]) => Number(key))
+    .filter((id) => Number.isInteger(id));
+}
+
+// ── Refleksi Pasca-Kuis (REQ-GAM-02) ───────────────────────────────────────
+// Menyimpan refleksi metakognitif terakhir (dan riwayat ringkas) agar dapat
+// direview kembali setelah kuis.
+
+export interface QuizReflection {
+  /** Chip konsep yang dianggap menantang. */
+  chips: string[];
+  /** Catatan bebas opsional. */
+  note: string;
+  /** Epoch ms saat refleksi disimpan. */
+  createdAt: number;
+}
+
+const MAX_REFLECTIONS = 20;
+const MAX_NOTE_LENGTH = 500;
+
+function sanitizeReflection(value: unknown): QuizReflection | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const raw = value as Record<string, unknown>;
+  const chips = Array.isArray(raw.chips)
+    ? raw.chips
+        .filter((chip): chip is string => typeof chip === "string")
+        .map((chip) => chip.slice(0, 80))
+        .slice(0, 10)
+    : [];
+  const note = typeof raw.note === "string" ? raw.note.slice(0, MAX_NOTE_LENGTH) : "";
+  const createdAt =
+    typeof raw.createdAt === "number" && Number.isFinite(raw.createdAt)
+      ? raw.createdAt
+      : Date.now();
+  if (chips.length === 0 && note.trim().length === 0) return null;
+  return { chips, note, createdAt };
+}
+
+/** Baca seluruh refleksi tersimpan (terbaru lebih dulu). */
+export function loadQuizReflections(): QuizReflection[] {
+  const raw = getItem(STORAGE_KEYS.QUIZ_REFLECTIONS);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map(sanitizeReflection)
+      .filter((item): item is QuizReflection => item !== null)
+      .sort((a, b) => b.createdAt - a.createdAt);
+  } catch {
+    return [];
+  }
+}
+
+/** Simpan refleksi baru dan kembalikan daftar terbaru. */
+export function saveQuizReflection(
+  reflection: Omit<QuizReflection, "createdAt"> & { createdAt?: number },
+): QuizReflection[] {
+  const entry = sanitizeReflection({
+    ...reflection,
+    createdAt: reflection.createdAt ?? Date.now(),
+  });
+  if (!entry) return loadQuizReflections();
+
+  const next = [entry, ...loadQuizReflections()]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, MAX_REFLECTIONS);
+  setItem(STORAGE_KEYS.QUIZ_REFLECTIONS, JSON.stringify(next));
+  return next;
+}
+
+/** Refleksi terakhir, atau null bila belum pernah mengisi. */
+export function getLatestQuizReflection(): QuizReflection | null {
+  return loadQuizReflections()[0] ?? null;
 }

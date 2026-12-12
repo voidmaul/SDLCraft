@@ -11,6 +11,7 @@ import {
   isQuizSessionExpired,
   clearSdlcStorage,
   createProgressMailto,
+  createProgressSummaryText,
 } from "./progressStorage";
 
 // Mock localStorage untuk menguji fallback in-memory dan error handling.
@@ -116,7 +117,6 @@ describe("progressStorage - Export/Import", () => {
       learnedPhases: ["planning"],
       bestScore: 90,
       practiceDrafts: {},
-      phaseReflections: {},
       questionHistory: {},
     });
     expect(() => importProgressData(json)).not.toThrow();
@@ -160,7 +160,6 @@ describe("progressStorage - Export/Import", () => {
       learnedPhases: [],
       bestScore: null,
       practiceDrafts: {},
-      phaseReflections: {},
       questionHistory: {},
     });
     importProgressData(json);
@@ -200,5 +199,19 @@ describe("progressStorage - helper utilitas", () => {
     expect(mailto.startsWith("mailto:")).toBe(true);
     expect(mailto).toContain("subject=");
     expect(mailto).toContain("body=");
+  });
+
+  it("createProgressSummaryText menghasilkan ringkasan teks yang terbaca", () => {
+    setItem(STORAGE_KEYS.USER_NAME, "Budi");
+    setItem(STORAGE_KEYS.BEST_SCORE, "85");
+    setItem(STORAGE_KEYS.LEARNED_PHASES, JSON.stringify(["planning", "analysis"]));
+    const summary = createProgressSummaryText();
+    expect(summary).toContain("Ringkasan Progres Belajar SDLCraft");
+    expect(summary).toContain("Nama: Budi");
+    expect(summary).toContain("Fase dipahami: 2/7 (29%)");
+    expect(summary).toContain("Skor terbaik: 85");
+    // Bukan URL terenkode.
+    expect(summary).not.toContain("%20");
+    expect(summary).not.toContain("mailto:");
   });
 });

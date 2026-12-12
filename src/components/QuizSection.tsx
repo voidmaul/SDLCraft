@@ -1,4 +1,4 @@
-import { useState, useEffect, useReducer } from "react";
+import { useState, useEffect, useReducer, useMemo } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import {
   CheckCircle2,
@@ -9,14 +9,19 @@ import {
   User,
   RotateCcw,
 } from "lucide-react";
-import { quizQuestions, getQuizPhaseLabel } from "../data/quizData";
+import {
+  quizQuestions,
+  getQuizPhaseLabel,
+  getCorrectOptionIds,
+  evaluateQuizAnswer,
+  type QuizQuestion,
+} from "../data/quizData";
 import { sdlcPhases } from "../data/sdlcData";
 import { useAudio } from "../hooks/useAudio";
 import { OptionButton } from "./quiz/OptionButton";
 import { FeedbackCard } from "./quiz/FeedbackCard";
 import { StreakBanner } from "./quiz/StreakBanner";
 import { SummaryScreen } from "./quiz/SummaryScreen";
-import { ReviewScreen } from "./quiz/ReviewScreen";
 import {
   quizReducer,
   initialQuizState,
@@ -27,6 +32,9 @@ import {
   setItem,
   removeItem,
   STORAGE_KEYS,
+  loadQuestionHistory,
+  recordQuestionAttempt,
+  getQuestionsNeedingReview,
 } from "../utils/progressStorage";
 
 const SESSION_KEY = STORAGE_KEYS.QUIZ_SESSION;
@@ -60,12 +68,44 @@ export default function QuizSection({
     }
     return restoreQuizSession(raw, quizQuestions) ?? initialQuizState;
   });
-  const { quizState, currentIndex, selectedOption, answered, answers, streak, mode } =
-    state;
+  const {
+    quizState,
+    currentIndex,
+    selectedOption,
+    selectedOptions,
+    selectedPairs,
+    answered,
+    isRetrying,
+    retryResult,
+    answers,
+    streak,
+    mode,
+    questionOrder,
+  } = state;
 
   const [bestScore, setBestScore] = useState<number | null>(loadBestScore);
   const [solutionRevealed, setSolutionRevealed] = useState(false);
   const [showPrerequisitePrompt, setShowPrerequisitePrompt] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState<number[] | null>(null);
+  const [questionHistory, setQuestionHistory] = useState(loadQuestionHistory);
+
+  const reviewQuestionIds = useMemo(
+    () =>
+      getQuestionsNeedingReview(questionHistory).filter((id) =>
+        quizQuestions.some((question) => question.id === id),
+      ),
+    [questionHistory],
+  );
+
+  const sessionQuestions = useMemo<QuizQuestion[]>(() => {
+    const order =
+      questionOrder.length > 0
+        ? questionOrder
+        : quizQuestions.map((question) => question.id);
+    return order
+      .map((id) => quizQuestions.find((question) => question.id === id))
+      .filter((question): question is QuizQuestion => Boolean(question));
+  }, [questionOrder]);
 
   // userName: persisted in localStorage
   const [userName, setUserName] = useState<string>(() => {
@@ -87,8 +127,8 @@ export default function QuizSection({
 
   const isNameValid = userName.trim().length >= 2;
 
-  const currentQuestion = quizQuestions[currentIndex];
-  const totalQuestions = quizQuestions.length;
+  const currentQuestion = sessionQuestions[currentIndex];
+  const totalQuestions = sessionQuestions.length;
   const totalPhases = sdlcPhases.length;
   // Hindari division-by-zero jika data kuis kosong (defensif)
   const progress =
@@ -127,22 +167,37 @@ export default function QuizSection({
     }
   }, [quizState, answers, bestScore]);
 
+  const beginQuiz = (
+    order: number[],
+    quizMode: "normal" | "pre-assessment" = "normal",
+  ) => {
+    setSolutionRevealed(false);
+    setShowPrerequisitePrompt(false);
+    dispatch({ type: "START", mode: quizMode, order });
+  };
+
   const handleStart = () => {
     if (!isNameValid) return;
     // Soft prerequisite (REQ-PED-02): jika belum semua fase ditandai paham,
     // tampilkan prompt non-blocking alih-alih langsung memulai kuis.
     if (learnedPhases.size < totalPhases) {
+      setPendingOrder(quizQuestions.map((question) => question.id));
       setShowPrerequisitePrompt(true);
       return;
     }
-    setSolutionRevealed(false);
-    dispatch({ type: "START", mode: "normal" });
+    beginQuiz(quizQuestions.map((question) => question.id));
+  };
+
+  const handleStartPractice = () => {
+    if (!isNameValid || reviewQuestionIds.length === 0) return;
+    beginQuiz(reviewQuestionIds);
   };
 
   const handleContinueAsPreAssessment = () => {
-    setShowPrerequisitePrompt(false);
-    setSolutionRevealed(false);
-    dispatch({ type: "START", mode: "pre-assessment" });
+    beginQuiz(
+      pendingOrder ?? quizQuestions.map((question) => question.id),
+      "pre-assessment",
+    );
   };
 
   const handleLearnUnlearnedPhases = () => {
@@ -154,8 +209,18 @@ export default function QuizSection({
   };
 
   const handleSelectOption = (optionId: string) => {
+    if (answered || !currentQuestion) return;
+    if (currentQuestion.type === "sata") {
+      dispatch({ type: "TOGGLE_OPTION", optionId });
+    } else {
+      dispatch({ type: "SELECT", optionId });
+    }
+    playPop();
+  };
+
+  const handlePairChange = (leftId: string, rightId: string) => {
     if (answered) return;
-    dispatch({ type: "SELECT", optionId });
+    dispatch({ type: "SET_PAIR", leftId, rightId });
     playPop();
   };
 
@@ -163,7 +228,9 @@ export default function QuizSection({
     event: React.KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) => {
-    if (answered || !currentQuestion) return;
+    if (answered || !currentQuestion || currentQuestion.type !== "single-choice") {
+      return;
+    }
     if (
       ![
         "ArrowDown",
@@ -193,20 +260,37 @@ export default function QuizSection({
     document.getElementById(`quiz-option-${nextOption.id}`)?.focus();
   };
 
+  const hasSelection = currentQuestion
+    ? currentQuestion.type === "matching"
+      ? (currentQuestion.pairs ?? []).every((pair) => selectedPairs[pair.leftId])
+      : currentQuestion.type === "sata"
+        ? selectedOptions.length > 0
+        : Boolean(selectedOption)
+    : false;
+
   const handleSubmit = () => {
-    if (!selectedOption || answered || !currentQuestion) return;
-    const isCorrect = selectedOption === currentQuestion.correctOptionId;
+    if (!hasSelection || answered || !currentQuestion) return;
+    const isCorrect = evaluateQuizAnswer(currentQuestion, {
+      optionIds: selectedOptions,
+      pairs: selectedPairs,
+    });
     if (isCorrect) {
       playCorrect();
       if (streak + 1 >= 3) playStreak();
     } else {
       playWrong();
     }
+    // Riwayat spaced repetition hanya mencatat percobaan pertama.
+    if (!isRetrying) {
+      setQuestionHistory(recordQuestionAttempt(currentQuestion.id, isCorrect));
+    }
     dispatch({
       type: "SUBMIT",
       questionId: currentQuestion.id,
       phaseId: currentQuestion.phase,
-      correctOptionId: currentQuestion.correctOptionId,
+      isCorrect,
+      selectedOptionIds: selectedOptions,
+      selectedPairs,
     });
   };
 
@@ -214,21 +298,35 @@ export default function QuizSection({
     setSolutionRevealed(false);
     dispatch({ type: "NEXT", totalQuestions });
   };
-  const handleReview = () => dispatch({ type: "REVIEW" });
-  const handleBackToSummary = () => dispatch({ type: "BACK_TO_SUMMARY" });
   const handleRetry = () => {
     setSolutionRevealed(false);
     dispatch({ type: "RETRY" });
   };
-  const handleRetryCurrent = () => {
+  const handleViewSummary = () => dispatch({ type: "VIEW_SUMMARY" });
+  const hasLastSummary =
+    answers.length > 0 &&
+    (questionOrder.length === 0 || answers.length === questionOrder.length);
+  const handleReattempt = () => {
     setSolutionRevealed(false);
-    dispatch({ type: "RETRY_CURRENT" });
+    dispatch({ type: "REATTEMPT" });
   };
 
-  const isCurrentCorrect =
-    Boolean(answered && selectedOption && currentQuestion) &&
-    selectedOption === currentQuestion?.correctOptionId;
-  const canShowSolution = isCurrentCorrect || solutionRevealed;
+  const lastAnswer = answers[answers.length - 1];
+  const isCurrentCorrect = Boolean(
+    answered &&
+      lastAnswer &&
+      currentQuestion &&
+      lastAnswer.questionId === currentQuestion.id &&
+      lastAnswer.isCorrect,
+  );
+  const canShowSolution =
+    isCurrentCorrect || retryResult === true || solutionRevealed;
+  const canReattempt =
+    answered &&
+    !isCurrentCorrect &&
+    !isRetrying &&
+    retryResult === null &&
+    !solutionRevealed;
 
   return (
     <section id="quiz" className="py-14 sm:py-20 px-4 bg-slate-50">
@@ -355,18 +453,25 @@ export default function QuizSection({
                 </div>
                 <ul className="text-xs text-slate-700 space-y-1 font-semibold">
                   <li>
-                    • Skor kurang dari 60% → <strong>Junior Analyst</strong>
+                    • Skor &lt; 60% → <strong>Junior Analyst</strong> (belum
+                    lulus)
                   </li>
                   <li>
                     • Skor 60–69% → <strong>System Analyst</strong> (belum
                     lulus)
                   </li>
                   <li>
-                    • Skor 70–85% → <strong>System Analyst</strong> (lulus)
+                    • Skor 70–79% →{" "}
+                    <strong>System Analyst · Emerging</strong> (lulus)
                   </li>
                   <li>
-                    • Skor di atas 85% →{" "}
-                    <strong>Lead Solution Architect</strong>
+                    • Skor 80–85% →{" "}
+                    <strong>System Analyst · Proficient</strong> (lulus)
+                  </li>
+                  <li>
+                    • Skor 86–100% →{" "}
+                    <strong>Lead Solution Architect · Distinguished</strong>{" "}
+                    (lulus)
                   </li>
                 </ul>
               </div>
@@ -461,9 +566,37 @@ export default function QuizSection({
                         : "bg-slate-200 text-slate-600 border-slate-300 cursor-not-allowed shadow-none"
                     }`}
                 >
-                  Mulai Kuis Sekarang
+                  Kuis Lengkap ({quizQuestions.length} Soal)
                   <ArrowRight className="w-5 h-5" />
                 </m.button>
+
+                {reviewQuestionIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleStartPractice}
+                    disabled={!isNameValid}
+                    className={`mt-3 flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-6 py-3.5 font-black text-sm rounded-xl border-2 transition-all min-h-[44px]
+                      ${
+                        isNameValid
+                          ? "bg-white text-slate-800 border-slate-900 hover:shadow-neo-sm cursor-pointer"
+                          : "bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed"
+                      }`}
+                  >
+                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                    Latih Soal Perlu Diulang ({reviewQuestionIds.length})
+                  </button>
+                )}
+
+                {hasLastSummary && (
+                  <button
+                    type="button"
+                    onClick={handleViewSummary}
+                    className="mt-3 flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-6 py-3.5 font-black text-sm rounded-xl border-2 border-emerald-900 bg-emerald-50 text-emerald-800 hover:shadow-neo-green transition-all min-h-[44px]"
+                  >
+                    <Trophy className="w-4 h-4" aria-hidden="true" />
+                    Lihat Hasil Terakhir
+                  </button>
+                )}
               </form>
             </m.div>
           )}
@@ -529,50 +662,126 @@ export default function QuizSection({
                     {currentQuestion.question}
                   </p>
 
-                  <div
-                    className="space-y-2.5 mb-4"
-                    role="radiogroup"
-                    aria-labelledby={`quiz-question-${currentQuestion.id}`}
-                  >
-                    {currentQuestion.options.map((opt, index) => {
-                      const optionTabIndex = answered
-                        ? -1
-                        : selectedOption
-                          ? selectedOption === opt.id
-                            ? 0
-                            : -1
-                          : index === 0
-                            ? 0
-                            : -1;
-                      return (
-                        <OptionButton
-                          key={opt.id}
-                          id={`quiz-option-${opt.id}`}
-                          optionId={opt.id}
-                          text={opt.text}
-                          selected={selectedOption === opt.id}
-                          answered={answered}
-                          isCorrect={opt.id === currentQuestion.correctOptionId}
-                          revealCorrect={canShowSolution}
-                          tabIndex={optionTabIndex}
-                          onKeyDown={(event) =>
-                            handleOptionKeyDown(event, index)
-                          }
-                          onClick={() => handleSelectOption(opt.id)}
-                        />
-                      );
-                    })}
-                  </div>
+                  {currentQuestion.type === "matching" ? (
+                    <div className="space-y-3 mb-4">
+                      {(currentQuestion.pairs ?? []).map((pair) => {
+                        const rightChoices = Array.from(
+                          new Map(
+                            (currentQuestion.pairs ?? []).map((item) => [
+                              item.rightId,
+                              item.rightText,
+                            ]),
+                          ).entries(),
+                        );
+                        const selectedRight = selectedPairs[pair.leftId] ?? "";
+                        const correctRight =
+                          currentQuestion.correctPairs?.[pair.leftId];
+                        const correctText =
+                          rightChoices.find(([id]) => id === correctRight)?.[1] ??
+                          "-";
+                        return (
+                          <div key={pair.leftId}>
+                            <label
+                              htmlFor={`quiz-match-${currentQuestion.id}-${pair.leftId}`}
+                              className="block text-xs font-black text-slate-700 uppercase tracking-wide mb-1.5"
+                            >
+                              {pair.leftText}
+                            </label>
+                            <select
+                              id={`quiz-match-${currentQuestion.id}-${pair.leftId}`}
+                              value={selectedRight}
+                              disabled={answered}
+                              onChange={(event) =>
+                                handlePairChange(pair.leftId, event.target.value)
+                              }
+                              className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border-2 border-slate-900 bg-white text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-50"
+                            >
+                              <option value="">Pilih pasangan…</option>
+                              {rightChoices.map(([rightId, rightText]) => (
+                                <option key={rightId} value={rightId}>
+                                  {rightText}
+                                </option>
+                              ))}
+                            </select>
+                            {answered && canShowSolution && (
+                              <p
+                                className={`mt-1 text-xs font-semibold ${
+                                  selectedRight === correctRight
+                                    ? "text-emerald-700"
+                                    : "text-rose-700"
+                                }`}
+                              >
+                                Kunci: {correctText}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div
+                      className="space-y-2.5 mb-4"
+                      role={currentQuestion.type === "sata" ? "group" : "radiogroup"}
+                      aria-labelledby={`quiz-question-${currentQuestion.id}`}
+                    >
+                      {currentQuestion.options.map((opt, index) => {
+                        const isSata = currentQuestion.type === "sata";
+                        const selected = isSata
+                          ? selectedOptions.includes(opt.id)
+                          : selectedOption === opt.id;
+                        const optionTabIndex = isSata
+                          ? undefined
+                          : answered
+                            ? -1
+                            : selectedOption
+                              ? selectedOption === opt.id
+                                ? 0
+                                : -1
+                              : index === 0
+                                ? 0
+                                : -1;
+                        return (
+                          <OptionButton
+                            key={opt.id}
+                            id={`quiz-option-${opt.id}`}
+                            optionId={opt.id}
+                            text={opt.text}
+                            inputType={isSata ? "checkbox" : "radio"}
+                            selected={selected}
+                            answered={answered}
+                            isCorrect={
+                              isSata
+                                ? getCorrectOptionIds(currentQuestion).includes(opt.id)
+                                : opt.id === currentQuestion.correctOptionId
+                            }
+                            revealCorrect={canShowSolution}
+                            tabIndex={optionTabIndex}
+                            onKeyDown={
+                              isSata
+                                ? undefined
+                                : (event) => handleOptionKeyDown(event, index)
+                            }
+                            onClick={() => handleSelectOption(opt.id)}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
 
-                  {answered && selectedOption && (
+                  {answered && currentQuestion && (
                     <FeedbackCard
                       question={currentQuestion}
-                      selectedOptionId={selectedOption}
+                      selectedOptionId={selectedOption ?? ""}
+                      selectedOptionIds={selectedOptions}
+                      selectedPairs={selectedPairs}
                       isCorrect={isCurrentCorrect}
                       phaseId={currentQuestion.phase}
                       hint={currentQuestion.hint}
                       showSolution={canShowSolution}
                       onRevealSolution={() => setSolutionRevealed(true)}
+                      onReattempt={handleReattempt}
+                      canReattempt={canReattempt}
+                      retryResult={retryResult}
                       onFocusPhase={onFocusPhase}
                     />
                   )}
@@ -584,33 +793,21 @@ export default function QuizSection({
                         whileHover={{ y: -1 }}
                         whileTap={{ y: 1 }}
                         onClick={handleSubmit}
-                        disabled={!selectedOption}
+                        disabled={!hasSelection}
                         className={`flex items-center gap-2 px-6 py-3 rounded-xl font-black text-sm border-2 transition-all min-h-[44px]
                           ${
-                            selectedOption
+                            hasSelection
                               ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
                               : "bg-slate-100 text-slate-600 border-slate-200 cursor-not-allowed"
                           }`}
                       >
-                        Konfirmasi Jawaban
+                        {currentQuestion.type === "single-choice"
+                          ? "Konfirmasi Jawaban"
+                          : "Periksa Jawaban"}
                         <CheckCircle2 className="w-4 h-4" />
                       </m.button>
                     ) : (
                       <>
-                        {!isCurrentCorrect && !solutionRevealed && (
-                          <m.button
-                            type="button"
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            whileHover={{ y: -1 }}
-                            whileTap={{ y: 1 }}
-                            onClick={handleRetryCurrent}
-                            className="flex items-center gap-2 px-4 py-3 bg-white text-slate-700 border-2 border-slate-300 rounded-xl font-bold text-sm hover:border-slate-900 hover:shadow-neo-sm transition-all min-h-[44px]"
-                          >
-                            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                            Ulangi soal ini
-                          </m.button>
-                        )}
                         <m.button
                           type="button"
                           initial={{ opacity: 0, scale: 0.9 }}
@@ -645,22 +842,9 @@ export default function QuizSection({
               <SummaryScreen
                 answers={answers}
                 userName={userName.trim() || "Peserta"}
-                onReview={handleReview}
                 onRetry={handleRetry}
                 onFocusPhase={onFocusPhase}
                 mode={mode}
-              />
-            </div>
-          )}
-
-          {/* ── REVIEW ── */}
-          {quizState === "review" && (
-            <div className="p-6">
-              <ReviewScreen
-                answers={answers}
-                onBackToSummary={handleBackToSummary}
-                onRetry={handleRetry}
-                onFocusPhase={onFocusPhase}
               />
             </div>
           )}

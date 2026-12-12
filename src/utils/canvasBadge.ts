@@ -110,7 +110,8 @@ export function generateStoryBadge(
   score: number,
   badgeTitle: string,
   correctCount: number,
-  totalCount: number
+  totalCount: number,
+  badgeSubtitle?: string
 ): void {
   const W = 1080;
   const H = 1920;
@@ -295,13 +296,33 @@ export function generateStoryBadge(
   ctx.lineWidth = 5;
   ctx.stroke();
 
-  // Judul — set letterSpacing sebelum fitFontSize agar pengukuran konsisten
+  // Judul — set letterSpacing sebelum fitFontSize agar pengukuran konsisten.
+  // minSize 18 memberi ruang untuk label sub-tier panjang (mis. Distinguished)
+  // agar tetap utuh di dalam kotak 800px pada kanvas 1080x1920.
   const titleText = badgeTitle.toUpperCase();
   setLetterSpacing(ctx, "1px");
-  const titleSize = fitFontSize(ctx, titleText, titleBoxW - 70, 44, "900", FONT_STACK, 24);
+  const titleSize = fitFontSize(ctx, titleText, titleBoxW - 56, 44, "900", FONT_STACK, 18);
   ctx.fillStyle = DARK;
   ctx.font = `900 ${titleSize}px ${FONT_STACK}`;
   ctx.fillText(titleText, cx, titleY + titleBoxH / 2 + titleSize * 0.36);
+
+  // Sub-tier / deskripsi singkat di bawah kotak judul (REQ-GAM-01).
+  if (badgeSubtitle) {
+    const subtitleText = badgeSubtitle.toUpperCase();
+    setLetterSpacing(ctx, "1px");
+    const subtitleSize = fitFontSize(
+      ctx,
+      subtitleText,
+      titleBoxW - 40,
+      20,
+      "bold",
+      "Arial, sans-serif",
+      14
+    );
+    ctx.fillStyle = SLATE;
+    ctx.font = `bold ${subtitleSize}px Arial, sans-serif`;
+    ctx.fillText(subtitleText, cx, titleY + titleBoxH + 34);
+  }
 
   // Tanggal (jarak nyaman dari kotak)
   const today = new Date();
@@ -309,11 +330,11 @@ export function generateStoryBadge(
   setLetterSpacing(ctx, "1px");
   ctx.fillStyle = SLATE;
   ctx.font = "500 24px Arial, sans-serif";
-  ctx.fillText(dateStr, cx, titleY + titleBoxH + 40);
+  ctx.fillText(dateStr, cx, titleY + titleBoxH + 76);
 
   // Divider
   ctx.fillStyle = "rgba(15,23,42,0.10)";
-  ctx.fillRect(FRAME + 80, titleY + titleBoxH + 72, W - (FRAME + 80) * 2, 1);
+  ctx.fillRect(FRAME + 80, titleY + titleBoxH + 108, W - (FRAME + 80) * 2, 1);
 
   // ── Challenge box (sepenuhnya di dalam frame) ─────────────────────────
   const boxX = FRAME + 48;

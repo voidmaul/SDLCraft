@@ -12,6 +12,7 @@ import {
 import {
   downloadProgressJson,
   createProgressMailto,
+  createProgressSummaryText,
   importProgressData,
   isStorageAvailable,
 } from "../utils/progressStorage";
@@ -59,10 +60,10 @@ export default function ProgressManagerModal({
     downloadProgressJson();
   }, []);
 
-  const handleCopyMailto = useCallback(() => {
-    const mailto = createProgressMailto();
+  const handleCopySummary = useCallback(() => {
+    const summary = createProgressSummaryText();
     navigator.clipboard
-      .writeText(mailto)
+      .writeText(summary)
       .then(() => {
         setCopyStatus("copied");
         setTimeout(() => setCopyStatus("idle"), 2000);
@@ -174,7 +175,7 @@ export default function ProgressManagerModal({
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Unduh seluruh progres belajar (fase dipahami, skor terbaik,
-                draft latihan, refleksi) sebagai file `.json`.
+                draft latihan) sebagai file `.json`.
               </p>
               <button
                 type="button"
@@ -193,18 +194,26 @@ export default function ProgressManagerModal({
                 Kirim Ringkasan ke Email
               </h4>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Salin tautan `mailto:` dengan ringkasan progres untuk dikirim
-                ke email atau dosen pengampu.
+                Salin ringkasan progres sebagai teks yang siap ditempel ke
+                email, atau buka aplikasi email langsung dengan ringkasan yang
+                sudah terisi.
               </p>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <button
                   type="button"
-                  onClick={handleCopyMailto}
+                  onClick={handleCopySummary}
                   className="flex items-center justify-center gap-2 flex-1 px-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-700 font-black text-sm hover:bg-slate-50 transition-all min-h-[44px]"
                 >
                   <Copy className="w-4 h-4" aria-hidden="true" />
-                  {copyStatus === "copied" ? "Disalin!" : "Salin Tautan Email"}
+                  {copyStatus === "copied" ? "Disalin!" : "Salin Ringkasan"}
                 </button>
+                <a
+                  href={createProgressMailto()}
+                  className="flex items-center justify-center gap-2 flex-1 px-4 py-3 rounded-xl border-2 border-slate-900 bg-brand-yellow text-brand-dark font-black text-sm hover:shadow-neo-sm transition-all min-h-[44px]"
+                >
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  Buka Email
+                </a>
               </div>
             </div>
 
