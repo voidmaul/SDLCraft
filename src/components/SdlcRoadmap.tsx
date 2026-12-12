@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { m, AnimatePresence } from "framer-motion";
 import {
   ClipboardList,
@@ -752,6 +758,10 @@ export default function SdlcRoadmap({
   const { playChime, playPop } = useAudio();
   const [selectedPhase, setSelectedPhase] = useState<SdlcPhase | null>(null);
   const detailPanelRef = useRef<HTMLDivElement | null>(null);
+  const roadmapRef = useRef<HTMLDivElement | null>(null);
+  // Progressive hydration: render Fase 1-3 segera, Fase 4-7 ditunda hingga
+  // masuk viewport agar render awal tetap ringan.
+  const [heavyPhasesMounted, setHeavyPhasesMounted] = useState(false);
 
   // Deep-link dari kuis: buka fase yang diminta dan gulir langsung ke panel detail.
   useEffect(() => {
@@ -772,6 +782,25 @@ export default function SdlcRoadmap({
       return () => window.clearTimeout(timer);
     }
   }, [focusedPhaseId, onFocusHandled]);
+
+  // Progressive hydration: mounting Fase 4-7 saat area roadmap masuk viewport.
+  useEffect(() => {
+    const el = roadmapRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setHeavyPhasesMounted(true);
+            observer.disconnect();
+          }
+        });
+      },
+      { rootMargin: "0px 0px 200px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const handlePhaseClick = (phase: SdlcPhase) => {
     setSelectedPhase((prev) => (prev?.id === phase.id ? null : phase));
@@ -813,7 +842,7 @@ export default function SdlcRoadmap({
   const progressPct = Math.round((learnedCount / sdlcPhases.length) * 100);
 
   return (
-    <section id="roadmap" className="py-14 sm:py-20 px-4 bg-slate-50">
+    <section id="roadmap" className="py-14 sm:py-20 px-4 bg-slate-50" ref={roadmapRef}>
       <div className="max-w-6xl mx-auto">
         <p
           className="sr-only"
@@ -889,7 +918,8 @@ export default function SdlcRoadmap({
 
         {/* Phase grid: 4 col on mobile, 7 col on lg */}
         <div className="grid grid-cols-4 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-4 relative">
-          {sdlcPhases.map((phase, index) => (
+          {/* Fase 1-3 dirender segera (prioritas render awal) */}
+          {sdlcPhases.slice(0, 3).map((phase, index) => (
             <PhaseCard
               key={phase.id}
               phase={phase}
@@ -899,6 +929,18 @@ export default function SdlcRoadmap({
               onClick={() => handlePhaseClick(phase)}
             />
           ))}
+          {/* Fase 4-7 dirender bertahap setelah masuk viewport (progressive hydration) */}
+          {heavyPhasesMounted &&
+            sdlcPhases.slice(3).map((phase, index) => (
+              <PhaseCard
+                key={phase.id}
+                phase={phase}
+                index={index + 3}
+                isSelected={selectedPhase?.id === phase.id}
+                isLearned={learnedPhases.has(phase.id)}
+                onClick={() => handlePhaseClick(phase)}
+              />
+            ))}
         </div>
 
         {/* Detail panel */}

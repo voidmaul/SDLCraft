@@ -21,19 +21,22 @@ import {
   initialQuizState,
   restoreQuizSession,
 } from "./quiz/quizReducer";
+import {
+  getItem,
+  setItem,
+  removeItem,
+  STORAGE_KEYS,
+} from "../utils/progressStorage";
 
-const SESSION_KEY = "sdlc_quiz_session";
-const BEST_SCORE_KEY = "sdlc_best_score";
+const SESSION_KEY = STORAGE_KEYS.QUIZ_SESSION;
+const BEST_SCORE_KEY = STORAGE_KEYS.BEST_SCORE;
+const USER_NAME_KEY = STORAGE_KEYS.USER_NAME;
 
 function loadBestScore(): number | null {
-  try {
-    const raw = localStorage.getItem(BEST_SCORE_KEY);
-    if (raw === null) return null;
-    const value = Number(raw);
-    return Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
-  } catch {
-    return null;
-  }
+  const raw = getItem(BEST_SCORE_KEY);
+  if (raw === null) return null;
+  const value = Number(raw);
+  return Number.isInteger(value) && value >= 0 && value <= 100 ? value : null;
 }
 
 export default function QuizSection({
@@ -48,7 +51,7 @@ export default function QuizSection({
   const [state, dispatch] = useReducer(quizReducer, null, () => {
     let raw: string | null = null;
     try {
-      raw = localStorage.getItem(SESSION_KEY);
+      raw = getItem(SESSION_KEY);
     } catch {
       // ignore storage errors
     }
@@ -72,7 +75,7 @@ export default function QuizSection({
   const handleUserNameChange = (val: string) => {
     setUserName(val);
     try {
-      localStorage.setItem("sdlc_user_name", val);
+      setItem(USER_NAME_KEY, val);
     } catch {
       // ignore storage errors
     }
@@ -89,12 +92,14 @@ export default function QuizSection({
       : 0;
 
   // Persist sesi kuis setiap kali state berubah (idle = bersihkan sesi).
+  // lastUpdatedAt di-update setiap kali state berubah agar TTL 30 hari
+  // dihitung dari aktivitas terbaru.
   useEffect(() => {
     try {
       if (quizState === "idle") {
-        localStorage.removeItem(SESSION_KEY);
+        removeItem(SESSION_KEY);
       } else {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(state));
+        setItem(SESSION_KEY, JSON.stringify({ ...state, lastUpdatedAt: Date.now() }));
       }
     } catch {
       // ignore storage errors
@@ -110,7 +115,7 @@ export default function QuizSection({
     if (nextBest !== bestScore) {
       setBestScore(nextBest);
       try {
-        localStorage.setItem(BEST_SCORE_KEY, String(nextBest));
+        setItem(BEST_SCORE_KEY, String(nextBest));
       } catch {
         // ignore storage errors
       }

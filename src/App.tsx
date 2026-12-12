@@ -19,14 +19,15 @@ import {
   Users,
   Volume2,
   VolumeX,
-  Loader2,
   Mail,
   ChevronDown,
   CheckCircle2,
+  Download,
 } from "lucide-react";
 import { sdlcPhases } from "./data/sdlcData";
 import SdlcRoadmap from "./components/SdlcRoadmap";
 import OnboardingModal from "./components/OnboardingModal";
+import ProgressManagerModal from "./components/ProgressManagerModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AudioProvider } from "./context/AudioContext";
 import { useAudio } from "./hooks/useAudio";
@@ -37,20 +38,67 @@ import { getItem, setItem } from "./utils/progressStorage";
 const ModelComparison = lazy(() => import("./components/ModelComparison"));
 const QuizSection = lazy(() => import("./components/QuizSection"));
 
-function SectionFallback({ label }: { label: string }) {
+function SkeletonLine({
+  w = "w-full",
+  h = "h-4",
+  radius = "rounded-lg",
+  ...rest
+}: {
+  w?: string;
+  h?: string;
+  radius?: string;
+  className?: string;
+}) {
   return (
     <div
-      className="py-20 px-4 flex flex-col items-center justify-center gap-3 min-h-[320px]"
+      className={`bg-slate-200 ${radius} ${w} ${h} animate-pulse ${rest.className ?? ""}`}
+    />
+  );
+}
+
+function SkeletonCard({
+  title = "Skeleton Section",
+  label,
+}: {
+  title?: string;
+  label?: string;
+}) {
+  return (
+    <div
+      className="bg-white rounded-2xl border-2 border-slate-900 shadow-neo overflow-hidden min-h-[320px] flex flex-col"
       role="status"
-      aria-label={`Memuat ${label}`}
+      aria-label={`Memuat ${label ?? title}`}
     >
-      <Loader2
-        className="w-6 h-6 text-slate-600 animate-spin"
-        aria-hidden="true"
-      />
-      <p className="text-xs font-bold text-slate-600 font-mono">
-        Memuat {label}…
-      </p>
+      <div className="p-6">
+        <SkeletonLine w="w-1/3" h="h-4" className="mb-4" />
+        <SkeletonLine w="w-full" h="h-10" className="mb-6" />
+        <SkeletonLine w="w-3/4" h="h-4" className="mb-3" />
+        <SkeletonLine w="w-1/2" h="h-4" className="mb-3" />
+      </div>
+      <div className="flex-1 p-6 space-y-3">
+        <SkeletonLine w="w-full" h="h-16" className="bg-slate-100" />
+        <SkeletonLine w="w-2/3" h="h-16" className="bg-slate-100" />
+        <SkeletonLine w="w-full" h="h-16" className="bg-slate-100" />
+        <SkeletonLine w="w-1/2" h="h-16" className="bg-slate-100" />
+      </div>
+      <div className="p-4 border-t border-slate-100">
+        <SkeletonLine w="w-1/2" h="h-10" />
+        <SkeletonLine w="w-1/3" h="h-10" className="mt-3" />
+      </div>
+    </div>
+  );
+}
+
+function SectionFallback({ label }: { label: string }) {
+  const isComparison = label.includes("Waterfall") || label.includes("Model");
+  return (
+    <div className="py-14 sm:py-20 px-4 bg-slate-50">
+      <div className="max-w-6xl mx-auto">
+        <SkeletonCard
+          title={isComparison ? "Simulator Model SDLC" : "Kuis Studi Kasus"}
+          label={label}
+        />
+      </div>
     </div>
   );
 }
@@ -481,9 +529,10 @@ function HeroSection() {
 
 interface FooterProps {
   onOpenOnboarding: () => void;
+  onOpenProgressManager: () => void;
 }
 
-function Footer({ onOpenOnboarding }: FooterProps) {
+function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
   return (
     <footer className="bg-white border-t-2 border-slate-900 text-slate-700 py-12 px-4">
       <div className="max-w-6xl mx-auto">
@@ -515,6 +564,15 @@ function Footer({ onOpenOnboarding }: FooterProps) {
             >
               <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
               Panduan
+            </button>
+            <button
+              type="button"
+              onClick={onOpenProgressManager}
+              aria-label="Kelola Progres Belajar (ekspor/impor)"
+              className="mt-2 flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm min-h-[44px]"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Kelola Progres
             </button>
             <p className="text-xs text-slate-600 max-w-sm leading-relaxed mt-3">
               Ruang belajar interaktif bagi siapa saja yang ingin memahami alur
@@ -681,6 +739,11 @@ function MainContent() {
   const handleFocusHandled = useCallback(() => setFocusedPhaseId(null), []);
 
   const handleOpenOnboarding = useCallback(() => setOnboardingOpen(true), []);
+  const [progressManagerOpen, setProgressManagerOpen] = useState(false);
+  const handleOpenProgressManager = useCallback(
+    () => setProgressManagerOpen(true),
+    [],
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans antialiased">
@@ -691,23 +754,36 @@ function MainContent() {
         onOpenOnboarding={handleOpenOnboarding}
       />
       <OnboardingModal open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
+      <ProgressManagerModal
+        open={progressManagerOpen}
+        onClose={() => setProgressManagerOpen(false)}
+      />
       <main>
         <HeroSection />
-        <SdlcRoadmap
-          focusedPhaseId={focusedPhaseId}
-          onFocusHandled={handleFocusHandled}
-          learnedPhases={learnedPhases}
-          onToggleLearned={handleToggleLearned}
-          learnedAnnouncement={learnedAnnouncement}
-        />
+        <ErrorBoundary sectionName="Roadmap">
+          <SdlcRoadmap
+            focusedPhaseId={focusedPhaseId}
+            onFocusHandled={handleFocusHandled}
+            learnedPhases={learnedPhases}
+            onToggleLearned={handleToggleLearned}
+            learnedAnnouncement={learnedAnnouncement}
+          />
+        </ErrorBoundary>
         <Suspense fallback={<SectionFallback label="Waterfall vs Agile" />}>
-          <ModelComparison />
+          <ErrorBoundary sectionName="Model Comparison">
+            <ModelComparison />
+          </ErrorBoundary>
         </Suspense>
         <Suspense fallback={<SectionFallback label="Kuis Studi Kasus" />}>
-          <QuizSection onFocusPhase={handleFocusPhase} />
+          <ErrorBoundary sectionName="Quiz">
+            <QuizSection onFocusPhase={handleFocusPhase} />
+          </ErrorBoundary>
         </Suspense>
       </main>
-      <Footer onOpenOnboarding={handleOpenOnboarding} />
+      <Footer
+        onOpenOnboarding={handleOpenOnboarding}
+        onOpenProgressManager={handleOpenProgressManager}
+      />
     </div>
   );
 }

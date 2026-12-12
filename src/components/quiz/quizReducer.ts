@@ -1,4 +1,5 @@
 import type { AnswerRecord } from "../../utils/scoreBadge";
+import { isQuizSessionExpired } from "../../utils/progressStorage";
 
 export type QuizScreen = "idle" | "active" | "review" | "summary";
 
@@ -9,6 +10,7 @@ export interface QuizSessionState {
   answered: boolean;
   answers: AnswerRecord[];
   streak: number;
+  lastUpdatedAt: number;
 }
 
 export type QuizAction =
@@ -28,6 +30,7 @@ export const initialQuizState: QuizSessionState = {
   answered: false,
   answers: [],
   streak: 0,
+  lastUpdatedAt: Date.now(),
 };
 
 // Reducer murni: seluruh transisi state kuis terpusat di sini (tanpa ref,
@@ -120,6 +123,10 @@ export function restoreQuizSession(
   raw: string | null,
   questions: QuestionShape[]
 ): QuizSessionState | null {
+  // TTL 30 hari: jika sesi tidak aktif lebih dari 30 hari, buang sesi kuis
+  // namun data lain (bestScore, learnedPhases, dll.) tetap dipertahankan
+  // oleh pemanggil melalui progressStorage terpisah.
+  if (isQuizSessionExpired(raw)) return null;
   if (!raw || questions.length === 0) return null;
   try {
     const parsed = JSON.parse(raw) as Partial<QuizSessionState>;
@@ -138,6 +145,12 @@ export function restoreQuizSession(
       !Number.isInteger(parsed.currentIndex) ||
       parsed.currentIndex < 0 ||
       parsed.currentIndex >= total
+    ) {
+      return null;
+    }
+    if (
+      typeof parsed.lastUpdatedAt !== "number" ||
+      !Number.isFinite(parsed.lastUpdatedAt)
     ) {
       return null;
     }
@@ -200,6 +213,7 @@ export function restoreQuizSession(
       answered,
       answers,
       streak,
+      lastUpdatedAt: parsed.lastUpdatedAt,
     };
   } catch {
     return null;

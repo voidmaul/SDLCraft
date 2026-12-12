@@ -149,6 +149,7 @@ describe("restoreQuizSession", () => {
         { questionId: 1, selectedOptionId: "b", isCorrect: false },
       ],
       streak: 99,
+      lastUpdatedAt: Date.now(),
     };
     const restored = restoreQuizSession(JSON.stringify(tampered), questions);
     expect(restored).not.toBeNull();
