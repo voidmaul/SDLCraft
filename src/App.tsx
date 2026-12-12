@@ -24,11 +24,14 @@ import {
   ChevronDown,
   CheckCircle2,
 } from "lucide-react";
+import { sdlcPhases } from "./data/sdlcData";
 import SdlcRoadmap from "./components/SdlcRoadmap";
+import OnboardingModal from "./components/OnboardingModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AudioProvider } from "./context/AudioContext";
 import { useAudio } from "./hooks/useAudio";
 import { observeLazySections } from "./utils/sectionObserver";
+import { getItem, setItem } from "./utils/progressStorage";
 
 // Section di bawah lipat layar dimuat secara lazy agar bundle awal ringan.
 const ModelComparison = lazy(() => import("./components/ModelComparison"));
@@ -66,7 +69,19 @@ const scrollToHero = () => {
     ?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-function Navbar() {
+interface NavbarProps {
+  learnedCount: number;
+  totalPhases: number;
+  progressPct: number;
+  onOpenOnboarding: () => void;
+}
+
+function Navbar({
+  learnedCount,
+  totalPhases,
+  progressPct,
+  onOpenOnboarding,
+}: NavbarProps) {
   const { muted, toggleMute } = useAudio();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -179,6 +194,15 @@ function Navbar() {
             )}
           </m.button>
           <button
+            type="button"
+            onClick={onOpenOnboarding}
+            aria-label="Buka Panduan (tutorial FTUE)"
+            className="p-2 rounded-lg border-2 border-slate-900 bg-white text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm min-h-[44px] flex items-center justify-center"
+          >
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+            <span className="sr-only">Panduan</span>
+          </button>
+          <button
             className="md:hidden p-2 rounded-lg border-2 border-slate-900 bg-white text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Menu navigasi"
@@ -189,6 +213,30 @@ function Navbar() {
               <Menu className="w-4 h-4" />
             )}
           </button>
+        </div>
+      </div>
+
+      {/* Global Linear Progress Bar di bagian bawah header */}
+      <div className="border-t border-slate-200/60 bg-white/80 backdrop-blur-sm">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex items-center justify-between gap-3 py-2">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+              Progres Belajar
+            </span>
+            <span className="text-sm font-black text-slate-900">
+              {`${learnedCount} / ${totalPhases} Fase`}
+            </span>
+          </div>
+          <div
+            className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden border border-slate-300/40"
+            role="progressbar"
+            aria-valuenow={progressPct}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Progres belajar ${learnedCount} dari ${totalPhases} fase`}
+          >
+            <div className="h-full bg-brand-yellow rounded-full" style={{ width: `${progressPct}%` }} />
+          </div>
         </div>
       </div>
 
@@ -431,7 +479,11 @@ function HeroSection() {
   );
 }
 
-function Footer() {
+interface FooterProps {
+  onOpenOnboarding: () => void;
+}
+
+function Footer({ onOpenOnboarding }: FooterProps) {
   return (
     <footer className="bg-white border-t-2 border-slate-900 text-slate-700 py-12 px-4">
       <div className="max-w-6xl mx-auto">
@@ -455,7 +507,16 @@ function Footer() {
                 </p>
               </div>
             </button>
-            <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
+            <button
+              type="button"
+              onClick={onOpenOnboarding}
+              aria-label="Buka Panduan (tutorial FTUE)"
+              className="mt-3 flex items-center gap-2 rounded-xl border-2 border-slate-900 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm min-h-[44px]"
+            >
+              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              Panduan
+            </button>
+            <p className="text-xs text-slate-600 max-w-sm leading-relaxed mt-3">
               Ruang belajar interaktif bagi siapa saja yang ingin memahami alur
               kerja tim teknologi dengan cara yang seru dan mudah dipahami.
               Sangat cocok untuk rekan mahasiswa, pemula, maupun kamu yang
@@ -534,14 +595,76 @@ function Footer() {
   );
 }
 
+const ONBOARDING_STORAGE_KEY = "sdlc_onboarding_done";
+
+function loadLearnedPhases(): Set<string> {
+  try {
+    const saved = getItem("sdlc_learned_phases");
+    if (!saved) return new Set();
+    const parsed: unknown = JSON.parse(saved);
+    if (!Array.isArray(parsed)) return new Set();
+    const validIds = new Set(sdlcPhases.map((phase) => phase.id));
+    return new Set(
+      parsed.filter(
+        (id): id is string =>
+          typeof id === "string" && validIds.has(id as (typeof sdlcPhases)[number]["id"]),
+      ),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+function persistLearnedPhases(next: Set<string>): void {
+  try {
+    setItem("sdlc_learned_phases", JSON.stringify(Array.from(next)));
+  } catch {
+    // Abaikan error penyimpanan.
+  }
+}
+
 function MainContent() {
   const [focusedPhaseId, setFocusedPhaseId] = useState<string | null>(null);
+  const [learnedPhases, setLearnedPhases] = useState<Set<string>>(loadLearnedPhases);
+  const [learnedAnnouncement, setLearnedAnnouncement] = useState("");
+  const [onboardingOpen, setOnboardingOpen] = useState(
+    () => getItem(ONBOARDING_STORAGE_KEY) !== "true",
+  );
+
+  const learnedCount = learnedPhases.size;
+  const totalPhases = sdlcPhases.length;
+  const progressPct = Math.round((learnedCount / totalPhases) * 100);
 
   const scrollToSection = useCallback((id: NavSection) => {
     document
       .getElementById(id)
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
+
+  const handleToggleLearned = useCallback(
+    (phaseId: string) => {
+      const phase = sdlcPhases.find((item) => item.id === phaseId);
+      const wasLearned = learnedPhases.has(phaseId);
+      const next = new Set(learnedPhases);
+
+      if (wasLearned) {
+        next.delete(phaseId);
+      } else {
+        next.add(phaseId);
+      }
+
+      setLearnedPhases(next);
+      persistLearnedPhases(next);
+
+      const phaseLabel = `Fase ${phase?.number ?? ""} ${phase?.name ?? ""}`.trim();
+      setLearnedAnnouncement(
+        wasLearned
+          ? `Tanda paham ${phaseLabel} dibatalkan. Total ${next.size} dari ${totalPhases} fase.`
+          : `${phaseLabel} ditandai paham. Total ${next.size} dari ${totalPhases} fase.`,
+      );
+    },
+    [learnedPhases, totalPhases],
+  );
 
   const handleFocusPhase = useCallback(
     (phaseId: string) => {
@@ -557,14 +680,25 @@ function MainContent() {
 
   const handleFocusHandled = useCallback(() => setFocusedPhaseId(null), []);
 
+  const handleOpenOnboarding = useCallback(() => setOnboardingOpen(true), []);
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans antialiased">
-      <Navbar />
+      <Navbar
+        learnedCount={learnedCount}
+        totalPhases={totalPhases}
+        progressPct={progressPct}
+        onOpenOnboarding={handleOpenOnboarding}
+      />
+      <OnboardingModal open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
       <main>
         <HeroSection />
         <SdlcRoadmap
           focusedPhaseId={focusedPhaseId}
           onFocusHandled={handleFocusHandled}
+          learnedPhases={learnedPhases}
+          onToggleLearned={handleToggleLearned}
+          learnedAnnouncement={learnedAnnouncement}
         />
         <Suspense fallback={<SectionFallback label="Waterfall vs Agile" />}>
           <ModelComparison />
@@ -573,7 +707,7 @@ function MainContent() {
           <QuizSection onFocusPhase={handleFocusPhase} />
         </Suspense>
       </main>
-      <Footer />
+      <Footer onOpenOnboarding={handleOpenOnboarding} />
     </div>
   );
 }

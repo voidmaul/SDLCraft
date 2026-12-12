@@ -76,7 +76,7 @@ export function ModelMatcher() {
                     whileTap={{ y: 1 }}
                     onClick={() => handleAnswer(q.id, opt.value)}
                     aria-pressed={isSelected}
-                    className={`text-left px-3 py-2.5 rounded-xl border-2 text-xs font-semibold transition-all
+                    className={`text-left px-3 py-3 rounded-xl border-2 text-xs font-semibold transition-all min-h-[44px]
                       ${
                         isSelected
                           ? "border-brand-dark bg-brand-yellow text-brand-dark shadow-neo-sm"
@@ -112,7 +112,7 @@ export function ModelMatcher() {
               whileTap={{ y: 1 }}
               disabled={answeredCount < totalQ}
               onClick={() => setShowResult(true)}
-              className={`w-full py-3 rounded-xl border-2 font-black text-sm transition-all
+              className={`w-full py-3 rounded-xl border-2 font-black text-sm transition-all min-h-[44px]
                 ${
                   answeredCount === totalQ
                     ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
@@ -225,7 +225,7 @@ export function ModelMatcher() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="mt-2 flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors"
+                className="mt-2 flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors min-h-[44px] px-3 py-2"
               >
                 <RotateCcw className="w-3 h-3" aria-hidden="true" /> Ulangi Matcher
               </button>

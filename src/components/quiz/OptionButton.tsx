@@ -51,7 +51,7 @@ export function OptionButton({
     labelClass = "bg-brand-dark text-brand-yellow border-brand-dark";
   }
 
-  const baseClass = `w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 text-left transition-all duration-150 ${containerClass}`;
+  const baseClass = `w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 text-left transition-all duration-150 min-h-[44px] ${containerClass}`;
 
   const content = (
     <>

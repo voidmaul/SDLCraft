@@ -87,6 +87,21 @@ describe("App render smoke test", () => {
     expect(html).toContain("Lihat materi fase ini");
   });
 
+  it("menampilkan Global Linear Progress Bar dan label X/7 Fase di Navbar", () => {
+    const html = renderToString(<App />);
+    expect(html).toContain("Progres Belajar");
+    expect(html).toContain("0 / 7 Fase");
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain("aria-valuenow");
+    expect(html).toContain("aria-valuemin=\"0\"");
+    expect(html).toContain("aria-valuemax=\"100\"");
+  });
+
+  it("mematikan aria-label progress bar yang sesuai", () => {
+    const html = renderToString(<App />);
+    expect(html).toContain('aria-label="Progres belajar 0 dari 7 fase"');
+  });
+
   it("hides full solution & green highlight before user reveals key on wrong answer", () => {
     const q = quizQuestions[0];
     const wrongOptionId = q.options.find((opt) => opt.id !== q.correctOptionId)!.id;

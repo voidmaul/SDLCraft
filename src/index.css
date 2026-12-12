@@ -13,7 +13,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 68px;
+    scroll-padding-top: 104px;
   }
 
   body {
@@ -47,6 +47,15 @@
     :is(button, a, input, textarea, select, summary, [tabindex]):focus-visible {
     outline-color: #ffc908;
   }
+}
+
+/* Sembunyikan scrollbar secara visual sambil tetap memungkinkan geser sentuh. */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Hormati preferensi pengguna yang mengurangi animasi (WCAG 2.3.3). */

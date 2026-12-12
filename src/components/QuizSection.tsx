@@ -519,7 +519,7 @@ export default function QuizSection({
                         whileTap={{ y: 1 }}
                         onClick={handleSubmit}
                         disabled={!selectedOption}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-xl font-black text-sm border-2 transition-all
+                        className={`flex items-center gap-2 px-6 py-3 rounded-xl font-black text-sm border-2 transition-all min-h-[44px]
                           ${
                             selectedOption
                               ? "bg-brand-dark text-brand-yellow border-brand-dark hover:shadow-neo-yellow cursor-pointer"
@@ -539,7 +539,7 @@ export default function QuizSection({
                             whileHover={{ y: -1 }}
                             whileTap={{ y: 1 }}
                             onClick={handleRetryCurrent}
-                            className="flex items-center gap-2 px-4 py-3 bg-white text-slate-700 border-2 border-slate-300 rounded-xl font-bold text-sm hover:border-slate-900 hover:shadow-neo-sm transition-all"
+                            className="flex items-center gap-2 px-4 py-3 bg-white text-slate-700 border-2 border-slate-300 rounded-xl font-bold text-sm hover:border-slate-900 hover:shadow-neo-sm transition-all min-h-[44px]"
                           >
                             <RotateCcw className="w-4 h-4" aria-hidden="true" />
                             Ulangi soal ini
@@ -552,7 +552,7 @@ export default function QuizSection({
                           whileHover={{ y: -1 }}
                           whileTap={{ y: 1 }}
                           onClick={handleNext}
-                          className="flex items-center gap-2 px-6 py-3 bg-brand-yellow text-brand-dark border-2 border-brand-dark rounded-xl font-black text-sm hover:shadow-neo transition-all"
+                          className="flex items-center gap-2 px-6 py-3 bg-brand-yellow text-brand-dark border-2 border-brand-dark rounded-xl font-black text-sm hover:shadow-neo transition-all min-h-[44px]"
                         >
                           {currentIndex < totalQuestions - 1 ? (
                             <>

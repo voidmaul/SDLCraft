@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import {
   ClipboardList,
@@ -34,8 +34,6 @@ const iconMap: Record<string, React.ElementType> = {
   Wrench,
 };
 
-const STORAGE_KEY = "sdlc_learned_phases";
-
 interface PhaseCardProps {
   phase: SdlcPhase;
   index: number;
@@ -58,6 +56,7 @@ function PhaseCard({
   return (
     <m.button
       type="button"
+      id={`phase-card-${phase.id}`}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, duration: 0.35 }}
@@ -66,7 +65,7 @@ function PhaseCard({
       onClick={onClick}
       aria-pressed={isSelected}
       aria-label={`Fase ${phase.number}: ${phase.name}${isLearned ? " (sudah dipahami)" : ""}`}
-      className={`relative flex flex-col items-center gap-2 p-2 sm:p-3 rounded-2xl border-2 cursor-pointer transition-all duration-150 w-full
+      className={`relative flex flex-col items-center gap-2 p-2 sm:p-3 rounded-2xl border-2 cursor-pointer transition-all duration-150 w-full min-h-[44px]
         ${
           isSelected
             ? `${colors.bg} ${colors.border} shadow-neo`
@@ -119,7 +118,7 @@ interface DetailPanelProps {
   isLearned: boolean;
   nextPhase?: SdlcPhase;
   onClose: () => void;
-  onToggleLearned: () => void;
+  onToggleLearned: (phaseId: string) => void;
   onNextPhase?: () => void;
 }
 
@@ -140,13 +139,63 @@ function DetailPanel({
   const Icon: React.ElementType = iconMap[phase.icon] || HelpCircle;
   const colors = phase.theme;
 
-  const tabs: { id: DetailTab; label: string; icon: React.ElementType }[] = [
-    { id: "overview", label: "Tujuan", icon: BookOpen },
-    { id: "roles", label: "Peran SI", icon: Users },
-    { id: "artifacts", label: "Artefak", icon: FileText },
-    { id: "casestudy", label: "Studi Kasus", icon: Search },
-    { id: "practice", label: "Latihan", icon: Target },
-  ];
+  const tabs = useMemo(
+    () =>
+      [
+        { id: "overview", label: "Tujuan", icon: BookOpen },
+        { id: "roles", label: "Peran SI", icon: Users },
+        { id: "artifacts", label: "Artefak", icon: FileText },
+        { id: "casestudy", label: "Studi Kasus", icon: Search },
+        { id: "practice", label: "Latihan", icon: Target },
+      ] as { id: DetailTab; label: string; icon: React.ElementType }[],
+    [],
+  );
+
+  const tabLabelMap: Record<DetailTab, string> = {
+    overview: "Tujuan",
+    roles: "Peran SI",
+    artifacts: "Artefak",
+    casestudy: "Studi Kasus",
+    practice: "Latihan",
+  };
+
+  const tablistRef = useRef<HTMLDivElement | null>(null);
+  const [tablistMetrics, setTablistMetrics] = useState<{
+    scrollable: boolean;
+    scrollLeft: number;
+    scrollWidth: number;
+    clientWidth: number;
+  }>({ scrollable: false, scrollLeft: 0, scrollWidth: 0, clientWidth: 0 });
+
+  // Deteksi apakah daftar tab dapat digeser horizontal untuk petunjuk visual.
+  useEffect(() => {
+    const el = tablistRef.current;
+    if (!el) return;
+    const update = () => {
+      setTablistMetrics({
+        scrollable: el.scrollWidth > el.clientWidth,
+        scrollLeft: el.scrollLeft,
+        scrollWidth: el.scrollWidth,
+        clientWidth: el.clientWidth,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    return () => el.removeEventListener("scroll", update);
+  }, []);
+
+  const scrollActiveTabIntoView = useCallback(() => {
+    const index = tabs.findIndex((t) => t.id === activeTab);
+    tabRefs.current[index]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeTab, tabs]);
+
+  useEffect(() => {
+    scrollActiveTabIntoView();
+  }, [scrollActiveTabIntoView]);
 
   const handleTabKeyDown = (
     event: React.KeyboardEvent<HTMLButtonElement>,
@@ -172,6 +221,52 @@ function DetailPanel({
       transition={{ duration: 0.25 }}
       className={`mt-6 rounded-2xl border-2 ${colors.border} bg-white overflow-hidden shadow-neo`}
     >
+      {/* Breadcrumb trail di atas DetailPanel */}
+      <nav
+        className="px-4 sm:px-6 py-2.5 bg-slate-50 border-b border-slate-200"
+        aria-label="Breadcrumb"
+      >
+        <ol className="flex flex-wrap items-center gap-1 text-[10px] sm:text-xs font-bold text-slate-500">
+          <li>
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("roadmap")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="text-brand-dark hover:underline hover:text-brand-dark transition-colors min-h-[44px] flex items-center"
+            >
+              Beranda
+            </button>
+          </li>
+          <li className="flex items-center gap-1">
+            <ChevronRight className="w-3 h-3 text-slate-400" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById(`phase-card-${phase.id}`)
+                  ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "center",
+                  })
+              }
+              className="text-slate-900 hover:underline transition-colors min-h-[44px] flex items-center"
+            >
+              Fase {phase.number}: {phase.name}
+            </button>
+          </li>
+          <li className="flex items-center gap-1">
+            <ChevronRight className="w-3 h-3 text-slate-400" aria-hidden="true" />
+            <span className="text-slate-600 min-h-[44px] flex items-center">
+              {tabLabelMap[activeTab]}
+            </span>
+          </li>
+        </ol>
+      </nav>
+
       {/* Panel header */}
       <div
         className={`${colors.bg} border-b-2 ${colors.border} px-4 py-3 sm:px-5 sm:py-4`}
@@ -216,9 +311,9 @@ function DetailPanel({
             type="button"
             whileHover={{ y: -1 }}
             whileTap={{ y: 1 }}
-            onClick={onToggleLearned}
+            onClick={() => onToggleLearned(phase.id)}
             aria-pressed={isLearned}
-            className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border-2 transition-all w-full sm:w-auto justify-center sm:justify-start
+            className={`flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border-2 transition-all w-full sm:w-auto justify-center sm:justify-start min-h-[44px]
               ${
                 isLearned
                   ? "bg-emerald-700 text-white border-emerald-900"
@@ -232,40 +327,64 @@ function DetailPanel({
       </div>
 
       {/* Tabs */}
-      <div
-        className="flex border-b-2 border-slate-200 bg-slate-50 overflow-x-auto"
-        role="tablist"
-        aria-label="Detail Fase SDLC"
-      >
-        {tabs.map((tab, index) => {
-          const TabIcon = tab.icon;
-          const isSelected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              ref={(element) => {
-                tabRefs.current[index] = element;
-              }}
-              type="button"
-              role="tab"
-              id={`tab-${tab.id}`}
-              aria-selected={isSelected}
-              aria-controls={`tabpanel-${tab.id}`}
-              tabIndex={isSelected ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
-              onKeyDown={(event) => handleTabKeyDown(event, index)}
-              className={`flex items-center gap-1.5 px-4 py-3 text-xs font-bold whitespace-nowrap border-b-2 transition-colors -mb-0.5
-                ${
-                  isSelected
-                    ? `${colors.accent} border-current bg-white`
-                    : "text-slate-600 border-transparent hover:text-slate-800 hover:bg-white/60"
-                }`}
-            >
-              <TabIcon className="w-3.5 h-3.5" aria-hidden="true" />
-              {tab.label}
-            </button>
-          );
-        })}
+      <div className="relative border-b-2 border-slate-200 bg-slate-50">
+        <div
+          ref={tablistRef}
+          className="flex no-scrollbar overflow-x-auto bg-slate-50"
+          role="tablist"
+          aria-label="Detail Fase SDLC"
+        >
+          {tabs.map((tab, index) => {
+            const TabIcon = tab.icon;
+            const isSelected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(element) => {
+                  tabRefs.current[index] = element;
+                }}
+                type="button"
+                role="tab"
+                id={`tab-${tab.id}`}
+                aria-selected={isSelected}
+                aria-controls={`tabpanel-${tab.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  tabRefs.current[index]?.scrollIntoView({
+                    behavior: "smooth",
+                    inline: "center",
+                    block: "nearest",
+                  });
+                }}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                className={`flex items-center gap-1.5 px-4 py-3 text-xs font-bold whitespace-nowrap border-b-2 transition-colors -mb-0.5 min-h-[44px]
+                  ${
+                    isSelected
+                      ? `${colors.accent} border-current bg-white`
+                      : "text-slate-600 border-transparent hover:text-slate-800 hover:bg-white/60"
+                  }`}
+              >
+                <TabIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+        {tablistMetrics.scrollable && tablistMetrics.scrollLeft > 0 && (
+          <div
+            className="absolute inset-y-0 left-0 w-4 bg-gradient-to-r from-slate-50 via-slate-50 to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+        )}
+        {tablistMetrics.scrollable &&
+          tablistMetrics.scrollLeft + tablistMetrics.clientWidth <
+            tablistMetrics.scrollWidth && (
+          <div
+            className="absolute inset-y-0 right-0 w-4 bg-gradient-to-l from-slate-50 via-slate-50 to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+        )}
       </div>
 
       {/* Tab content */}
@@ -604,7 +723,7 @@ function DetailPanel({
           <button
             type="button"
             onClick={onNextPhase}
-            className="flex items-center gap-1.5 text-xs font-black px-3 py-2 rounded-xl bg-brand-dark text-brand-yellow border-2 border-brand-dark hover:shadow-neo-yellow transition-all"
+            className="flex items-center gap-1.5 text-xs font-black px-3 py-2 rounded-xl bg-brand-dark text-brand-yellow border-2 border-brand-dark hover:shadow-neo-yellow transition-all min-h-[44px]"
           >
             Fase berikutnya
             <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -618,33 +737,21 @@ function DetailPanel({
 interface SdlcRoadmapProps {
   focusedPhaseId?: string | null;
   onFocusHandled?: () => void;
+  learnedPhases: Set<string>;
+  onToggleLearned: (phaseId: string) => void;
+  learnedAnnouncement: string;
 }
 
 export default function SdlcRoadmap({
   focusedPhaseId,
   onFocusHandled,
+  learnedPhases,
+  onToggleLearned,
+  learnedAnnouncement,
 }: SdlcRoadmapProps) {
   const { playChime, playPop } = useAudio();
   const [selectedPhase, setSelectedPhase] = useState<SdlcPhase | null>(null);
-  const [learnedAnnouncement, setLearnedAnnouncement] = useState("");
   const detailPanelRef = useRef<HTMLDivElement | null>(null);
-  const [learnedPhases, setLearnedPhases] = useState<Set<string>>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return new Set();
-      const parsed: unknown = JSON.parse(saved);
-      if (!Array.isArray(parsed)) return new Set();
-      const validIds = new Set(sdlcPhases.map((phase) => phase.id));
-      return new Set(
-        parsed.filter(
-          (id): id is string =>
-            typeof id === "string" && validIds.has(id as SdlcPhase["id"]),
-        ),
-      );
-    } catch {
-      return new Set();
-    }
-  });
 
   // Deep-link dari kuis: buka fase yang diminta dan gulir langsung ke panel detail.
   useEffect(() => {
@@ -671,38 +778,18 @@ export default function SdlcRoadmap({
     playChime();
   };
 
-  const persistLearned = (next: Set<string>) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(next)));
-    } catch {
-      // ignore storage errors
-    }
-  };
-
-  const handleToggleLearned = (phaseId: string) => {
-    const phase = sdlcPhases.find((item) => item.id === phaseId);
-    const wasLearned = learnedPhases.has(phaseId);
-    const next = new Set(learnedPhases);
-
-    if (wasLearned) {
-      next.delete(phaseId);
-      playPop();
-    } else {
-      next.add(phaseId);
-      playChime();
-    }
-
-    setLearnedPhases(next);
-    persistLearned(next);
-
-    const phaseLabel =
-      `Fase ${phase?.number ?? ""} ${phase?.name ?? ""}`.trim();
-    setLearnedAnnouncement(
-      wasLearned
-        ? `Tanda paham ${phaseLabel} dibatalkan. Total ${next.size} dari ${sdlcPhases.length} fase.`
-        : `${phaseLabel} ditandai paham. Total ${next.size} dari ${sdlcPhases.length} fase.`,
-    );
-  };
+  const handleToggleLearnedWrapper = useCallback(
+    (phaseId: string) => {
+      const wasLearned = learnedPhases.has(phaseId);
+      if (wasLearned) {
+        playPop();
+      } else {
+        playChime();
+      }
+      onToggleLearned(phaseId);
+    },
+    [learnedPhases, onToggleLearned, playChime, playPop],
+  );
 
   const handleNextPhase = () => {
     if (!selectedPhase) return;
@@ -824,7 +911,7 @@ export default function SdlcRoadmap({
                 isLearned={learnedPhases.has(selectedPhase.id)}
                 nextPhase={nextPhase}
                 onClose={() => setSelectedPhase(null)}
-                onToggleLearned={() => handleToggleLearned(selectedPhase.id)}
+                onToggleLearned={handleToggleLearnedWrapper}
                 onNextPhase={handleNextPhase}
               />
             )}
