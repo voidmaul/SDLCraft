@@ -21,7 +21,11 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error("ErrorBoundary caught an unexpected error:", error, errorInfo);
+    console.error(
+      "ErrorBoundary caught an unexpected error:",
+      error,
+      errorInfo,
+    );
   }
 
   handleReload = () => {
@@ -36,9 +40,12 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="w-16 h-16 rounded-2xl bg-rose-100 border-2 border-rose-900 flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-8 h-8 text-rose-600" />
             </div>
-            <h2 className="text-xl font-black text-slate-900 mb-2">Terjadi Kesalahan Aplikasi</h2>
+            <h2 className="text-xl font-black text-slate-900 mb-2">
+              Terjadi Kesalahan Aplikasi
+            </h2>
             <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-              Maaf, aplikasi mengalami kendala teknis saat memuat tampilan. Silakan coba muat ulang halaman.
+              Maaf, aplikasi mengalami kendala teknis saat memuat tampilan.
+              Silakan coba muat ulang halaman.
             </p>
             {this.state.error && (
               <div className="bg-slate-100 rounded-xl p-3 border border-slate-200 mb-6 text-left overflow-x-auto font-mono text-xs text-rose-700">

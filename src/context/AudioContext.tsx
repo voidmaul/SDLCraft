@@ -39,7 +39,9 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    return bindAudioUnlockListeners(window, () => Boolean(ensureAudioContext()));
+    return bindAudioUnlockListeners(window, () =>
+      Boolean(ensureAudioContext()),
+    );
   }, [ensureAudioContext]);
 
   const toggleMute = useCallback(() => {
@@ -64,7 +66,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       ctx: mutedRef.current ? ctxRef.current : ensureAudioContext(),
       muted: mutedRef.current,
     }),
-    [ensureAudioContext]
+    [ensureAudioContext],
   );
 
   const playCorrect = useCallback(() => playCorrectFn(getRef()), [getRef]);
@@ -85,8 +87,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       playChime,
       playStreak,
     }),
-    [muted, toggleMute, playCorrect, playWrong, playPop, playChime, playStreak]
+    [muted, toggleMute, playCorrect, playWrong, playPop, playChime, playStreak],
   );
 
-  return <AudioContext.Provider value={value}>{children}</AudioContext.Provider>;
+  return (
+    <AudioContext.Provider value={value}>{children}</AudioContext.Provider>
+  );
 }

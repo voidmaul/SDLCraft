@@ -1,5 +1,11 @@
 import { useState, useEffect, lazy, Suspense, useCallback } from "react";
-import { m, AnimatePresence, LazyMotion, domAnimation, MotionConfig } from "framer-motion";
+import {
+  m,
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  MotionConfig,
+} from "framer-motion";
 import {
   Layers,
   HelpCircle,
@@ -35,8 +41,13 @@ function SectionFallback({ label }: { label: string }) {
       role="status"
       aria-label={`Memuat ${label}`}
     >
-      <Loader2 className="w-6 h-6 text-slate-600 animate-spin" aria-hidden="true" />
-      <p className="text-xs font-bold text-slate-600 font-mono">Memuat {label}…</p>
+      <Loader2
+        className="w-6 h-6 text-slate-600 animate-spin"
+        aria-hidden="true"
+      />
+      <p className="text-xs font-bold text-slate-600 font-mono">
+        Memuat {label}…
+      </p>
     </div>
   );
 }
@@ -50,7 +61,9 @@ const navItems: { id: NavSection; label: string; icon: React.ElementType }[] = [
 ];
 
 const scrollToHero = () => {
-  document.getElementById("hero")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  document
+    .getElementById("hero")
+    ?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 function Navbar() {
@@ -75,7 +88,7 @@ function Navbar() {
       },
       {
         rootMargin: "-20% 0px -60% 0px",
-      }
+      },
     );
 
     const sections: NavSection[] = ["roadmap", "comparison", "quiz"];
@@ -90,7 +103,9 @@ function Navbar() {
 
   const scrollTo = (id: NavSection) => {
     setMobileOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
@@ -110,16 +125,26 @@ function Navbar() {
           aria-label="Kembali ke bagian atas halaman"
         >
           <div className="w-8 h-8 rounded-lg bg-brand-yellow flex items-center justify-center border-2 border-slate-900 shadow-neo-sm">
-            <GraduationCap className="w-4 h-4 text-slate-900" strokeWidth={2.5} />
+            <GraduationCap
+              className="w-4 h-4 text-slate-900"
+              strokeWidth={2.5}
+            />
           </div>
           <div>
-            <p className="text-sm font-black text-slate-900 leading-tight tracking-tight">SDLCraft</p>
-            <p className="text-[10px] text-slate-600 leading-tight font-mono">Belajar SDLC Interaktif</p>
+            <p className="text-sm font-black text-slate-900 leading-tight tracking-tight">
+              SDLCraft
+            </p>
+            <p className="text-[10px] text-slate-600 leading-tight font-mono">
+              Belajar SDLC Interaktif
+            </p>
           </div>
         </button>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1.5" aria-label="Navigasi Utama">
+        <nav
+          className="hidden md:flex items-center gap-1.5"
+          aria-label="Navigasi Utama"
+        >
           {navItems.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -147,14 +172,22 @@ function Navbar() {
             title={muted ? "Aktifkan Audio" : "Matikan Audio"}
             aria-label={muted ? "Aktifkan Audio" : "Matikan Audio"}
           >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {muted ? (
+              <VolumeX className="w-4 h-4" />
+            ) : (
+              <Volume2 className="w-4 h-4" />
+            )}
           </m.button>
           <button
             className="md:hidden p-2 rounded-lg border-2 border-slate-900 bg-white text-slate-700 hover:bg-brand-yellow hover:text-slate-900 transition-colors shadow-neo-sm"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Menu navigasi"
           >
-            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileOpen ? (
+              <X className="w-4 h-4" />
+            ) : (
+              <Menu className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
@@ -193,10 +226,26 @@ function HeroSection() {
     document.getElementById("roadmap")?.scrollIntoView({ behavior: "smooth" });
 
   const features = [
-    { icon: Layers, label: "7 Alur Terarah", sub: "Pahami alur kerja tim dari nol sampai rilis" },
-    { icon: Terminal, label: "Studi Kasus Ilustratif", sub: "Kupas tuntas contoh proyek lapangan" },
-    { icon: Zap, label: "Simulator Model Kerja", sub: "Temukan kecocokan Waterfall dan Agile" },
-    { icon: Users, label: "Kuis Praktis Interaktif", sub: "Asah insting analis dan raih lencana kamu" },
+    {
+      icon: Layers,
+      label: "7 Alur Terarah",
+      sub: "Pahami alur kerja tim dari nol sampai rilis",
+    },
+    {
+      icon: Terminal,
+      label: "Studi Kasus Ilustratif",
+      sub: "Kupas tuntas contoh proyek lapangan",
+    },
+    {
+      icon: Zap,
+      label: "Simulator Model Kerja",
+      sub: "Temukan kecocokan Waterfall dan Agile",
+    },
+    {
+      icon: Users,
+      label: "Kuis Praktis Interaktif",
+      sub: "Asah insting analis dan raih lencana kamu",
+    },
   ];
 
   const learningOutcomes = [
@@ -210,17 +259,25 @@ function HeroSection() {
   // Di desktop daftar langsung terbuka; di mobile kecil default ringkas agar CTA
   // utama tetap mudah dijangkau tanpa scroll berlebihan.
   const [showOutcomes, setShowOutcomes] = useState(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    if (
+      typeof window === "undefined" ||
+      typeof window.matchMedia !== "function"
+    )
+      return false;
     return window.matchMedia("(min-width: 640px)").matches;
   });
 
   return (
-    <section id="hero" className="relative min-h-[92vh] flex flex-col items-center justify-center px-4 pt-28 pb-16 bg-slate-50 overflow-hidden">
+    <section
+      id="hero"
+      className="relative min-h-[92vh] flex flex-col items-center justify-center px-4 pt-28 pb-16 bg-slate-50 overflow-hidden"
+    >
       {/* Dot grid background - light neobrutalism pattern */}
       <div
         className="absolute inset-0 opacity-100 pointer-events-none"
         style={{
-          backgroundImage: "radial-gradient(circle, rgba(15, 23, 42, 0.08) 1.5px, transparent 1.5px)",
+          backgroundImage:
+            "radial-gradient(circle, rgba(15, 23, 42, 0.08) 1.5px, transparent 1.5px)",
           backgroundSize: "24px 24px",
         }}
       />
@@ -237,7 +294,8 @@ function HeroSection() {
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-yellow border-2 border-slate-900 shadow-neo-sm mb-5">
           <Zap className="w-3.5 h-3.5 text-slate-900 fill-slate-900" />
           <span className="text-xs font-black text-slate-900 tracking-wide">
-            Eksplorasi Siklus Pengembangan Perangkat Lunak Jadi Lebih Menyenangkan
+            Eksplorasi Siklus Pengembangan Perangkat Lunak Jadi Lebih
+            Menyenangkan
           </span>
         </div>
 
@@ -253,12 +311,15 @@ function HeroSection() {
         </h1>
 
         <p className="text-slate-700 text-base sm:text-lg mb-3 max-w-2xl mx-auto leading-relaxed font-medium">
-          Tempat belajar santai untuk kamu yang penasaran bagaimana aplikasi digital dibangun oleh tim profesional.
-          Mulai dari obrolan kebutuhan bareng klien, perancangan sistem, pengujian menyeluruh, hingga aplikasi sukses digunakan banyak orang.
+          Tempat belajar santai untuk kamu yang penasaran bagaimana aplikasi
+          digital dibangun oleh tim profesional. Mulai dari obrolan kebutuhan
+          bareng klien, perancangan sistem, pengujian menyeluruh, hingga
+          aplikasi sukses digunakan banyak orang.
         </p>
 
         <p className="text-slate-600 text-sm mb-8 max-w-xl mx-auto hidden sm:block">
-          Mari eksplorasi setiap tahapan secara visual, coba simulasi pemilihan model kerja, dan uji insting kamu lewat skenario nyata di dunia kerja.
+          Mari eksplorasi setiap tahapan secara visual, coba simulasi pemilihan
+          model kerja, dan uji insting kamu lewat skenario nyata di dunia kerja.
         </p>
 
         <div className="flex flex-col w-full">
@@ -275,8 +336,12 @@ function HeroSection() {
                 <div className="w-8 h-8 rounded-lg bg-amber-100 border-2 border-slate-900 flex items-center justify-center mb-2 shadow-neo-sm">
                   <Icon className="w-4 h-4 text-slate-900" strokeWidth={2.5} />
                 </div>
-                <p className="text-slate-900 text-xs sm:text-sm font-black leading-snug">{label}</p>
-                <p className="text-slate-600 text-[11px] sm:text-xs mt-1 leading-relaxed">{sub}</p>
+                <p className="text-slate-900 text-xs sm:text-sm font-black leading-snug">
+                  {label}
+                </p>
+                <p className="text-slate-600 text-[11px] sm:text-xs mt-1 leading-relaxed">
+                  {sub}
+                </p>
               </m.div>
             ))}
           </div>
@@ -295,7 +360,11 @@ function HeroSection() {
             <m.button
               whileHover={{ y: -2, boxShadow: "4px 4px 0px #0F172A" }}
               whileTap={{ y: 1 }}
-              onClick={() => document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() =>
+                document
+                  .getElementById("quiz")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
               className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-white text-slate-900 font-bold text-sm rounded-xl border-2 border-slate-900 shadow-neo-sm hover:bg-slate-50 transition-all cursor-pointer"
             >
               Langsung Coba Kuis
@@ -314,7 +383,10 @@ function HeroSection() {
               <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 sm:px-4 bg-brand-yellow/25 border-b-2 border-slate-900/10">
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="w-6 h-6 rounded-md bg-brand-yellow border-2 border-slate-900 flex items-center justify-center flex-shrink-0 shadow-neo-sm">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-slate-900" aria-hidden="true" />
+                    <CheckCircle2
+                      className="w-3.5 h-3.5 text-slate-900"
+                      aria-hidden="true"
+                    />
                   </span>
                   <h2 className="text-[11px] sm:text-sm font-black text-slate-900 uppercase tracking-wide leading-tight">
                     Apa yang Akan Kamu Kuasai
@@ -344,7 +416,9 @@ function HeroSection() {
                       <span className="mt-0.5 w-4 h-4 rounded-md bg-brand-yellow border border-slate-900 text-[9px] font-black text-slate-900 flex items-center justify-center flex-shrink-0">
                         {index + 1}
                       </span>
-                      <span className="text-[11px] sm:text-xs font-medium text-slate-700 leading-snug">{outcome}</span>
+                      <span className="text-[11px] sm:text-xs font-medium text-slate-700 leading-snug">
+                        {outcome}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -353,7 +427,6 @@ function HeroSection() {
           </m.div>
         </div>
       </m.div>
-
     </section>
   );
 }
@@ -374,13 +447,19 @@ function Footer() {
                 <GraduationCap className="w-5 h-5 text-slate-900" />
               </div>
               <div>
-                <p className="font-black text-slate-900 text-base tracking-tight">SDLCraft</p>
-                <p className="text-xs text-slate-600 font-mono">Belajar SDLC Interaktif</p>
+                <p className="font-black text-slate-900 text-base tracking-tight">
+                  SDLCraft
+                </p>
+                <p className="text-xs text-slate-600 font-mono">
+                  Belajar SDLC Interaktif
+                </p>
               </div>
             </button>
             <p className="text-xs text-slate-600 max-w-sm leading-relaxed">
-              Ruang belajar interaktif bagi siapa saja yang ingin memahami alur kerja tim teknologi dengan cara yang seru dan mudah dipahami.
-              Sangat cocok untuk rekan mahasiswa, pemula, maupun kamu yang sedang bersiap melangkah ke industri perangkat lunak.
+              Ruang belajar interaktif bagi siapa saja yang ingin memahami alur
+              kerja tim teknologi dengan cara yang seru dan mudah dipahami.
+              Sangat cocok untuk rekan mahasiswa, pemula, maupun kamu yang
+              sedang bersiap melangkah ke industri perangkat lunak.
             </p>
 
             <div className="mt-4 max-w-sm rounded-xl border-2 border-slate-900 bg-brand-yellow/20 px-4 py-3 shadow-neo-sm">
@@ -403,11 +482,17 @@ function Footer() {
 
           <div className="grid grid-cols-2 gap-8 text-xs">
             <div>
-              <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Navigasi Cepat</p>
+              <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">
+                Navigasi Cepat
+              </p>
               {navItems.map(({ id, label }) => (
                 <button
                   key={id}
-                  onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() =>
+                    document
+                      .getElementById(id)
+                      ?.scrollIntoView({ behavior: "smooth" })
+                  }
                   className="block text-slate-600 hover:text-slate-900 font-bold transition-colors mb-2 text-left"
                 >
                   {label}
@@ -415,7 +500,9 @@ function Footer() {
               ))}
             </div>
             <div>
-              <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">Peran di Industri</p>
+              <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">
+                Peran di Industri
+              </p>
               {[
                 "Business Analyst",
                 "System Analyst",
@@ -425,16 +512,21 @@ function Footer() {
                 "DevOps Engineer",
                 "Database Administrator",
               ].map((r) => (
-                <p key={r} className="text-slate-600 mb-1.5 font-medium">{r}</p>
+                <p key={r} className="text-slate-600 mb-1.5 font-medium">
+                  {r}
+                </p>
               ))}
-              <p className="mt-1 text-[11px] italic text-slate-600">Peran lainnya...</p>
+              <p className="mt-1 text-[11px] italic text-slate-600">
+                Peran lainnya...
+              </p>
             </div>
           </div>
         </div>
 
         <div className="border-t-2 border-slate-100 pt-6 text-xs text-center text-slate-600 font-mono">
           <p>
-            © 2026 SDLCraft. Bersama memahami cara membangun aplikasi yang berkualitas.
+            © 2026 SDLCraft. Bersama memahami cara membangun aplikasi yang
+            berkualitas.
           </p>
         </div>
       </div>
@@ -446,7 +538,9 @@ function MainContent() {
   const [focusedPhaseId, setFocusedPhaseId] = useState<string | null>(null);
 
   const scrollToSection = useCallback((id: NavSection) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document
+      .getElementById(id)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   const handleFocusPhase = useCallback(
@@ -458,7 +552,7 @@ function MainContent() {
       }
       setFocusedPhaseId(phaseId);
     },
-    [scrollToSection]
+    [scrollToSection],
   );
 
   const handleFocusHandled = useCallback(() => setFocusedPhaseId(null), []);
@@ -468,7 +562,10 @@ function MainContent() {
       <Navbar />
       <main>
         <HeroSection />
-        <SdlcRoadmap focusedPhaseId={focusedPhaseId} onFocusHandled={handleFocusHandled} />
+        <SdlcRoadmap
+          focusedPhaseId={focusedPhaseId}
+          onFocusHandled={handleFocusHandled}
+        />
         <Suspense fallback={<SectionFallback label="Waterfall vs Agile" />}>
           <ModelComparison />
         </Suspense>

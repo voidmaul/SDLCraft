@@ -28,7 +28,9 @@ const MODEL_CARDS = [
 ];
 
 export default function ModelComparison() {
-  const [activeModel, setActiveModel] = useState<"waterfall" | "agile">("waterfall");
+  const [activeModel, setActiveModel] = useState<"waterfall" | "agile">(
+    "waterfall",
+  );
 
   return (
     <section id="comparison" className="py-14 sm:py-20 px-4 bg-white">
@@ -48,7 +50,9 @@ export default function ModelComparison() {
             Waterfall vs. Agile Scrum
           </h2>
           <p className="text-slate-600 max-w-md text-sm mt-2">
-            Pahami kapan waktu yang pas untuk merekomendasikan masing-masing model kepada klien, atau gunakan Model Matcher untuk rekomendasi cepat.
+            Pahami kapan waktu yang pas untuk merekomendasikan masing-masing
+            model kepada klien, atau gunakan Model Matcher untuk rekomendasi
+            cepat.
           </p>
         </m.div>
 
@@ -83,11 +87,18 @@ export default function ModelComparison() {
                       aria-label={`Tampilkan penjelasan model ${card.label}`}
                       aria-pressed={isActive}
                       className={`w-full px-4 py-3 flex items-center gap-2 border-b-2 text-left cursor-pointer ${
-                        isActive ? card.activeHeader : "bg-slate-800 border-slate-800"
+                        isActive
+                          ? card.activeHeader
+                          : "bg-slate-800 border-slate-800"
                       }`}
                     >
-                      <CardIcon className="w-4 h-4 text-white" aria-hidden="true" />
-                      <span className="font-black text-sm text-white">{card.label}</span>
+                      <CardIcon
+                        className="w-4 h-4 text-white"
+                        aria-hidden="true"
+                      />
+                      <span className="font-black text-sm text-white">
+                        {card.label}
+                      </span>
                       {isActive && (
                         <span className="ml-auto text-[10px] font-black bg-brand-yellow text-brand-dark px-2 py-0.5 rounded-md">
                           AKTIF
@@ -109,9 +120,12 @@ export default function ModelComparison() {
               className="rounded-2xl border-2 border-slate-900 bg-brand-yellow/10 p-4 sm:p-5"
             >
               <p className="text-[11px] font-black uppercase tracking-widest text-slate-700 mb-1">
-                Catatan model aktif: {activeModel === "waterfall" ? "Waterfall" : "Agile Scrum"}
+                Catatan model aktif:{" "}
+                {activeModel === "waterfall" ? "Waterfall" : "Agile Scrum"}
               </p>
-              <p className="text-sm text-slate-700 leading-relaxed">{modelNotes[activeModel]}</p>
+              <p className="text-sm text-slate-700 leading-relaxed">
+                {modelNotes[activeModel]}
+              </p>
             </m.div>
           </div>
 
@@ -131,7 +145,9 @@ export default function ModelComparison() {
           <div className="overflow-x-auto">
             <div className="min-w-[560px]">
               <div className="bg-brand-dark text-white grid grid-cols-3 text-xs font-black border-b-2 border-slate-700">
-                <div className="px-4 py-3 sm:px-5 sm:py-4 uppercase tracking-wider">Kriteria</div>
+                <div className="px-4 py-3 sm:px-5 sm:py-4 uppercase tracking-wider">
+                  Kriteria
+                </div>
                 <div className="px-4 py-3 sm:px-5 sm:py-4 text-blue-300 uppercase tracking-wider">
                   Waterfall
                 </div>
@@ -153,22 +169,37 @@ export default function ModelComparison() {
                     }`}
                   >
                     <div className="px-4 py-3 sm:px-5 sm:py-3.5 font-bold text-slate-800 flex items-center gap-2 text-xs">
-                      <RowIcon className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true" />
+                      <RowIcon
+                        className="w-3.5 h-3.5 text-slate-400 flex-shrink-0"
+                        aria-hidden="true"
+                      />
                       {row.criterion}
                     </div>
                     <div className="px-4 py-3 sm:px-5 sm:py-3.5 text-slate-600 flex items-start gap-2 text-xs">
                       {row.waterfall.positive ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <CheckCircle2
+                          className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <XCircle
+                          className="w-4 h-4 text-rose-600 mt-0.5 flex-shrink-0"
+                          aria-hidden="true"
+                        />
                       )}
                       {row.waterfall.text}
                     </div>
                     <div className="px-4 py-3 sm:px-5 sm:py-3.5 text-slate-600 flex items-start gap-2 text-xs">
                       {row.agile.positive ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <CheckCircle2
+                          className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0"
+                          aria-hidden="true"
+                        />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-600 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                        <XCircle
+                          className="w-4 h-4 text-rose-600 mt-0.5 flex-shrink-0"
+                          aria-hidden="true"
+                        />
                       )}
                       {row.agile.text}
                     </div>

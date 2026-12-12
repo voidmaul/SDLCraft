@@ -44,7 +44,13 @@ interface PhaseCardProps {
   onClick: () => void;
 }
 
-function PhaseCard({ phase, index, isSelected, isLearned, onClick }: PhaseCardProps) {
+function PhaseCard({
+  phase,
+  index,
+  isSelected,
+  isLearned,
+  onClick,
+}: PhaseCardProps) {
   // Fallback agar tidak render crash jika ikon belum terdaftar di iconMap
   const Icon: React.ElementType = iconMap[phase.icon] || HelpCircle;
   const colors = phase.theme;
@@ -86,12 +92,19 @@ function PhaseCard({ phase, index, isSelected, isLearned, onClick }: PhaseCardPr
         className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center border-2
           ${isSelected ? "bg-white border-current" : "bg-slate-100 border-slate-200"}`}
       >
-        <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? colors.accent : "text-slate-600"}`} strokeWidth={2} />
+        <Icon
+          className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? colors.accent : "text-slate-600"}`}
+          strokeWidth={2}
+        />
       </div>
 
       <div className="text-center">
-        <p className="text-[10px] sm:text-xs font-black text-slate-900 leading-tight">{phase.name}</p>
-        <p className={`text-[11px] sm:text-xs font-semibold mt-0.5 ${isSelected ? colors.accent : "text-slate-600"}`}>
+        <p className="text-[10px] sm:text-xs font-black text-slate-900 leading-tight">
+          {phase.name}
+        </p>
+        <p
+          className={`text-[11px] sm:text-xs font-semibold mt-0.5 ${isSelected ? colors.accent : "text-slate-600"}`}
+        >
           Fase {phase.number}
         </p>
       </div>
@@ -135,12 +148,16 @@ function DetailPanel({
     { id: "practice", label: "Latihan", icon: Target },
   ];
 
-  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const handleTabKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
     if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     let nextIndex = index;
     if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
-    if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+    if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + tabs.length) % tabs.length;
     if (event.key === "Home") nextIndex = 0;
     if (event.key === "End") nextIndex = tabs.length - 1;
     setActiveTab(tabs[nextIndex].id);
@@ -156,19 +173,32 @@ function DetailPanel({
       className={`mt-6 rounded-2xl border-2 ${colors.border} bg-white overflow-hidden shadow-neo`}
     >
       {/* Panel header */}
-      <div className={`${colors.bg} border-b-2 ${colors.border} px-4 py-3 sm:px-5 sm:py-4`}>
+      <div
+        className={`${colors.bg} border-b-2 ${colors.border} px-4 py-3 sm:px-5 sm:py-4`}
+      >
         {/* Top row: icon + title + close */}
         <div className="flex items-start justify-between gap-2 mb-2 sm:mb-0">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border-2 ${colors.border} flex items-center justify-center flex-shrink-0`}>
-              <Icon className={`w-4 h-4 sm:w-5 sm:h-5 ${colors.accent}`} strokeWidth={2} />
+            <div
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border-2 ${colors.border} flex items-center justify-center flex-shrink-0`}
+            >
+              <Icon
+                className={`w-4 h-4 sm:w-5 sm:h-5 ${colors.accent}`}
+                strokeWidth={2}
+              />
             </div>
             <div>
-              <span className={`text-[10px] font-black px-2 py-0.5 rounded-md ${colors.tag} uppercase tracking-wider`}>
+              <span
+                className={`text-[10px] font-black px-2 py-0.5 rounded-md ${colors.tag} uppercase tracking-wider`}
+              >
                 FASE {phase.number}
               </span>
-              <h3 className="text-sm sm:text-base font-black text-slate-900 mt-0.5">{phase.name}</h3>
-              <p className="text-xs text-slate-600 font-medium hidden sm:block">{phase.nameId}</p>
+              <h3 className="text-sm sm:text-base font-black text-slate-900 mt-0.5">
+                {phase.name}
+              </h3>
+              <p className="text-xs text-slate-600 font-medium hidden sm:block">
+                {phase.nameId}
+              </p>
             </div>
           </div>
           <button
@@ -202,7 +232,11 @@ function DetailPanel({
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b-2 border-slate-200 bg-slate-50 overflow-x-auto" role="tablist" aria-label="Detail Fase SDLC">
+      <div
+        className="flex border-b-2 border-slate-200 bg-slate-50 overflow-x-auto"
+        role="tablist"
+        aria-label="Detail Fase SDLC"
+      >
         {tabs.map((tab, index) => {
           const TabIcon = tab.icon;
           const isSelected = activeTab === tab.id;
@@ -252,7 +286,9 @@ function DetailPanel({
             <div className="space-y-5">
               <div>
                 <h4 className="text-xs font-black text-slate-700 mb-2 uppercase tracking-wider flex items-center gap-2">
-                  <span className={`w-1 h-4 rounded-full ${colors.solid} inline-block`} />
+                  <span
+                    className={`w-1 h-4 rounded-full ${colors.solid} inline-block`}
+                  />
                   Tujuan Utama (Objective)
                 </h4>
                 <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-4 border-2 border-slate-200">
@@ -262,13 +298,21 @@ function DetailPanel({
 
               <div>
                 <h4 className="text-xs font-black text-slate-700 mb-3 uppercase tracking-wider flex items-center gap-2">
-                  <span className={`w-1 h-4 rounded-full ${colors.solid} inline-block`} />
+                  <span
+                    className={`w-1 h-4 rounded-full ${colors.solid} inline-block`}
+                  />
                   Capaian Pembelajaran
                 </h4>
                 <ul className="space-y-2">
                   {phase.learningOutcomes.map((outcome, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700 bg-white rounded-lg px-3 py-2 border-2 border-slate-200">
-                      <Target className={`w-4 h-4 mt-0.5 flex-shrink-0 ${colors.accent}`} aria-hidden="true" />
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 text-sm text-slate-700 bg-white rounded-lg px-3 py-2 border-2 border-slate-200"
+                    >
+                      <Target
+                        className={`w-4 h-4 mt-0.5 flex-shrink-0 ${colors.accent}`}
+                        aria-hidden="true"
+                      />
                       {outcome}
                     </li>
                   ))}
@@ -277,28 +321,47 @@ function DetailPanel({
 
               <div>
                 <h4 className="text-xs font-black text-slate-700 mb-3 uppercase tracking-wider flex items-center gap-2">
-                  <span className={`w-1 h-4 rounded-full ${colors.solid} inline-block`} />
+                  <span
+                    className={`w-1 h-4 rounded-full ${colors.solid} inline-block`}
+                  />
                   Aktivitas Kunci
                 </h4>
                 <ul className="space-y-2">
                   {phase.keyActivities.map((activity, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
-                      <ArrowRight className={`w-4 h-4 mt-0.5 flex-shrink-0 ${colors.accent}`} aria-hidden="true" />
+                    <li
+                      key={i}
+                      className="flex items-start gap-2.5 text-sm text-slate-700"
+                    >
+                      <ArrowRight
+                        className={`w-4 h-4 mt-0.5 flex-shrink-0 ${colors.accent}`}
+                        aria-hidden="true"
+                      />
                       {activity}
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <details className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4`}>
-                <summary className={`text-xs font-black ${colors.accent} uppercase tracking-wider cursor-pointer select-none`}>
+              <details
+                className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4`}
+              >
+                <summary
+                  className={`text-xs font-black ${colors.accent} uppercase tracking-wider cursor-pointer select-none`}
+                >
                   Glosarium fase ini ({phase.glossary.length} istilah)
                 </summary>
                 <dl className="mt-3 space-y-2">
                   {phase.glossary.map((entry) => (
-                    <div key={entry.term} className="bg-white rounded-lg px-3 py-2 border-2 border-slate-200">
-                      <dt className="text-xs font-black text-slate-800">{entry.term}</dt>
-                      <dd className="text-xs text-slate-600 leading-relaxed mt-0.5">{entry.definition}</dd>
+                    <div
+                      key={entry.term}
+                      className="bg-white rounded-lg px-3 py-2 border-2 border-slate-200"
+                    >
+                      <dt className="text-xs font-black text-slate-800">
+                        {entry.term}
+                      </dt>
+                      <dd className="text-xs text-slate-600 leading-relaxed mt-0.5">
+                        {entry.definition}
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -319,8 +382,12 @@ function DetailPanel({
                   transition={{ delay: i * 0.08 }}
                   className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4`}
                 >
-                  <p className={`text-sm font-black ${colors.accent} mb-1`}>{role.title}</p>
-                  <p className="text-sm text-slate-600 leading-relaxed">{role.description}</p>
+                  <p className={`text-sm font-black ${colors.accent} mb-1`}>
+                    {role.title}
+                  </p>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {role.description}
+                  </p>
                 </m.div>
               ))}
             </div>
@@ -335,22 +402,38 @@ function DetailPanel({
                 </h4>
                 <ul className="space-y-2">
                   {phase.artifacts.inputs.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border-2 border-slate-200">
-                      <ChevronRight className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-500" aria-hidden="true" />
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border-2 border-slate-200"
+                    >
+                      <ChevronRight
+                        className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-500"
+                        aria-hidden="true"
+                      />
                       {item}
                     </li>
                   ))}
                 </ul>
               </div>
               <div>
-                <h4 className={`text-xs font-black ${colors.accent} mb-3 uppercase tracking-wider flex items-center gap-2`}>
-                  <span className={`w-2 h-2 rounded-sm ${colors.solid} inline-block`} />
+                <h4
+                  className={`text-xs font-black ${colors.accent} mb-3 uppercase tracking-wider flex items-center gap-2`}
+                >
+                  <span
+                    className={`w-2 h-2 rounded-sm ${colors.solid} inline-block`}
+                  />
                   Output Artefak
                 </h4>
                 <ul className="space-y-2">
                   {phase.artifacts.outputs.map((item, i) => (
-                    <li key={i} className={`flex items-start gap-2 text-sm text-slate-700 ${colors.bg} rounded-lg px-3 py-2 border-2 ${colors.border}`}>
-                      <ChevronRight className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${colors.accent}`} aria-hidden="true" />
+                    <li
+                      key={i}
+                      className={`flex items-start gap-2 text-sm text-slate-700 ${colors.bg} rounded-lg px-3 py-2 border-2 ${colors.border}`}
+                    >
+                      <ChevronRight
+                        className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${colors.accent}`}
+                        aria-hidden="true"
+                      />
                       {item}
                     </li>
                   ))}
@@ -361,11 +444,18 @@ function DetailPanel({
 
           {activeTab === "casestudy" && (
             <div className="space-y-4">
-              <div className={`rounded-xl ${colors.bg} border-2 ${colors.border} p-5`}>
+              <div
+                className={`rounded-xl ${colors.bg} border-2 ${colors.border} p-5`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2">
-                    <BookOpen className={`w-4 h-4 ${colors.accent}`} aria-hidden="true" />
-                    <span className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}>
+                    <BookOpen
+                      className={`w-4 h-4 ${colors.accent}`}
+                      aria-hidden="true"
+                    />
+                    <span
+                      className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}
+                    >
                       Studi Kasus Ilustratif
                     </span>
                   </div>
@@ -375,19 +465,29 @@ function DetailPanel({
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-widest mb-1">Proyek</p>
-                <p className="text-sm font-black text-slate-900 mb-3">{phase.caseStudy.projectName}</p>
+                <p className="text-[11px] font-bold text-slate-600 uppercase tracking-widest mb-1">
+                  Proyek
+                </p>
+                <p className="text-sm font-black text-slate-900 mb-3">
+                  {phase.caseStudy.projectName}
+                </p>
 
                 <div className="bg-white rounded-xl p-3 border-2 border-slate-200">
                   <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-1">
                     Executive Summary
                   </p>
-                  <p className="text-sm text-slate-700 leading-relaxed">{phase.caseStudy.executiveSummary}</p>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {phase.caseStudy.executiveSummary}
+                  </p>
                 </div>
 
                 <div className="mt-3 bg-white rounded-xl p-3 border-2 border-slate-200">
-                  <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-1">Output Kunci</p>
-                  <p className="text-sm text-slate-700 font-semibold">{phase.caseStudy.highlight}</p>
+                  <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-1">
+                    Output Kunci
+                  </p>
+                  <p className="text-sm text-slate-700 font-semibold">
+                    {phase.caseStudy.highlight}
+                  </p>
                 </div>
               </div>
 
@@ -417,7 +517,9 @@ function DetailPanel({
                   <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-2">
                     Cerita Lengkap
                   </p>
-                  <p className="text-sm text-slate-700 leading-relaxed">{phase.caseStudy.description}</p>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {phase.caseStudy.description}
+                  </p>
                 </div>
               </div>
             </div>
@@ -425,14 +527,23 @@ function DetailPanel({
 
           {activeTab === "practice" && (
             <div className="space-y-4">
-              <div className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4`}>
+              <div
+                className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4`}
+              >
                 <div className="flex items-center gap-2 mb-2">
-                  <Lightbulb className={`w-4 h-4 ${colors.accent}`} aria-hidden="true" />
-                  <span className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}>
+                  <Lightbulb
+                    className={`w-4 h-4 ${colors.accent}`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`text-xs font-black ${colors.accent} uppercase tracking-wider`}
+                  >
                     Latihan Aplikasi
                   </span>
                 </div>
-                <p className="text-sm text-slate-700 leading-relaxed">{phase.practice.prompt}</p>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {phase.practice.prompt}
+                </p>
               </div>
 
               <div>
@@ -459,7 +570,9 @@ function DetailPanel({
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-slate-900 bg-white text-slate-800 text-xs font-black hover:shadow-neo-sm transition-all"
               >
                 <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                {showPracticeAnswer ? "Sembunyikan contoh jawaban" : "Lihat contoh jawaban"}
+                {showPracticeAnswer
+                  ? "Sembunyikan contoh jawaban"
+                  : "Lihat contoh jawaban"}
               </button>
 
               {showPracticeAnswer && (
@@ -471,7 +584,9 @@ function DetailPanel({
                   <p className="text-[11px] font-black text-emerald-700 uppercase tracking-wider mb-1">
                     Contoh jawaban
                   </p>
-                  <p className="text-sm text-slate-700 leading-relaxed">{phase.practice.expectedAnswer}</p>
+                  <p className="text-sm text-slate-700 leading-relaxed">
+                    {phase.practice.expectedAnswer}
+                  </p>
                 </m.div>
               )}
             </div>
@@ -483,7 +598,8 @@ function DetailPanel({
       {nextPhase && onNextPhase && (
         <div className="border-t-2 border-slate-200 bg-slate-50 px-4 py-3 sm:px-6 flex items-center justify-between gap-3">
           <p className="text-[11px] font-bold text-slate-600">
-            Berikutnya: <span className="font-black text-slate-800">{nextPhase.name}</span>
+            Berikutnya:{" "}
+            <span className="font-black text-slate-800">{nextPhase.name}</span>
           </p>
           <button
             type="button"
@@ -504,7 +620,10 @@ interface SdlcRoadmapProps {
   onFocusHandled?: () => void;
 }
 
-export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoadmapProps) {
+export default function SdlcRoadmap({
+  focusedPhaseId,
+  onFocusHandled,
+}: SdlcRoadmapProps) {
   const { playChime, playPop } = useAudio();
   const [selectedPhase, setSelectedPhase] = useState<SdlcPhase | null>(null);
   const [learnedAnnouncement, setLearnedAnnouncement] = useState("");
@@ -517,7 +636,10 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
       if (!Array.isArray(parsed)) return new Set();
       const validIds = new Set(sdlcPhases.map((phase) => phase.id));
       return new Set(
-        parsed.filter((id): id is string => typeof id === "string" && validIds.has(id as SdlcPhase["id"]))
+        parsed.filter(
+          (id): id is string =>
+            typeof id === "string" && validIds.has(id as SdlcPhase["id"]),
+        ),
       );
     } catch {
       return new Set();
@@ -531,7 +653,9 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
     if (phase) {
       setSelectedPhase(phase);
       onFocusHandled?.();
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       const timer = window.setTimeout(() => {
         detailPanelRef.current?.scrollIntoView({
           behavior: reduce ? "auto" : "smooth",
@@ -571,17 +695,20 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
     setLearnedPhases(next);
     persistLearned(next);
 
-    const phaseLabel = `Fase ${phase?.number ?? ""} ${phase?.name ?? ""}`.trim();
+    const phaseLabel =
+      `Fase ${phase?.number ?? ""} ${phase?.name ?? ""}`.trim();
     setLearnedAnnouncement(
       wasLearned
         ? `Tanda paham ${phaseLabel} dibatalkan. Total ${next.size} dari ${sdlcPhases.length} fase.`
-        : `${phaseLabel} ditandai paham. Total ${next.size} dari ${sdlcPhases.length} fase.`
+        : `${phaseLabel} ditandai paham. Total ${next.size} dari ${sdlcPhases.length} fase.`,
     );
   };
 
   const handleNextPhase = () => {
     if (!selectedPhase) return;
-    const index = sdlcPhases.findIndex((phase) => phase.id === selectedPhase.id);
+    const index = sdlcPhases.findIndex(
+      (phase) => phase.id === selectedPhase.id,
+    );
     const next = sdlcPhases[index + 1];
     if (next) {
       setSelectedPhase(next);
@@ -592,7 +719,8 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
   const selectedIndex = selectedPhase
     ? sdlcPhases.findIndex((phase) => phase.id === selectedPhase.id)
     : -1;
-  const nextPhase = selectedIndex >= 0 ? sdlcPhases[selectedIndex + 1] : undefined;
+  const nextPhase =
+    selectedIndex >= 0 ? sdlcPhases[selectedIndex + 1] : undefined;
 
   const learnedCount = learnedPhases.size;
   const progressPct = Math.round((learnedCount / sdlcPhases.length) * 100);
@@ -600,7 +728,12 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
   return (
     <section id="roadmap" className="py-14 sm:py-20 px-4 bg-slate-50">
       <div className="max-w-6xl mx-auto">
-        <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        <p
+          className="sr-only"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {learnedAnnouncement}
         </p>
 
@@ -621,19 +754,28 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
                 7 Fase SDLC Pipeline
               </h2>
               <p className="text-slate-600 max-w-md text-sm mt-2 leading-relaxed">
-                Klik setiap fase untuk menjelajahi tujuan, peran, artefak, dan studi kasus ilustratif.
-                Tandai fase yang sudah kamu pahami.
+                Klik setiap fase untuk menjelajahi tujuan, peran, artefak, dan
+                studi kasus ilustratif. Tandai fase yang sudah kamu pahami.
               </p>
             </div>
 
             {/* Learning Tracker: compact horizontal on mobile */}
             <div className="bg-white border-2 border-slate-900 rounded-2xl p-3 sm:p-4 shadow-neo">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-black text-slate-700 uppercase tracking-wider">Progress Belajar</span>
+                <span className="text-xs font-black text-slate-700 uppercase tracking-wider">
+                  Progress Belajar
+                </span>
                 <div className="flex items-center gap-2">
-                  <span className="text-lg sm:text-3xl font-black text-slate-900">{learnedCount}</span>
-                  <span className="text-xs text-slate-600 font-bold">/ {sdlcPhases.length}</span>
-                  <Trophy className="w-4 h-4 text-amber-600" aria-hidden="true" />
+                  <span className="text-lg sm:text-3xl font-black text-slate-900">
+                    {learnedCount}
+                  </span>
+                  <span className="text-xs text-slate-600 font-bold">
+                    / {sdlcPhases.length}
+                  </span>
+                  <Trophy
+                    className="w-4 h-4 text-amber-600"
+                    aria-hidden="true"
+                  />
                 </div>
               </div>
               <div
@@ -651,7 +793,9 @@ export default function SdlcRoadmap({ focusedPhaseId, onFocusHandled }: SdlcRoad
                   transition={{ duration: 0.5 }}
                 />
               </div>
-              <p className="text-[11px] text-slate-600 mt-1 font-mono">{progressPct}% dipelajari</p>
+              <p className="text-[11px] text-slate-600 mt-1 font-mono">
+                {progressPct}% dipelajari
+              </p>
             </div>
           </div>
         </m.div>

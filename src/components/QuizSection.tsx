@@ -54,7 +54,8 @@ export default function QuizSection({
     }
     return restoreQuizSession(raw, quizQuestions) ?? initialQuizState;
   });
-  const { quizState, currentIndex, selectedOption, answered, answers, streak } = state;
+  const { quizState, currentIndex, selectedOption, answered, answers, streak } =
+    state;
 
   const [bestScore, setBestScore] = useState<number | null>(loadBestScore);
   const [solutionRevealed, setSolutionRevealed] = useState(false);
@@ -130,10 +131,19 @@ export default function QuizSection({
 
   const handleOptionKeyDown = (
     event: React.KeyboardEvent<HTMLButtonElement>,
-    index: number
+    index: number,
   ) => {
     if (answered || !currentQuestion) return;
-    if (!["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"].includes(event.key)) {
+    if (
+      ![
+        "ArrowDown",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowLeft",
+        "Home",
+        "End",
+      ].includes(event.key)
+    ) {
       return;
     }
     event.preventDefault();
@@ -208,8 +218,12 @@ export default function QuizSection({
             Kuis Studi Kasus SDLC
           </h2>
           <p className="text-slate-600 max-w-md text-sm mt-2">
-            Tersedia <strong>{totalQuestions} soal seru berbasis skenario industri</strong> dan bukan sekadar hafalan teori.
-            Raih lencana kompetensimu dan unduh badge IG Story!
+            Tersedia{" "}
+            <strong>
+              {totalQuestions} soal seru berbasis skenario industri
+            </strong>{" "}
+            dan bukan sekadar hafalan teori. Raih lencana kompetensimu dan unduh
+            badge IG Story!
           </p>
         </m.div>
 
@@ -225,10 +239,12 @@ export default function QuizSection({
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-brand-yellow border-2 border-brand-dark flex items-center justify-center mx-auto mb-5 shadow-neo">
                 <Trophy className="w-8 h-8 sm:w-10 sm:h-10 text-brand-dark" />
               </div>
-              <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-2">Siap Memulai Kuis?</h3>
+              <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-2">
+                Siap Memulai Kuis?
+              </h3>
               <p className="text-slate-600 text-sm mb-5 max-w-sm mx-auto leading-relaxed">
-                {totalQuestions} skenario industri dari berbagai fase SDLC. Jawab dengan benar dan raih
-                streak combo!
+                {totalQuestions} skenario industri dari berbagai fase SDLC.
+                Jawab dengan benar dan raih streak combo!
               </p>
 
               {/* Stats row */}
@@ -238,9 +254,14 @@ export default function QuizSection({
                   { v: "🔥", l: "Streak Combo", c: "text-orange-500" },
                   { v: "≥70", l: "Skor Lulus", c: "text-emerald-600" },
                 ].map(({ v, l, c }) => (
-                  <div key={l} className="bg-slate-50 rounded-xl p-3 border-2 border-slate-200">
+                  <div
+                    key={l}
+                    className="bg-slate-50 rounded-xl p-3 border-2 border-slate-200"
+                  >
                     <p className={`text-2xl font-black ${c}`}>{v}</p>
-                    <p className="text-slate-600 text-[11px] mt-0.5 font-bold">{l}</p>
+                    <p className="text-slate-600 text-[11px] mt-0.5 font-bold">
+                      {l}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -248,7 +269,10 @@ export default function QuizSection({
               {/* Best score pribadi (muncul setelah pernah menyelesaikan kuis) */}
               {bestScore !== null && (
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 border-2 border-emerald-900 shadow-neo-green mb-6">
-                  <Trophy className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                  <Trophy
+                    className="w-4 h-4 text-emerald-600"
+                    aria-hidden="true"
+                  />
                   <span className="text-xs font-black text-emerald-700">
                     Skor terbaikmu: {bestScore}%
                   </span>
@@ -268,13 +292,15 @@ export default function QuizSection({
                     • Skor kurang dari 60% → <strong>Junior Analyst</strong>
                   </li>
                   <li>
-                    • Skor 60–69% → <strong>System Analyst</strong> (belum lulus)
+                    • Skor 60–69% → <strong>System Analyst</strong> (belum
+                    lulus)
                   </li>
                   <li>
                     • Skor 70–85% → <strong>System Analyst</strong> (lulus)
                   </li>
                   <li>
-                    • Skor di atas 85% → <strong>Lead Solution Architect</strong>
+                    • Skor di atas 85% →{" "}
+                    <strong>Lead Solution Architect</strong>
                   </li>
                 </ul>
               </div>
@@ -295,7 +321,10 @@ export default function QuizSection({
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <User className="w-4 h-4 text-slate-600" aria-hidden="true" />
+                      <User
+                        className="w-4 h-4 text-slate-600"
+                        aria-hidden="true"
+                      />
                     </span>
                     <input
                       id="quiz-user-name"
@@ -312,7 +341,12 @@ export default function QuizSection({
                         transition-all"
                     />
                   </div>
-                  <div id="quiz-name-feedback" role="status" aria-live="polite" aria-atomic="true">
+                  <div
+                    id="quiz-name-feedback"
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
                     <AnimatePresence>
                       {userName.length > 0 && !isNameValid && (
                         <m.p
@@ -332,8 +366,12 @@ export default function QuizSection({
                           exit={{ opacity: 0, y: -4 }}
                           className="text-xs text-emerald-700 font-semibold mt-1.5 flex items-center gap-1"
                         >
-                          <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                          Siap! Badge akan dicetak atas nama <strong>{userName.trim()}</strong>.
+                          <CheckCircle2
+                            className="w-3 h-3"
+                            aria-hidden="true"
+                          />
+                          Siap! Badge akan dicetak atas nama{" "}
+                          <strong>{userName.trim()}</strong>.
                         </m.p>
                       )}
                     </AnimatePresence>
@@ -343,7 +381,11 @@ export default function QuizSection({
                 {/* Start button: full width on mobile */}
                 <m.button
                   type="submit"
-                  whileHover={isNameValid ? { y: -2, boxShadow: "6px 6px 0px #FFC908" } : {}}
+                  whileHover={
+                    isNameValid
+                      ? { y: -2, boxShadow: "6px 6px 0px #FFC908" }
+                      : {}
+                  }
                   whileTap={isNameValid ? { y: 1 } : {}}
                   disabled={!isNameValid}
                   className={`flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-8 py-4 font-black text-sm rounded-xl border-2 shadow-neo transition-all
@@ -414,7 +456,10 @@ export default function QuizSection({
                     </p>
                   </div>
 
-                  <p id={`quiz-question-${currentQuestion.id}`} className="font-black text-slate-900 text-base mb-4 leading-snug">
+                  <p
+                    id={`quiz-question-${currentQuestion.id}`}
+                    className="font-black text-slate-900 text-base mb-4 leading-snug"
+                  >
                     {currentQuestion.question}
                   </p>
 
@@ -444,7 +489,9 @@ export default function QuizSection({
                           isCorrect={opt.id === currentQuestion.correctOptionId}
                           revealCorrect={canShowSolution}
                           tabIndex={optionTabIndex}
-                          onKeyDown={(event) => handleOptionKeyDown(event, index)}
+                          onKeyDown={(event) =>
+                            handleOptionKeyDown(event, index)
+                          }
                           onClick={() => handleSelectOption(opt.id)}
                         />
                       );
@@ -509,7 +556,8 @@ export default function QuizSection({
                         >
                           {currentIndex < totalQuestions - 1 ? (
                             <>
-                              Soal Berikutnya <ChevronRight className="w-4 h-4" />
+                              Soal Berikutnya{" "}
+                              <ChevronRight className="w-4 h-4" />
                             </>
                           ) : (
                             <>

@@ -45,10 +45,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Sebagai BA yang profesional, langkah pertama yang harus Anda lakukan adalah...",
     options: [
-      { id: "a", text: "Langsung mulai coding karena anggaran sudah cair dan direktur sudah meminta." },
-      { id: "b", text: "Koordinasi dengan PM menyusun Project Charter + dukung studi kelayakan sebelum coding." },
-      { id: "c", text: "Membuat wireframe UI lebih dulu agar klien cepat memahami gambaran solusi yang ditawarkan." },
-      { id: "d", text: "Memilih tech stack dan menyiapkan environment development agar tim segera produktif." },
+      {
+        id: "a",
+        text: "Langsung mulai coding karena anggaran sudah cair dan direktur sudah meminta.",
+      },
+      {
+        id: "b",
+        text: "Koordinasi dengan PM menyusun Project Charter + dukung studi kelayakan sebelum coding.",
+      },
+      {
+        id: "c",
+        text: "Membuat wireframe UI lebih dulu agar klien cepat memahami gambaran solusi yang ditawarkan.",
+      },
+      {
+        id: "d",
+        text: "Memilih tech stack dan menyiapkan environment development agar tim segera produktif.",
+      },
     ],
     correctOptionId: "b",
     explanation:
@@ -68,10 +80,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Komponen utama apa yang harus ada dalam Studi Kelayakan untuk menjawab pertanyaan CFO tersebut?",
     options: [
-      { id: "a", text: "Entity Relationship Diagram (ERD) yang menunjukkan kompleksitas sistem." },
-      { id: "b", text: "Analisis ROI, payback period, dan proyeksi penghematan biaya operasional." },
-      { id: "c", text: "Mockup tampilan antarmuka sistem yang menarik untuk dipresentasikan." },
-      { id: "d", text: "Daftar tech stack tanpa analisis biaya–manfaat dan proyeksi penghematan operasional." },
+      {
+        id: "a",
+        text: "Entity Relationship Diagram (ERD) yang menunjukkan kompleksitas sistem.",
+      },
+      {
+        id: "b",
+        text: "Analisis ROI, payback period, dan proyeksi penghematan biaya operasional.",
+      },
+      {
+        id: "c",
+        text: "Mockup tampilan antarmuka sistem yang menarik untuk dipresentasikan.",
+      },
+      {
+        id: "d",
+        text: "Daftar tech stack tanpa analisis biaya–manfaat dan proyeksi penghematan operasional.",
+      },
     ],
     correctOptionId: "b",
     explanation:
@@ -91,10 +115,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Bagaimana cara terbaik Anda menangani konflik kebutuhan ini sebagai System Analyst?",
     options: [
-      { id: "a", text: "Mengikuti keinginan dokter karena dokter pengguna utama dan paling sering memakai sistem." },
-      { id: "b", text: "Mengikuti keinginan Kepala Klinik karena beliau pemegang otoritas tertinggi di organisasi." },
-      { id: "c", text: "Catat konflik, eskalasi sponsor, sepakati VPN + access control + audit log + sign-off." },
-      { id: "d", text: "Mengabaikan konflik dan melanjutkan ke fase berikutnya; developer akan memutuskan nanti." },
+      {
+        id: "a",
+        text: "Mengikuti keinginan dokter karena dokter pengguna utama dan paling sering memakai sistem.",
+      },
+      {
+        id: "b",
+        text: "Mengikuti keinginan Kepala Klinik karena beliau pemegang otoritas tertinggi di organisasi.",
+      },
+      {
+        id: "c",
+        text: "Catat konflik, eskalasi sponsor, sepakati VPN + access control + audit log + sign-off.",
+      },
+      {
+        id: "d",
+        text: "Mengabaikan konflik dan melanjutkan ke fase berikutnya; developer akan memutuskan nanti.",
+      },
     ],
     correctOptionId: "c",
     explanation:
@@ -111,13 +147,24 @@ export const quizQuestions: QuizQuestion[] = [
     phase: "analysis",
     scenario:
       "Tim proyek sistem informasi logistik sudah masuk minggu ke-3 fase Analysis. Klien baru saja menyampaikan kebutuhan tambahan yang 'terlupakan': integrasi real-time dengan 5 vendor eksternal via API. Ini secara signifikan memperluas ruang lingkup proyek.",
-    question:
-      "Sebagai Business Analyst, respons yang paling tepat adalah...",
+    question: "Sebagai Business Analyst, respons yang paling tepat adalah...",
     options: [
-      { id: "a", text: "Langsung menambahkan kebutuhan baru ke SRS tanpa catatan karena klien adalah pemilik proyek." },
-      { id: "b", text: "Menolak kebutuhan baru karena tidak tercantum dalam Project Charter awal." },
-      { id: "c", text: "Catat di CR log, tautkan ke SRS via requirement ID, impact analysis, persetujuan sponsor." },
-      { id: "d", text: "Meminta developer mulai integrasi API sambil menunggu persetujuan formal." },
+      {
+        id: "a",
+        text: "Langsung menambahkan kebutuhan baru ke SRS tanpa catatan karena klien adalah pemilik proyek.",
+      },
+      {
+        id: "b",
+        text: "Menolak kebutuhan baru karena tidak tercantum dalam Project Charter awal.",
+      },
+      {
+        id: "c",
+        text: "Catat di CR log, tautkan ke SRS via requirement ID, impact analysis, persetujuan sponsor.",
+      },
+      {
+        id: "d",
+        text: "Meminta developer mulai integrasi API sambil menunggu persetujuan formal.",
+      },
     ],
     correctOptionId: "c",
     explanation:
@@ -137,10 +184,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Apa masalah utama desain tabel tersebut dari perspektif Database Design dan bagaimana solusinya?",
     options: [
-      { id: "a", text: "Tidak ada masalah; satu tabel besar lebih mudah di-query dan sudah cukup untuk seluruh data transaksi." },
-      { id: "b", text: "Pisahkan Customers & Products, buat junction OrderItems(OrderID, ProductID, Quantity)." },
-      { id: "c", text: "Masalahnya hanya penamaan kolom; cukup diubah sesuai naming convention yang konsisten." },
-      { id: "d", text: "Tambahkan index pada semua kolom agar query cepat meski data tetap redundan." },
+      {
+        id: "a",
+        text: "Tidak ada masalah; satu tabel besar lebih mudah di-query dan sudah cukup untuk seluruh data transaksi.",
+      },
+      {
+        id: "b",
+        text: "Pisahkan Customers & Products, buat junction OrderItems(OrderID, ProductID, Quantity).",
+      },
+      {
+        id: "c",
+        text: "Masalahnya hanya penamaan kolom; cukup diubah sesuai naming convention yang konsisten.",
+      },
+      {
+        id: "d",
+        text: "Tambahkan index pada semua kolom agar query cepat meski data tetap redundan.",
+      },
     ],
     correctOptionId: "b",
     explanation:
@@ -160,10 +219,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Sebagai System Analyst, tindakan prosedural apa yang harus Anda lakukan?",
     options: [
-      { id: "a", text: "Langsung minta developer menambahkan fitur karena klien adalah pihak yang membayar proyek." },
-      { id: "b", text: "Tolak permintaan karena coding sudah 80% dan SRS dianggap final, tanpa evaluasi dampak." },
-      { id: "c", text: "Hentikan modul terdampak, buat CR, impact analysis, kontrak tambahan, update SRS & test plan." },
-      { id: "d", text: "Masukkan ke backlog pasca-proyek tanpa memberi tahu klien tentang implikasi biaya, jadwal, dan risikonya." },
+      {
+        id: "a",
+        text: "Langsung minta developer menambahkan fitur karena klien adalah pihak yang membayar proyek.",
+      },
+      {
+        id: "b",
+        text: "Tolak permintaan karena coding sudah 80% dan SRS dianggap final, tanpa evaluasi dampak.",
+      },
+      {
+        id: "c",
+        text: "Hentikan modul terdampak, buat CR, impact analysis, kontrak tambahan, update SRS & test plan.",
+      },
+      {
+        id: "d",
+        text: "Masukkan ke backlog pasca-proyek tanpa memberi tahu klien tentang implikasi biaya, jadwal, dan risikonya.",
+      },
     ],
     correctOptionId: "c",
     explanation:
@@ -183,10 +254,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Sebagai QA Lead, bagaimana Anda memprioritaskan penanganan bug ini?",
     options: [
-      { id: "a", text: "Perbaiki semua bug secara berurutan dari yang ditemukan pertama (FIFO)." },
-      { id: "b", text: "Perbaiki bug minor dulu karena lebih mudah dan cepat selesai, baru yang besar." },
-      { id: "c", text: "Selesaikan bug kritis, lalu fungsional, terakhir tampilan dengan matriks prioritas." },
-      { id: "d", text: "Laporkan semua bug ke klien dan biarkan klien yang memutuskan mana yang perlu diperbaiki." },
+      {
+        id: "a",
+        text: "Perbaiki semua bug secara berurutan dari yang ditemukan pertama (FIFO).",
+      },
+      {
+        id: "b",
+        text: "Perbaiki bug minor dulu karena lebih mudah dan cepat selesai, baru yang besar.",
+      },
+      {
+        id: "c",
+        text: "Selesaikan bug kritis, lalu fungsional, terakhir tampilan dengan matriks prioritas.",
+      },
+      {
+        id: "d",
+        text: "Laporkan semua bug ke klien dan biarkan klien yang memutuskan mana yang perlu diperbaiki.",
+      },
     ],
     correctOptionId: "c",
     explanation:
@@ -206,10 +289,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Tindakan yang paling tepat sebagai System Analyst / DevOps Lead adalah...",
     options: [
-      { id: "a", text: "Lanjutkan deployment sesuai jadwal; perbedaan versi database minor biasanya tidak menimbulkan masalah." },
-      { id: "b", text: "Tunda rilis, samakan versi di staging setara, uji migration script + rollback, lalu deploy terjadwal." },
-      { id: "c", text: "Deploy langsung dan pantau; jika muncul error, lakukan rollback secepat mungkin." },
-      { id: "d", text: "Batalkan proyek karena environment produksi tidak sesuai spesifikasi yang disepakati." },
+      {
+        id: "a",
+        text: "Lanjutkan deployment sesuai jadwal; perbedaan versi database minor biasanya tidak menimbulkan masalah.",
+      },
+      {
+        id: "b",
+        text: "Tunda rilis, samakan versi di staging setara, uji migration script + rollback, lalu deploy terjadwal.",
+      },
+      {
+        id: "c",
+        text: "Deploy langsung dan pantau; jika muncul error, lakukan rollback secepat mungkin.",
+      },
+      {
+        id: "d",
+        text: "Batalkan proyek karena environment produksi tidak sesuai spesifikasi yang disepakati.",
+      },
     ],
     correctOptionId: "b",
     explanation:
@@ -229,10 +324,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Sebagai System Analyst yang menangani maintenance, analisis paling tepat untuk akar masalah ini adalah...",
     options: [
-      { id: "a", text: "Sistem perlu diganti karena sudah tidak mampu menangani beban kerja data yang nyata." },
-      { id: "b", text: "Ini masalah hardware; server perlu segera di-upgrade RAM dan CPU agar performa kembali." },
-      { id: "c", text: "Indikasi query lambat; profiling & explain plan dulu sebelum menyimpulkan." },
-      { id: "d", text: "Minta pengguna untuk bersabar karena lambatnya laporan adalah perilaku normal sistem." },
+      {
+        id: "a",
+        text: "Sistem perlu diganti karena sudah tidak mampu menangani beban kerja data yang nyata.",
+      },
+      {
+        id: "b",
+        text: "Ini masalah hardware; server perlu segera di-upgrade RAM dan CPU agar performa kembali.",
+      },
+      {
+        id: "c",
+        text: "Indikasi query lambat; profiling & explain plan dulu sebelum menyimpulkan.",
+      },
+      {
+        id: "d",
+        text: "Minta pengguna untuk bersabar karena lambatnya laporan adalah perilaku normal sistem.",
+      },
     ],
     correctOptionId: "c",
     explanation:
@@ -252,10 +359,22 @@ export const quizQuestions: QuizQuestion[] = [
     question:
       "Model SDLC mana yang paling tepat direkomendasikan untuk situasi ini dan mengapa?",
     options: [
-      { id: "a", text: "Waterfall, karena regulasi ketat selalu menuntut dokumentasi lengkap dan perubahan yang mahal." },
-      { id: "b", text: "Agile Scrum: kebutuhan berubah cepat, tim kecil, demo 3 bulan; audit lewat DoD & dokumentasi." },
-      { id: "c", text: "Spiral Model, karena pengelolaan risiko paling komprehensif untuk sistem keuangan yang kompleks." },
-      { id: "d", text: "Prototype Model, karena investor perlu melihat tampilan UI secepat mungkin tanpa menunggu produk final." },
+      {
+        id: "a",
+        text: "Waterfall, karena regulasi ketat selalu menuntut dokumentasi lengkap dan perubahan yang mahal.",
+      },
+      {
+        id: "b",
+        text: "Agile Scrum: kebutuhan berubah cepat, tim kecil, demo 3 bulan; audit lewat DoD & dokumentasi.",
+      },
+      {
+        id: "c",
+        text: "Spiral Model, karena pengelolaan risiko paling komprehensif untuk sistem keuangan yang kompleks.",
+      },
+      {
+        id: "d",
+        text: "Prototype Model, karena investor perlu melihat tampilan UI secepat mungkin tanpa menunggu produk final.",
+      },
     ],
     correctOptionId: "b",
     explanation:
@@ -272,13 +391,24 @@ export const quizQuestions: QuizQuestion[] = [
     phase: "development",
     scenario:
       "Tim 6 developer mengerjakan fitur checkout e-commerce. Beberapa developer ingin commit langsung ke main agar cepat, sementara kualitas rilis mulai menurun karena bug lolos ke staging.",
-    question:
-      "Praktik development seperti apa yang paling tepat diterapkan?",
+    question: "Praktik development seperti apa yang paling tepat diterapkan?",
     options: [
-      { id: "a", text: "Semua developer commit langsung ke main agar cepat dan menghindari merge conflict yang rumit." },
-      { id: "b", text: "Feature branch + PR, wajib code review, unit test & CI hijau sebelum merge ke main." },
-      { id: "c", text: "Branch per developer tanpa aturan review, lalu merge semuanya di akhir sprint tanpa CI." },
-      { id: "d", text: "Tunda semua unit test dan review sampai menjelang rilis agar proses coding terasa lebih cepat." },
+      {
+        id: "a",
+        text: "Semua developer commit langsung ke main agar cepat dan menghindari merge conflict yang rumit.",
+      },
+      {
+        id: "b",
+        text: "Feature branch + PR, wajib code review, unit test & CI hijau sebelum merge ke main.",
+      },
+      {
+        id: "c",
+        text: "Branch per developer tanpa aturan review, lalu merge semuanya di akhir sprint tanpa CI.",
+      },
+      {
+        id: "d",
+        text: "Tunda semua unit test dan review sampai menjelang rilis agar proses coding terasa lebih cepat.",
+      },
     ],
     correctOptionId: "b",
     explanation:
