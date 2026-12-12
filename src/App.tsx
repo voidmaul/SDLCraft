@@ -23,6 +23,7 @@ import {
   ChevronDown,
   CheckCircle2,
   Download,
+  ExternalLink,
   Send,
 } from "lucide-react";
 import { sdlcPhases } from "./data/sdlcData";
@@ -659,18 +660,26 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Cari informasi tentang ${r} di browser`}
-                  className="mb-1.5 block font-medium text-slate-600 underline-offset-2 transition-colors hover:text-slate-900 hover:underline"
+                  className="group mb-1.5 flex items-center gap-1.5 font-medium text-slate-600 underline-offset-2 transition-colors hover:text-slate-900 hover:underline"
                 >
                   {r}
+                  <ExternalLink
+                    className="h-3 w-3 flex-shrink-0 text-slate-400 transition-colors group-hover:text-slate-900"
+                    aria-hidden="true"
+                  />
                 </a>
               ))}
               <a
                 href={roleSearchUrl("peran dalam tim pengembangan perangkat lunak")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-1 block text-[11px] italic text-slate-600 underline-offset-2 transition-colors hover:text-slate-900 hover:underline"
+                className="group mt-1 flex items-center gap-1.5 text-[11px] italic text-slate-600 underline-offset-2 transition-colors hover:text-slate-900 hover:underline"
               >
                 Peran lainnya...
+                <ExternalLink
+                  className="h-3 w-3 flex-shrink-0 text-slate-400 transition-colors group-hover:text-slate-900"
+                  aria-hidden="true"
+                />
               </a>
             </div>
           </div>
