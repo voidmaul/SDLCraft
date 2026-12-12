@@ -19,34 +19,41 @@ import {
 interface ProgressManagerModalProps {
   open: boolean;
   onClose: () => void;
+  /** Dipanggil setelah impor berhasil agar UI memuat ulang data tanpa refresh. */
+  onImported?: () => void;
 }
 
 export default function ProgressManagerModal({
   open,
   onClose,
+  onImported,
 }: ProgressManagerModalProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [importJson, setImportJson] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<boolean | null>(null);
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied">("idle");
 
-  const doImport = useCallback((text: string) => {
-    setImportError(null);
-    setImportSuccess(null);
-    try {
-      importProgressData(text);
-      setImportSuccess(true);
-      setImportJson("");
-      setTimeout(() => setImportSuccess(null), 3000);
-    } catch (error) {
-      setImportError(
-        error instanceof Error ? error.message : "Gagal mengimpor progres.",
-      );
-      setImportSuccess(false);
-      setTimeout(() => setImportSuccess(null), 3000);
-    }
-  }, []);
+  const doImport = useCallback(
+    (text: string) => {
+      setImportError(null);
+      setImportSuccess(null);
+      try {
+        importProgressData(text);
+        setImportSuccess(true);
+        setImportJson("");
+        // Segarkan state aplikasi; beberapa bagian tetap butuh refresh halaman.
+        onImported?.();
+      } catch (error) {
+        setImportError(
+          error instanceof Error ? error.message : "Gagal mengimpor progres.",
+        );
+        setImportSuccess(false);
+      }
+    },
+    [onImported],
+  );
 
   const handleDownload = useCallback(() => {
     downloadProgressJson();
@@ -72,21 +79,42 @@ export default function ProgressManagerModal({
       const reader = new FileReader();
       reader.onload = (e) => {
         const text = e.target?.result as string;
+        // Hanya isi kolom; impor dijalankan saat user klik tombol "Impor".
         setImportJson(text);
-        doImport(text);
+        setImportError(null);
+        setImportSuccess(null);
       };
       reader.readAsText(file);
     },
-    [doImport],
+    [],
   );
 
   const handleImportPaste = useCallback(
     (event: React.ChangeEvent<HTMLTextAreaElement>) => {
       setImportJson(event.target.value);
-      doImport(event.target.value);
+      setImportError(null);
+      setImportSuccess(null);
     },
-    [doImport],
+    [],
   );
+
+  const handleConfirmImport = useCallback(() => {
+    if (!importJson.trim()) {
+      setImportError("Pilih file atau tempel JSON progres terlebih dahulu.");
+      setImportSuccess(null);
+      return;
+    }
+    doImport(importJson);
+  }, [importJson, doImport]);
+
+  const handleCancelImport = useCallback(() => {
+    setImportJson("");
+    setImportError(null);
+    setImportSuccess(null);
+    if (textareaRef.current) textareaRef.current.value = "";
+    // Kosongkan juga input file agar nama file yang dipilih hilang.
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, []);
 
   if (!open) return null;
 
@@ -191,6 +219,7 @@ export default function ProgressManagerModal({
                 progres belajar. Data yang tidak valid akan ditolak.
               </p>
               <input
+                ref={fileInputRef}
                 type="file"
                 accept=".json"
                 onChange={handleImportFile}
@@ -204,6 +233,24 @@ export default function ProgressManagerModal({
                 onChange={handleImportPaste}
                 className="w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-600 focus:border-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 transition-colors"
               />
+              {/* Konfirmasi impor: tidak ada impor otomatis */}
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  type="button"
+                  onClick={handleConfirmImport}
+                  className="flex items-center justify-center gap-2 flex-1 px-4 py-3 rounded-xl border-2 border-brand-dark bg-brand-dark text-brand-yellow font-black text-sm shadow-neo hover:shadow-neo-yellow transition-all min-h-[44px]"
+                >
+                  <Upload className="w-4 h-4" aria-hidden="true" />
+                  Impor
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelImport}
+                  className="flex items-center justify-center gap-2 flex-1 px-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-700 font-black text-sm hover:bg-slate-50 transition-all min-h-[44px]"
+                >
+                  Batal
+                </button>
+              </div>
               {importError && (
                 <div className="rounded-xl border-2 border-rose-900 bg-rose-50 p-3">
                   <AlertCircle className="w-4 h-4 text-rose-600 mr-2" aria-hidden="true" />
@@ -216,8 +263,16 @@ export default function ProgressManagerModal({
                 <div className="rounded-xl border-2 border-emerald-900 bg-emerald-50 p-3">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-2" aria-hidden="true" />
                   <span className="text-xs text-emerald-700 font-medium">
-                    Progres berhasil diimpor. Halaman akan dimuat ulang.
+                    Progres berhasil diimpor. Silakan muat ulang (refresh) halaman
+                    agar tampilan diperbarui.
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="mt-2 flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg border-2 border-emerald-900 bg-white text-emerald-800 font-black text-xs hover:bg-emerald-100 transition-all min-h-[44px]"
+                  >
+                    Muat Ulang Halaman
+                  </button>
                 </div>
               )}
             </div>

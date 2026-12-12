@@ -756,6 +756,14 @@ function MainContent() {
     [],
   );
 
+  // Setelah impor progres, muat ulang state dari localStorage agar UI langsung
+  // mencerminkan data baru tanpa perlu refresh halaman.
+  const handleProgressImported = useCallback(() => {
+    setLearnedPhases(loadLearnedPhases());
+    setModelSimulationDone(loadModelSimulationDone());
+    setLearnedAnnouncement("Progres berhasil diimpor dan diterapkan.");
+  }, []);
+
   // Sinkronisasi status simulasi model saat ModelComparison mem-dispatch event
   // (diakses dari tab yang sama).
   useEffect(() => {
@@ -780,6 +788,7 @@ function MainContent() {
       <ProgressManagerModal
         open={progressManagerOpen}
         onClose={() => setProgressManagerOpen(false)}
+        onImported={handleProgressImported}
       />
       <main>
         <HeroSection />
