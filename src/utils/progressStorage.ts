@@ -29,6 +29,7 @@ export const STORAGE_KEYS = {
   ONBOARDING_DONE: "sdlc_onboarding_done",
   MODEL_SIMULATION: "sdlc_model_simulation",
   QUIZ_REFLECTIONS: "sdlc_quiz_reflections",
+  GLOSSARY_SRS: "sdlc_glossary_srs",
 } as const;
 
 export const STORAGE_KEY_LIST: readonly string[] = Object.values(STORAGE_KEYS);

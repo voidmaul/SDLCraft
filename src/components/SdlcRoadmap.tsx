@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -27,8 +29,16 @@ import {
   Target,
   Lightbulb,
   Lock,
+  Network,
+  Sparkles,
 } from "lucide-react";
-import { sdlcPhases, type SdlcPhase } from "../data/sdlcData";
+import {
+  sdlcPhases,
+  type SdlcPhase,
+  type SdlcPhaseId,
+} from "../data/sdlcData";
+import SdlcConceptMap from "./SdlcConceptMap";
+import GlossaryText from "./GlossaryText";
 import { useAudio } from "../hooks/useAudio";
 import {
   getItem,
@@ -53,6 +63,10 @@ const iconMap: Record<string, React.ElementType> = {
   Rocket,
   Wrench,
 };
+
+// Glossary Lab dimuat lazy agar bundle awal tetap ringan dan baru diunduh
+// ketika pengguna membukanya dari roadmap.
+const GlossaryLab = lazy(() => import("./GlossaryLab"));
 
 interface PhaseCardProps {
   phase: SdlcPhase;
@@ -529,7 +543,7 @@ function DetailPanel({
                   Tujuan Utama (Objective)
                 </h4>
                 <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 rounded-xl p-4 border-2 border-slate-200">
-                  {phase.objective}
+                  <GlossaryText text={phase.objective} />
                 </p>
               </div>
 
@@ -794,7 +808,7 @@ function DetailPanel({
                     Cerita Lengkap
                   </p>
                   <p className="text-sm text-slate-700 leading-relaxed">
-                    {phase.caseStudy.description}
+                    <GlossaryText text={phase.caseStudy.description} />
                   </p>
                 </div>
               </div>
@@ -970,6 +984,8 @@ export default function SdlcRoadmap({
       return true;
     return window.matchMedia("(min-width: 640px)").matches;
   });
+  const [showConceptMap, setShowConceptMap] = useState(false);
+  const [glossaryLabOpen, setGlossaryLabOpen] = useState(false);
 
   // Deep-link dari kuis: buka fase yang diminta dan gulir langsung ke panel detail.
   useEffect(() => {
@@ -1040,6 +1056,29 @@ export default function SdlcRoadmap({
     }
   };
 
+  // Klik node pada Concept Map: buka DetailPanel fase terkait lalu gulir ke sana.
+  const handleConceptPhaseSelect = useCallback(
+    (phaseId: SdlcPhaseId) => {
+      const phase = sdlcPhases.find((item) => item.id === phaseId);
+      if (!phase) return;
+      setSelectedPhase(phase);
+      playChime();
+      const reduce =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.setTimeout(() => {
+        detailPanelRef.current?.scrollIntoView({
+          behavior: reduce ? "auto" : "smooth",
+          block: "start",
+        });
+      }, 80);
+    },
+    [playChime],
+  );
+
+  const closeGlossaryLab = useCallback(() => setGlossaryLabOpen(false), []);
+
   const selectedIndex = selectedPhase
     ? sdlcPhases.findIndex((phase) => phase.id === selectedPhase.id)
     : -1;
@@ -1048,6 +1087,7 @@ export default function SdlcRoadmap({
 
   const learnedCount = learnedPhases.size;
   const progressPct = Math.round((learnedCount / sdlcPhases.length) * 100);
+  const allLearned = learnedCount === sdlcPhases.length;
 
   // Status kuis untuk indikator Progress Siklus Keseluruhan.
   function quizStatus(): string {
@@ -1240,6 +1280,119 @@ export default function SdlcRoadmap({
           >
             ☝️ Klik fase di atas untuk membuka detail
           </m.p>
+        )}
+
+        {/* Concept Map antar-fase + akses Glossary Lab (REQ-CNT-04 & REQ-GLS-01) */}
+        <div
+          className={`mt-10 overflow-hidden rounded-2xl border-2 bg-white shadow-neo ${
+            allLearned ? "border-emerald-900" : "border-slate-900"
+          }`}
+        >
+          <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex items-start gap-3">
+              <span
+                className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border-2 border-slate-900 shadow-neo-sm ${
+                  allLearned ? "bg-emerald-100" : "bg-brand-yellow"
+                }`}
+              >
+                <Network className="h-5 w-5 text-slate-900" aria-hidden="true" />
+              </span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-black text-slate-900">
+                    Peta Konsep Antar-Fase
+                  </h3>
+                  <span className="rounded-md border border-slate-300 bg-white px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-600">
+                    Ramah pemula
+                  </span>
+                  {allLearned && (
+                    <span className="rounded-md border-2 border-emerald-900 bg-emerald-50 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-emerald-900">
+                      Siap · 7/7
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 max-w-md text-xs leading-relaxed text-slate-600">
+                  Lihat perjalanan proyek dari ide sampai dipakai dengan bahasa
+                  sederhana. Ada panduan membaca dan penjelasan tiap fase.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowConceptMap((value) => !value)}
+              aria-expanded={showConceptMap}
+              aria-controls="concept-map-panel"
+              className={`flex min-h-[44px] flex-shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 border-slate-900 px-3.5 py-2.5 text-xs font-black transition-all hover:shadow-neo-sm ${
+                allLearned
+                  ? "bg-brand-yellow text-slate-900"
+                  : "bg-white text-slate-900 hover:bg-brand-yellow"
+              }`}
+            >
+              {showConceptMap ? "Tutup Peta" : "Buka Peta Konsep"}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${
+                  showConceptMap ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          {allLearned && !showConceptMap && (
+            <div className="flex items-start gap-2 border-t-2 border-emerald-900 bg-emerald-50 px-4 py-3 sm:px-5">
+              <CheckCircle2
+                className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-700"
+                aria-hidden="true"
+              />
+              <p className="text-xs font-bold leading-relaxed text-emerald-900">
+                Kamu sudah memahami semua fase. Yuk lihat gambaran besarnya:
+                bagaimana hasil tiap fase menjadi bekal fase berikutnya, dengan
+                panduan yang mudah diikuti.
+              </p>
+            </div>
+          )}
+
+          <div id="concept-map-panel">
+            <AnimatePresence initial={false}>
+              {showConceptMap && (
+                <m.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="overflow-hidden"
+                >
+                  <div className="border-t-2 border-slate-200 p-4 sm:p-5">
+                    <SdlcConceptMap
+                      onSelectPhase={handleConceptPhaseSelect}
+                      allLearned={allLearned}
+                    />
+                  </div>
+                </m.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t-2 border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <p className="text-[11px] font-medium leading-relaxed text-slate-600">
+              Uji pemahaman istilah dengan kuis kilat dan flashcard spaced
+              repetition.
+            </p>
+            <button
+              type="button"
+              onClick={() => setGlossaryLabOpen(true)}
+              className="flex min-h-[44px] flex-shrink-0 items-center justify-center gap-1.5 rounded-xl border-2 border-slate-900 bg-white px-3.5 py-2.5 text-xs font-black text-slate-900 transition-colors hover:bg-brand-yellow"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Buka Glossary Lab
+            </button>
+          </div>
+        </div>
+
+        {glossaryLabOpen && (
+          <Suspense fallback={null}>
+            <GlossaryLab onClose={closeGlossaryLab} />
+          </Suspense>
         )}
       </div>
     </section>

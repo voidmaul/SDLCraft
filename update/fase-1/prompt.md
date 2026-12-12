@@ -307,7 +307,7 @@ Quality Gate wajib:
 ```text
 Kamu berperan sebagai Senior EdTech Frontend Engineer untuk proyek SDLCraft.
 
-Baca `update-prd.md` bagian REQ-CNT-04 dan REQ-GLS-01, serta baca file berikut:
+Baca `update/update-prd.md` bagian REQ-CNT-04 dan REQ-GLS-01, serta baca file berikut:
 - `src/data/sdlcData.ts`
 - `src/data/glossary.ts`
 - `src/components/SdlcRoadmap.tsx`
