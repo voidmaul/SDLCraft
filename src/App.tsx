@@ -776,7 +776,7 @@ function MainContent() {
         </Suspense>
         <Suspense fallback={<SectionFallback label="Kuis Studi Kasus" />}>
           <ErrorBoundary sectionName="Quiz">
-            <QuizSection onFocusPhase={handleFocusPhase} />
+            <QuizSection onFocusPhase={handleFocusPhase} learnedPhases={learnedPhases} />
           </ErrorBoundary>
         </Suspense>
       </main>

@@ -11,10 +11,12 @@ export interface QuizSessionState {
   answers: AnswerRecord[];
   streak: number;
   lastUpdatedAt: number;
+  /** "pre-assessment" bila kuis diikuti tanpa semua 7 fase ditandai paham. */
+  mode: "normal" | "pre-assessment";
 }
 
 export type QuizAction =
-  | { type: "START" }
+  | { type: "START"; mode?: "normal" | "pre-assessment" }
   | { type: "SELECT"; optionId: string }
   | { type: "SUBMIT"; questionId: number; phaseId: string; correctOptionId: string }
   | { type: "NEXT"; totalQuestions: number }
@@ -31,6 +33,7 @@ export const initialQuizState: QuizSessionState = {
   answers: [],
   streak: 0,
   lastUpdatedAt: Date.now(),
+  mode: "normal",
 };
 
 // Reducer murni: seluruh transisi state kuis terpusat di sini (tanpa ref,
@@ -38,7 +41,11 @@ export const initialQuizState: QuizSessionState = {
 export function quizReducer(state: QuizSessionState, action: QuizAction): QuizSessionState {
   switch (action.type) {
     case "START":
-      return { ...initialQuizState, quizState: "active" };
+      return {
+        ...initialQuizState,
+        quizState: "active",
+        mode: action.mode ?? "normal",
+      };
 
     case "SELECT":
       if (state.quizState !== "active" || state.answered) return state;
@@ -214,6 +221,7 @@ export function restoreQuizSession(
       answers,
       streak,
       lastUpdatedAt: parsed.lastUpdatedAt,
+      mode: parsed.mode === "pre-assessment" ? "pre-assessment" : "normal",
     };
   } catch {
     return null;

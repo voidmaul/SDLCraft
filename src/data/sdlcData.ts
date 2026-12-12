@@ -1,4 +1,4 @@
-import { learningOutcomesByPhase, practiceByPhase } from "./learningOutcomes";
+import { learningOutcomesByPhase, practiceByPhase, type PracticeItem } from "./learningOutcomes";
 import { glossaryByPhase } from "./glossary";
 
 export type SdlcPhaseId =
@@ -15,12 +15,19 @@ export interface SdlcArtifact {
   outputs: string[];
 }
 
+export interface SdlcTimelineMilestone {
+  stage: string;
+  duration: string;
+  milestone: string;
+}
+
 export interface SdlcCaseStudy {
   projectName: string;
   domainTag?: string;
   executiveSummary: string;
   description: string;
   highlight: string;
+  timeline: SdlcTimelineMilestone[];
 }
 
 export interface SdlcPhaseTheme {
@@ -47,7 +54,7 @@ export interface SdlcPhase {
   keyActivities: string[];
   learningOutcomes: string[];
   glossary: { term: string; definition: string }[];
-  practice: { prompt: string; expectedAnswer: string };
+  practice: PracticeItem;
 }
 
 export const sdlcPhases: SdlcPhase[] = [
@@ -82,6 +89,11 @@ export const sdlcPhases: SdlcPhase[] = [
         description:
           "Menilai kelayakan teknis infrastruktur dan memperkirakan estimasi biaya pengembangan sistem.",
       },
+      {
+        title: "Design Thinking Facilitator",
+        description:
+          "Mempraktikkan empatasi pengguna dan bengkel pemecahan masalah kreatif agar solusi fintech memenuhi kebutuhan nyata pekerja gig.",
+      },
     ],
     artifacts: {
       inputs: [
@@ -107,14 +119,31 @@ export const sdlcPhases: SdlcPhase[] = [
       "Penetapan KPI & success criteria",
     ],
     caseStudy: {
-      projectName: "Sistem Informasi Rumah Sakit SIMRS di RSU Medika Nusantara",
-      domainTag: "Healthcare",
+      projectName: "Aplikasi Pinjaman Online Startup Fintech DanaCepat",
+      domainTag: "Startup Tech / Fintech",
       executiveSummary:
-        "RSU Medika Nusantara memulai inisiatif SIMRS untuk menekan waktu tunggu rawat jalan yang mencapai 95 menit. Melalui wawancara stakeholder, Business Case, dan studi kelayakan TELOS, tim menyetujui proyek senilai Rp4,8 miliar dengan ROI positif dalam 18 bulan. Fase ditutup dengan Project Charter, Risk Register, dan Gantt Chart 12 bulan yang disetujui steering committee.",
+        "Startup fintech DanaCepat meluncurkan aplikasi pinjaman online untuk pekerja gig. Tim menyusun Project Charter dan studi kelayakan TELOS yang menunjukkan ROI positif dalam 14 bulan, lalu mendapatkan go decision dari steering committee sebelum pengembangan dimulai.",
       description:
-        "RSU Medika Nusantara, rumah sakit swasta dengan 250 tempat tidur dan 1.200 kunjungan rawat jalan per hari, menghadapi antrian poli yang membeludak pada jam sibuk. Direktur menugaskan Project Manager dan Business Analyst menyusun inisiatif SIMRS sebelum anggaran tahunan dikunci. Fase Planning dimulai dengan mendefinisikan business problem: waktu tunggu rata-rata 95 menit, keluhan pasien meningkat 30% dalam enam bulan, dan pencatatan rekam medis masih terfragmentasi antara pendaftaran, poli, farmasi, dan kasir. BA mewawancarai direktur, kepala poli, petugas pendaftaran, serta perwakilan pasien untuk memetakan pain point dan harapan bisnis. Temuan dituangkan ke dalam Business Case yang membandingkan tiga opsi: memperbaiki proses manual, membeli produk pihak ketiga, atau membangun SIMRS terintegrasi. Tim kemudian menjalankan studi kelayakan TELOS. Dari sisi teknis, infrastruktur jaringan dan server dinilai memadai setelah penambahan dua node; dari sisi ekonomi, proyek membutuhkan investasi Rp4,8 miliar dengan proyeksi penghematan operasional dan peningkatan kapasitas layanan yang menghasilkan ROI positif dalam 18 bulan; dari sisi operasional, kesiapan staf dan regulasi rekam medis elektronik diverifikasi bersama komite medis. Project Charter disusun memuat ruang lingkup, milestone, RACI Matrix, Risk Register awal, serta KPI berupa penurunan waktu tunggu 40% dan kepatuhan dokumentasi 98%. Gantt Chart 12 bulan disepakati, termasuk gate persetujuan di akhir setiap fase. Fase ini ditutup dengan rapat steering committee yang menyetujui go decision, menetapkan sponsor eksekutif, dan mengunci anggaran tahap awal, sehingga tim memiliki mandat jelas sebelum masuk ke analisis kebutuhan.",
+        "DanaCepat adalah startup fintech yang ingin meluncurkan aplikasi pinjaman online khusus untuk pekerja gig yang sulit mendapat kredit konvensional karena tidak memiliki slip gaji. Fase Planning dimulai dengan Business Analyst dan Project Manager wawancarai 30 pekerja gabungan, mitra pembiayaan, serta tim hukum untuk memetakan pain point dan persyaratan regulasi OJK. Temuan utama adalah kebutuhan model scoring alternatif berdasarkan data transaksi dompet digital, bukan slip gaji konvensional. Tim kemudian menyusun Business Case yang membandingkan tiga opsi: bekerja sama dengan bank mitra, membangun scoring kredit sendiri, atau membeli solusi white-label. Studi kelayakan TELOS dijalankan: dari sisi teknis, butuh integrasi API core banking, verifikasi identitas elektronik, dan infrastruktur cloud yang scalable; dari sisi ekonomi, investasi Rp2,1 miliar dengan proyeksi pendapatan bunga dan fee administrasi menghasilkan ROI positif dalam 14 bulan; dari sisi operasional, kesiapan tim customer support dan kepatuhan AML/PPKATS diverifikasi. Project Charter mencakup ruang lingkup, milestone 12 bulan, RACI Matrix, serta Risk Register awal yang mencatat risiko regulator, default pinjaman, dan kebocoran data. KPI ditetapkan berupa penyaluran dana Rp50 miliar dalam setahun pertama dan rasio NPL di bawah 5%. Gantt Chart 12 bulan disetujui steering committee, anggaran fase awal dikunci, dan go decision diberikan sebelum tim melanjutkan ke analisis kebutuhan detail dan pengembangan model scoring.",
       highlight:
-        "Output kunci: Project Charter yang disetujui Direktur RS, Studi Kelayakan menunjukkan ROI positif dalam 18 bulan.",
+        "Output kunci: Project Charter, Studi Kelayakan TELOS dengan ROI positif dalam 14 bulan, dan Risk Register awal.",
+      timeline: [
+        {
+          stage: "Awal Proyek",
+          duration: "Minggu 1-2",
+          milestone: "Business Problem Statement dan wawancara 30 pekerja gig selesai",
+        },
+        {
+          stage: "Studi Kelayakan",
+          duration: "Minggu 3-5",
+          milestone: "Studi kelayakan TELOS selesai dengan ROI positif dalam 14 bulan",
+        },
+        {
+          stage: "Go Decision",
+          duration: "Minggu 6-8",
+          milestone: "Project Charter disetujui steering committee, anggaran fase awal dikunci",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.planning,
     glossary: glossaryByPhase.planning,
@@ -176,14 +205,31 @@ export const sdlcPhases: SdlcPhase[] = [
       "Prioritisasi kebutuhan (MoSCoW Method)",
     ],
     caseStudy: {
-      projectName: "Sistem E-Kampus Universitas Digital Nusantara",
-      domainTag: "EdTech",
+      projectName: "Sistem Manajemen Donasi dan Program Non-Profit Yayasan Cahaya Nusantara",
+      domainTag: "Non-Profit / Sosial",
       executiveSummary:
-        "Universitas Digital Nusantara membutuhkan integrasi lima sistem akademik yang masih terpisah. System Analyst memimpin elicitasi dan pemodelan proses, menghasilkan 47 use case yang tervalidasi, termasuk dua kebutuhan tersembunyi terkait keuangan dan presensi. Deliverable utamanya adalah SRS 60 halaman, DFD Level 0 sampai 2, dan Use Case Specification yang menjadi baseline pengembangan.",
+        "Yayasan Cahaya Nusantara perlu mengintegrasikan data donasi, pemberdayaan masyarakat, dan distribusi bantuan yang masih terpisah. System Analyst memimpin elicitasi dengan warga dan donatur, menghasilkan SRS yang mencakup 22 use case dan disetujui sebagai baseline pengembangan.",
       description:
-        "Universitas Digital Nusantara memiliki 18.000 mahasiswa aktif dan mengelola layanan akademik melalui lima sistem terpisah: portal mahasiswa, presensi, keuangan, perpustakaan, dan penjadwalan. Silo data ini menyebabkan mahasiswa harus mengisi informasi berulang, nilai sering terlambat dipublikasikan, dan bagian akademik menghabiskan banyak waktu merekonsiliasi data manual. Fase Analysis dijalankan untuk menerjemahkan kebutuhan tersebut menjadi spesifikasi yang dapat diuji. System Analyst memimpin serangkaian sesi elicitasi: wawancara terstruktur dengan Kepala BAAK, 12 dosen, dan 20 mahasiswa; observasi alur layanan di loket akademik; serta workshop bersama unit keuangan dan perpustakaan. Tim memetakan proses bisnis As-Is menggunakan BPMN, lalu menyusun To-Be yang menghilangkan input ganda dan menambahkan validasi otomatis. Dari 63 kebutuhan awal, tim memvalidasi dan memprioritaskan menggunakan MoSCoW, menghasilkan 47 use case pada modul akademik. Dua kebutuhan tersembunyi muncul saat validasi: integrasi pembayaran kuliah dengan status registrasi mata kuliah, serta sinkronisasi data presensi untuk syarat mengikuti ujian. Keduanya tidak disebutkan pada brief awal namun berdampak besar pada arsitektur. Setiap kebutuhan diberi ID unik, aktor, prekondisi, alur utama, alur alternatif, dan acceptance criteria yang dapat diuji. Hasilnya didokumentasikan dalam SRS 60 halaman, DFD Level 0 sampai 2 untuk lima subsistem, Use Case Specification lengkap, dan paper prototype untuk alur registrasi. SRS direview bersama Product Owner dan sponsor, kemudian ditandatangani sebagai baseline. Dengan baseline ini, perubahan kebutuhan setelah fase berjalan harus melalui change request, sehingga tim desain dan developer bekerja dari sumber kebenaran yang sama.",
+        "Yayasan Cahaya Nusantara adalah organisasi non-profit yang mengelola program pemberdayaan masyarakat dan distribusi bantuan sosial di beberapa wilayah. Sekarang ini data donasi, pencatatan penerima manfaat, dan pelaporan distribusi masih dicatat secara manual di lapangan, sehingga laporan keuangan dan pertanggungjawaban kepada donatur sering terlambat. Fase Analysis dijalankan untuk menerjemahkan kebutuhan yayasan menjadi spesifikasi sistem yang dapat diuji. System Analyst memimpin sesi elicitasi dengan wawancara kepada pengurus yayasan, para donatur, relawan lapangan, serta kelompok masyarakat penerima bantuan. Serta dilakukan observasi langsung saat distribusi sembako dan pendaftaran penerima manfaat di lokasi. Tim memetakan proses bisnis As-Is menggunakan BPMN, lalu menyusun To-Be yang menghilangkan pencatatan ganda dan menambahkan validasi otomatis pada formulir penerima bantuan. Dari 40 kebutuhan awal, tim memvalidasi dan memprioritaskan menggunakan MoSCoW, menghasilkan 22 use case yang mencakup manajemen donasi, penerima manfaat, distribusi bantuan, dan pelaporan keuangan. Setiap kebutuhan diberi ID unik, aktor, prekondisi, alur utama, dan acceptance criteria yang dapat diuji bersama stakeholder. Hasilnya didokumentasikan dalam SRS yang menjadi baseline, ditandatangani oleh pengurus yayasan dan sponsor utama. Dengan baseline ini, setiap perubahan kebutuhan setelah fase berjalan harus melalui change request, sehingga tim teknis bekerja dari sumber kebenaran yang sama dan pertanggungjawaban sosial dapat diperhitungkan dengan baik. Setiap donasi dapat ditelusuri dari pemberi hingga penerima manfaat, menjamin transparansi yang diharapkan donatur.",
       highlight:
-        "Output kunci: SRS setebal 60 halaman, DFD Level 1 & 2 untuk 5 subsistem, 47 Use Case Specification lengkap.",
+        "Output kunci: SRS dengan 22 use case, DFD Level 1-2, dan sign-off pengurus yayasan serta donatur.",
+      timeline: [
+        {
+          stage: "Elicitasi",
+          duration: "Minggu 1-3",
+          milestone: "Wawancara donatur, relawan, dan masyarakat penerima bantuan selesai",
+        },
+        {
+          stage: "Pemodelan & Validasi",
+          duration: "Minggu 4-6",
+          milestone: "BPMN As-Is dan To-Be disusun, 22 use case tervalidasi stakeholder",
+        },
+        {
+          stage: "Baseline",
+          duration: "Minggu 7-8",
+          milestone: "SRS ditandatangani sebagai baseline pengembangan",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.analysis,
     glossary: glossaryByPhase.analysis,
@@ -246,14 +292,31 @@ export const sdlcPhases: SdlcPhase[] = [
       "Penetapan standar coding & naming convention",
     ],
     caseStudy: {
-      projectName: "Platform Belanja Online UMKM Pasar Digital Lokal",
-      domainTag: "E-Commerce UMKM",
+      projectName: "Platform Pemantauan Pertanian Berkelanjutan TaniLestari (Agritech)",
+      domainTag: "Lingkungan / Agritech",
       executiveSummary:
-        "Pasar Digital Lokal ingin menyatukan 1.200 pedagang UMKM dalam satu platform belanja daring. Tim desain memilih modular monolith, merancang ERD 32 entitas ternormalisasi 3NF, dan membangun design system dengan 80 layar mockup yang diuji ke pengguna. Hasilnya adalah SDD, API Specification, dan blueprint database siap coding untuk 100.000+ transaksi harian.",
+        "Perusahaan agritech TaniLestari membangun platform pemantauan lahan pertanian berkelanjutan untuk petani. Tim desain merancang ERD, UI/UX, dan API specification dengan sistem geospasial, lalu diuji ke petani sebelum coding dimulai.",
       description:
-        "Pasar Digital Lokal adalah inisiatif koperasi UMKM yang ingin menyatukan 1.200 pedagang ke dalam satu platform belanja daring. Sebelumnya, transaksi dicatat manual melalui buku dan pesan singkat, sehingga stok tidak akurat dan rekap penjualan memakan waktu berhari-hari. Setelah kebutuhan dianalisis, tim Design menyusun blueprint teknis yang menjadi acuan implementasi. Solution Architect memilih arsitektur modular monolith untuk fase awal agar biaya operasional terkendali, dengan pemisahan domain katalog, pesanan, pembayaran, dan pengiriman yang siap diekstrak menjadi layanan mandiri ketika trafik meningkat. Keputusan ini didokumentasikan dalam System Design Document bersama diagram deployment, strategi caching, dan rencana skalabilitas. Database Administrator merancang ERD 32 entitas yang mendukung multi-vendor, varian produk, serta riwayat harga. Normalisasi diterapkan hingga 3NF untuk menghilangkan redundansi, sementara tabel transaksi besar dipartisi berdasarkan bulan untuk mengantisipasi lebih dari 100.000 transaksi per hari. Indeks komposit disiapkan pada kolom pencarian dan status pesanan. Tim UI/UX membangun design system berisi tipografi, palet warna, komponen formulir, dan pola navigasi yang konsisten. Sebanyak 80 layar mockup dibuat di Figma, mencakup alur penjual, pembeli, dan admin, lalu diuji melalui usability testing dengan delapan pengguna. Temuan utama adalah kerumitan unggah produk, yang kemudian disederhanakan menjadi tiga langkah. API Specification ditulis dengan OpenAPI untuk setiap endpoint, memuat skema request, response, kode error, dan aturan autentikasi. Design review bersama developer menutup fase ini dengan checklist kesiapan coding, sehingga implementasi tidak lagi menebak keputusan arsitektur.",
+        "TaniLestari adalah startup agritech yang ingin membangun platform pemantauan lahan pertanian berkelanjutan untuk ribuan petani kecil. Setelah kebutuhan dianalisis, tim Design menyusun blueprint teknis yang menjadi acuan implementasi. Solution Architect memilih arsitektur modular untuk mendukung integrasi data sensor tanah, cuaca, dan citra satelit, dengan pemisahan domain katalog lahan, monitoring panen, dan rantai pasokan. Keputusan ini didokumentasikan dalam System Design Document bersama diagram deployment dan strategi skalabilitas. Database Administrator merancang ERD 24 entitas yang mendukung data spasial lahan, siklus tanam, dan riwayat panen. Normalisasi diterapkan hingga 3NF untuk menghindari redundansi data sensor yang besar, sementara tabel hasil panen dipartisi berdasarkan musim tanam. Tim UI/UX membangun design system yang ramah petani dengan ikon visual besar dan bahasa lokal, lalu membuat 60 layar mockup di Figma untuk alur petani, agronomi, dan admin. Mockup diuji melalui usability testing dengan sepuluh petani di lapangan; temuan utama adalah kerumitan input data panen, yang kemudian disederhanakan menjadi tiga langkah. API Specification ditulis dengan OpenAPI untuk setiap endpoint, mencakup skema data sensor, jadwal pengiriman, dan aturan autentikasi. Design review bersama developer menutup fase ini dengan checklist kesiapan coding, sehingga implementasi platform agritech tidak menebak keputusan arsitektur. Hasil desain ini menjadi referensi tunggal bagi tim developer selama implementasi berjalan.",
       highlight:
-        "Output kunci: SDD 120 halaman, ERD 32 entitas, Figma prototype 80 screen dengan design system lengkap.",
+        "Output kunci: SDD, ERD 24 entitas, Figma prototype 60 screen yang diuji langsung ke petani.",
+      timeline: [
+        {
+          stage: "Arsitektur & Basis Data",
+          duration: "Minggu 1-3",
+          milestone: "Arsitektur modular dan ERD 24 entitas disetujui",
+        },
+        {
+          stage: "Desain UI/UX & API",
+          duration: "Minggu 4-6",
+          milestone: "60 layar mockup Figma dan OpenAPI specification selesai",
+        },
+        {
+          stage: "Pengujian Desain",
+          duration: "Minggu 7-8",
+          milestone: "Usability testing dengan 10 petani, checklist kesiapan coding ditetapkan",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.design,
     glossary: glossaryByPhase.design,
@@ -290,6 +353,11 @@ export const sdlcPhases: SdlcPhase[] = [
         description:
           "Menyiapkan CI/CD pipeline, mengelola environment (dev/staging/production), dan memantau kualitas kode otomatis.",
       },
+      {
+        title: "Citizen Developer",
+        description:
+          "Membuat alat bantu internal dan prototipa fitur dengan platform low-code untuk mempercepat kolaborasi tim non-teknis dan teknis.",
+      },
     ],
     artifacts: {
       inputs: [
@@ -324,6 +392,23 @@ export const sdlcPhases: SdlcPhase[] = [
         "Dinas Pendidikan Kota mengelola 340 sekolah negeri dan membutuhkan sistem presensi guru yang terintegrasi dengan payroll serta rekap kehadiran bulanan. Setelah desain disetujui, tim berisi enam developer, satu System Analyst, dan satu DevOps Engineer mulai mengimplementasikan aplikasi web dan mobile. Pekerjaan dipecah menjadi sprint dua minggu dengan backlog yang diturunkan langsung dari SRS dan SDD. Setiap fitur dikerjakan pada feature branch yang bercabang dari develop, dengan commit kecil dan pesan yang menjelaskan konteks perubahan. Sebelum merge, setiap pull request wajib melewati code review minimal dua reviewer, serta pipeline GitHub Actions yang menjalankan lint, unit test, dan build. Aturan ini menjaga branch utama tetap stabil dan mengurangi regresi antarfitur. Developer menulis unit test untuk logika inti seperti perhitungan keterlambatan, validasi radius lokasi, dan rekap jam mengajar, dengan target cakupan minimal 80%. Integration test memverifikasi interaksi dengan layanan kepegawaian dan modul penggajian. DevOps menyiapkan tiga environment terpisah, yaitu development, staging, dan production, menggunakan container Docker agar konfigurasi konsisten. Setiap build menghasilkan image yang diberi tag versi dan disimpan di registry. System Analyst menjadi penghubung ketika muncul pertanyaan implementasi atau permintaan perubahan kecil, dan memastikan setiap penyimpangan dari spesifikasi dicatat. Pada akhir sprint, tim melakukan demo kepada Product Owner dan perwakilan dinas, lalu menerima umpan balik yang masuk ke backlog berikutnya. Setelah empat sprint, aplikasi memiliki 1.200 lebih commit terstruktur, cakupan unit test 85%, dan pipeline CI/CD yang berjalan otomatis. Fase ini ditutup dengan release candidate yang siap masuk pengujian menyeluruh.",
       highlight:
         "Output kunci: 1.200+ commit terstruktur, unit test coverage 85%, CI/CD pipeline fully automated.",
+      timeline: [
+        {
+          stage: "Setup & Sprint Awal",
+          duration: "Minggu 1-2",
+          milestone: "Git Flow dan CI/CD pipeline dikonfigurasi, sprint 1 dimulai",
+        },
+        {
+          stage: "Implementasi & Code Review",
+          duration: "Minggu 3-10",
+          milestone: "1.200+ commit, code review berlapis, unit test coverage 85%",
+        },
+        {
+          stage: "Release Candidate",
+          duration: "Minggu 11-12",
+          milestone: "Release candidate siap, demo kepada Product Owner dan dinas",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.development,
     glossary: glossaryByPhase.development,
@@ -393,6 +478,23 @@ export const sdlcPhases: SdlcPhase[] = [
         "Sistem Informasi Perpustakaan Universitas Regional melayani 25.000 mahasiswa dan menyimpan lebih dari 400.000 judul koleksi. Setelah pengembangan selesai, QA Engineer menyusun Test Plan yang memetakan setiap acceptance criteria pada SRS ke satu atau lebih skenario uji. Dari 28 use case, tim menurunkan 185 test case yang mencakup peminjaman, pengembalian, perpanjangan, denda, reservasi, dan pencarian katalog. Teknik Equivalence Partitioning dan Boundary Value Analysis digunakan untuk menguji input tanggal, jumlah pinjaman, serta nominal denda, sehingga kombinasi valid dan tidak valid terwakili tanpa menguji setiap nilai. Blackbox testing menemukan 23 bug kritis, termasuk kesalahan kalkulasi denda keterlambatan yang membuat tagihan mahasiswa terlalu besar, serta kegagalan reservasi ketika dua pengguna memilih buku yang sama pada waktu hampir bersamaan. Setiap temuan dicatat dalam defect log dengan langkah reproduksi, tingkat keparahan, prioritas, dan bukti tangkapan layar. Developer memperbaiki bug, lalu QA menjalankan regression testing untuk memastikan perbaikan tidak merusak fitur lain. Selain pengujian fungsional, tim melakukan performance testing dengan 500 pengguna simultan dan menemukan query katalog yang lambat pada pencarian kata kunci umum. Query dioptimalkan dan diuji ulang hingga waktu respons di bawah dua detik. Tahap akhir adalah User Acceptance Testing yang dilaksanakan dua iterasi bersama 15 staf perpustakaan. Staf mencoba skenario nyata, memberikan masukan tentang label tombol dan alur kerja, lalu menandatangani berita acara. Setelah seluruh bug kritis tertutup dan Test Summary Report disetujui, sistem dinyatakan layak dilanjutkan ke deployment.",
       highlight:
         "Output kunci: 185 test case, 0 bug kritis tersisa sebelum UAT sign-off, Test Summary Report disetujui stakeholder.",
+      timeline: [
+        {
+          stage: "Penyusunan Test Plan",
+          duration: "Minggu 1-2",
+          milestone: "Test Plan memetakan acceptance criteria SRS, 185 test case disusun",
+        },
+        {
+          stage: "Eksekusi Pengujian",
+          duration: "Minggu 3-6",
+          milestone: "Blackbox & regression testing, 23 bug kritis ditemukan dan dicatat",
+        },
+        {
+          stage: "UAT & Sign-off",
+          duration: "Minggu 7-8",
+          milestone: "Dua iterasi UAT, nol bug kritis tersisa, Test Summary Report disetujui",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.testing,
     glossary: glossaryByPhase.testing,
@@ -429,6 +531,11 @@ export const sdlcPhases: SdlcPhase[] = [
         description:
           "Mengorganisir pelatihan (training) end user dan menyiapkan user manual serta help documentation.",
       },
+      {
+        title: "Community Manager",
+        description:
+          "Mengelola feedback loop pengguna dan komunikasi rilis publik, sehingga masukan masyarakat accommodated dalam pelatihan dan helpdesk pasca-rilis.",
+      },
     ],
     artifacts: {
       inputs: [
@@ -462,6 +569,23 @@ export const sdlcPhases: SdlcPhase[] = [
         "Portal Layanan Publik Pemerintah Kabupaten X menggantikan proses pengajuan izin yang sebelumnya dilakukan melalui loket dan formulir kertas. Sistem harus tersedia bagi 120 staf kelurahan dan masyarakat luas tanpa mengganggu layanan yang sedang berjalan. Fase Deployment dimulai dengan menyusun Deployment Plan dan Rollback Plan. DevOps memilih jendela rilis Sabtu pukul 00.00 sampai 04.00 ketika trafik paling rendah, serta menyiapkan maintenance page dan kanal komunikasi darurat. Build artifact final yang telah lulus UAT dipromosikan ke staging, lalu menjalani smoke test dengan data tiruan yang menyerupai produksi. Script migrasi data diuji berulang kali untuk memindahkan 85.000 arsip permohonan lama tanpa kehilangan riwayat. Sebelum eksekusi, backup penuh dibuat dan titik pemulihan diverifikasi. Pada malam rilis, tim menjalankan checklist langkah demi langkah: menghentikan layanan lama, menjalankan migrasi, men-deploy aplikasi, mengaktifkan load balancer, dan memeriksa health endpoint. Smoke test pasca-deploy mencakup login, pengajuan izin, unggah dokumen, dan pencarian status. Karena semuanya hijau, lalu lintas pengguna dialihkan secara bertahap dan sistem lama dimatikan setelah masa observasi. Tidak ada downtime yang berarti bagi masyarakat. Setelah rilis, Business Analyst menggelar pelatihan bagi 120 staf dalam tiga sesi selama seminggu, membagikan user manual, dan membuka helpdesk. Monitoring dan alerting diaktifkan melalui dashboard serta notifikasi Telegram agar gangguan terdeteksi lebih cepat. Post-Deployment Verification Report mencatat seluruh langkah, kendala, dan tindakan perbaikan sebagai pelajaran untuk rilis berikutnya.",
       highlight:
         "Output kunci: Zero-downtime deployment, 120 staf terlatih, monitoring aktif dengan alerting via Telegram Bot.",
+      timeline: [
+        {
+          stage: "Persiapan Rilis",
+          duration: "Minggu 1-2",
+          milestone: "Deployment dan rollback plan disusun, backup verifikasi selesai",
+        },
+        {
+          stage: "Eksekusi Deployment",
+          duration: "Minggu 3",
+          milestone: "Zero-downtime deployment via jendela dini hari, smoke test hijau",
+        },
+        {
+          stage: "Pelatihan & Monitoring",
+          duration: "Minggu 4-5",
+          milestone: "120 staf terlatih, monitoring dan alerting via Telegram aktif",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.deployment,
     glossary: glossaryByPhase.deployment,
@@ -531,6 +655,23 @@ export const sdlcPhases: SdlcPhase[] = [
         "Enam bulan setelah SIMRS RSU Medika Nusantara digunakan, tim pemeliharaan menghadapi arus laporan pengguna yang terus bertambah. Support Engineer menerima tiket melalui helpdesk, melakukan triase berdasarkan dampak dan urgensi, lalu meneruskannya ke developer atau System Analyst. Service Level Agreement menetapkan bug kritis harus ditangani dalam empat jam, sedangkan permintaan perubahan non-mendesak masuk ke backlog. Dari 34 change request yang tercatat, 12 di antaranya adalah bug kritis: kegagalan cetak label farmasi, data pasien tidak tersinkron setelah pendaftaran ulang, dan antrean poli yang tidak ter-reset pada pergantian shift. Semua bug kritis diselesaikan dalam SLA melalui hotfix yang diuji di staging sebelum dirilis. Dua puluh dua permintaan lain berupa enhancement, seperti laporan pendapatan per poli, integrasi klaim asuransi, dan tampilan dashboard manajemen. System Analyst mengevaluasi dampak teknis, estimasi usaha, dan nilai bisnis setiap permintaan bersama Product Owner, lalu memprioritaskannya untuk roadmap versi 1.1. Selain penanganan tiket, tim memantau performa sistem melalui dashboard. Ditemukan modul pelaporan melambat dari tiga menit menjadi dua puluh menit setelah volume data naik. Analisis EXPLAIN ANALYZE menunjukkan full table scan pada tabel kunjungan dan indeks yang tidak terpakai. Query diperbaiki, indeks ditambahkan, dan waktu laporan kembali di bawah empat menit. Tim juga menerapkan security patching bulanan serta memperbarui dependensi yang rentan. Post-Implementation Review dilakukan setiap kuartal untuk menilai uptime, kepatuhan SLA, dan kepuasan pengguna, menghasilkan uptime 99,7% dan rencana peningkatan berkelanjutan.",
       highlight:
         "Output kunci: Uptime 99.7%, semua CR dikategori Critical diselesaikan dalam SLA, roadmap v1.1 disetujui.",
+      timeline: [
+        {
+          stage: "Pemantauan & Triage",
+          duration: "Bulan 1-3",
+          milestone: "Helpdesk dan monitoring aktif, 34 change request dicatat",
+        },
+        {
+          stage: "Penanganan Bug Kritis",
+          duration: "Bulan 4-6",
+          milestone: "12 bug kritis selesai sesuai SLA melalui hotfix staging",
+        },
+        {
+          stage: "Roadmap v1.1",
+          duration: "Bulan 6+",
+          milestone: "22 enhancement diprioritaskan, uptime 99,7% tercapai",
+        },
+      ],
     },
     learningOutcomes: learningOutcomesByPhase.maintenance,
     glossary: glossaryByPhase.maintenance,

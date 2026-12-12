@@ -9,6 +9,7 @@ import {
   Loader2,
   Calendar,
   ChevronRight,
+  AlertCircle,
 } from "lucide-react";
 import { generateStoryBadge } from "../../utils/canvasBadge";
 import { getScoreBadge, isPassingScore, PASS_SCORE, type AnswerRecord } from "../../utils/scoreBadge";
@@ -52,6 +53,8 @@ interface SummaryScreenProps {
   onReview: () => void;
   onRetry: () => void;
   onFocusPhase?: (phaseId: string) => void;
+  /** "pre-assessment" bila kuis diikuti tanpa semua 7 fase ditandai paham. */
+  mode?: "normal" | "pre-assessment";
 }
 
 interface PhaseMastery {
@@ -68,6 +71,7 @@ export function SummaryScreen({
   onReview,
   onRetry,
   onFocusPhase,
+  mode,
 }: SummaryScreenProps) {
   const correct = answers.filter((a) => a.isCorrect).length;
   // Hindari division-by-zero jika answers kosong (defensif)
@@ -225,6 +229,58 @@ export function SummaryScreen({
           </p>
         )}
       </m.div>
+
+      {/* Konteks diagnostik saat mode Pre-Assessment (REQ-PED-02) */}
+      {mode === "pre-assessment" && (
+        <div className="mb-6 rounded-xl border-2 border-amber-900 bg-amber-50 p-4 shadow-neo-sm">
+          <div className="flex items-start gap-2 mb-3">
+            <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-black text-amber-700 uppercase tracking-wider mb-1">
+                Konteks Diagnostik — Pre-Assessment
+              </p>
+              <p className="text-sm text-amber-800 leading-relaxed">
+                Kamu menjalani kuis ini sebagai <strong>Pre-Assessment</strong> karena belum menandai semua 7 fase paham. Hasilnya berfungsi sebagai diagnosa titik awal pemahaman, bukan sebagai kelulusan kompetensi akhir.
+              </p>
+            </div>
+          </div>
+          <p className="text-xs font-black text-amber-700 mb-1 uppercase tracking-wider">
+            Fase yang Disarankan untuk Dipelajari Ulang
+          </p>
+          <div className="space-y-1">
+            {mastery
+              .filter((item) => item.pct < PASS_SCORE)
+              .map((item) => (
+                <div
+                  key={item.phaseId}
+                  className="flex items-center justify-between gap-3 rounded-lg border-2 border-amber-200 bg-amber-50/50 px-3 py-2"
+                >
+                  <span className="text-sm font-black text-amber-800">
+                    {item.label}
+                  </span>
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-md border border-amber-900 text-amber-700">
+                    {item.pct}% tercapai
+                  </span>
+                  {onFocusPhase && (
+                    <button
+                      type="button"
+                      onClick={() => onFocusPhase(item.phaseId)}
+                      className="text-xs font-bold text-amber-700 underline underline-offset-2 hover:text-amber-900 transition-colors min-h-[44px] flex items-center"
+                    >
+                      Pelajari Ulang
+                      <ChevronRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              ))}
+          </div>
+          {mastery.every((item) => item.pct >= PASS_SCORE) && (
+            <p className="mt-3 text-xs text-emerald-700 font-bold">
+              Semua fase menunjukkan penguasaan ≥{PASS_SCORE}%. Terus pertahankan!
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Penguasaan per fase */}
       <div className="mb-6">

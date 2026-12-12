@@ -48,7 +48,7 @@ describe("App render smoke test", () => {
         <MotionConfig reducedMotion="user">
           <AudioProvider>
             <ModelComparison />
-            <QuizSection />
+            <QuizSection learnedPhases={new Set<string>()} />
           </AudioProvider>
         </MotionConfig>
       </LazyMotion>

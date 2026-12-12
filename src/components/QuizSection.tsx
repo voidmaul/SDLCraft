@@ -10,6 +10,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { quizQuestions, getQuizPhaseLabel } from "../data/quizData";
+import { sdlcPhases } from "../data/sdlcData";
 import { useAudio } from "../hooks/useAudio";
 import { OptionButton } from "./quiz/OptionButton";
 import { FeedbackCard } from "./quiz/FeedbackCard";
@@ -41,8 +42,10 @@ function loadBestScore(): number | null {
 
 export default function QuizSection({
   onFocusPhase,
+  learnedPhases,
 }: {
   onFocusPhase?: (phaseId: string) => void;
+  learnedPhases: Set<string>;
 }) {
   const { playPop, playCorrect, playWrong, playStreak } = useAudio();
 
@@ -57,11 +60,12 @@ export default function QuizSection({
     }
     return restoreQuizSession(raw, quizQuestions) ?? initialQuizState;
   });
-  const { quizState, currentIndex, selectedOption, answered, answers, streak } =
+  const { quizState, currentIndex, selectedOption, answered, answers, streak, mode } =
     state;
 
   const [bestScore, setBestScore] = useState<number | null>(loadBestScore);
   const [solutionRevealed, setSolutionRevealed] = useState(false);
+  const [showPrerequisitePrompt, setShowPrerequisitePrompt] = useState(false);
 
   // userName: persisted in localStorage
   const [userName, setUserName] = useState<string>(() => {
@@ -85,6 +89,7 @@ export default function QuizSection({
 
   const currentQuestion = quizQuestions[currentIndex];
   const totalQuestions = quizQuestions.length;
+  const totalPhases = sdlcPhases.length;
   // Hindari division-by-zero jika data kuis kosong (defensif)
   const progress =
     totalQuestions > 0
@@ -124,8 +129,28 @@ export default function QuizSection({
 
   const handleStart = () => {
     if (!isNameValid) return;
+    // Soft prerequisite (REQ-PED-02): jika belum semua fase ditandai paham,
+    // tampilkan prompt non-blocking alih-alih langsung memulai kuis.
+    if (learnedPhases.size < totalPhases) {
+      setShowPrerequisitePrompt(true);
+      return;
+    }
     setSolutionRevealed(false);
-    dispatch({ type: "START" });
+    dispatch({ type: "START", mode: "normal" });
+  };
+
+  const handleContinueAsPreAssessment = () => {
+    setShowPrerequisitePrompt(false);
+    setSolutionRevealed(false);
+    dispatch({ type: "START", mode: "pre-assessment" });
+  };
+
+  const handleLearnUnlearnedPhases = () => {
+    setShowPrerequisitePrompt(false);
+    const firstUnlearned = sdlcPhases.find((phase) => !learnedPhases.has(phase.id));
+    if (firstUnlearned) {
+      onFocusPhase?.(firstUnlearned.id);
+    }
   };
 
   const handleSelectOption = (optionId: string) => {
@@ -283,7 +308,43 @@ export default function QuizSection({
                   </span>
                 </div>
               )}
-
+  
+              {/* Soft prerequisite / Pre-Assessment prompt (REQ-PED-02) */}
+              {showPrerequisitePrompt && (
+                <div
+                  className="max-w-sm mx-auto mb-6 text-left"
+                  role="alert"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <div className="rounded-xl border-2 border-amber-900 bg-amber-50 p-4 shadow-neo-sm">
+                    <p className="text-xs font-black text-amber-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      Prasyarat Lunak (Soft Prerequisite)
+                    </p>
+                    <p className="text-sm text-amber-800 leading-relaxed mb-4">
+                      Kamu baru menandai <strong>{learnedPhases.size} dari {totalPhases} fase</strong> paham. Ingin tetap lanjut kuis atau pelajari dulu fase yang belum dipahami?
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <button
+                        type="button"
+                        onClick={handleContinueAsPreAssessment}
+                        className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-3 rounded-xl border-2 border-brand-dark bg-brand-dark text-brand-yellow font-black text-sm hover:shadow-neo-yellow transition-all min-h-[44px]"
+                      >
+                        Lanjut sebagai Pre-Assessment
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleLearnUnlearnedPhases}
+                        className="flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-800 font-black text-sm hover:shadow-neo-sm transition-all min-h-[44px]"
+                      >
+                        Pelajari Fase Belum Paham
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+  
               {/* Badge tier info */}
               <div className="text-left bg-brand-yellow/10 rounded-xl border-2 border-brand-dark p-3 sm:p-4 mb-5 sm:mb-7 max-w-sm mx-auto">
                 <div className="flex items-center gap-2 mb-2">
@@ -587,6 +648,7 @@ export default function QuizSection({
                 onReview={handleReview}
                 onRetry={handleRetry}
                 onFocusPhase={onFocusPhase}
+                mode={mode}
               />
             </div>
           )}
