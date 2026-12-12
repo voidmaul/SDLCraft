@@ -265,7 +265,7 @@ Quality Gate wajib:
 ```text
 Kamu berperan sebagai Senior Frontend Engineer untuk proyek SDLCraft.
 
-Baca `update-prd.md` bagian REQ-GAM-01, REQ-QZ-03, dan REQ-GAM-02 (bagian Reflection Prompt di `SummaryScreen`), serta baca file:
+Baca `update/update-prd.md` bagian REQ-GAM-01, REQ-QZ-03, serta baca file:
 - `src/utils/scoreBadge.ts`
 - `src/utils/scoreBadge.test.ts`
 - `src/utils/canvasBadge.ts`
@@ -293,9 +293,6 @@ Tugas kamu HANYA mengerjakan REQ-GAM-01, REQ-QZ-03, dan Reflection Prompt pasca-
      5) `Documentation`
    - Buat komponen SVG ringan `src/components/quiz/SkillWheel.tsx` (tanpa menambah library chart eksternal) yang merender radar chart 5 sumbu beserta fallback daftar/tabel nilai teks yang aksesibel untuk screen reader.
    - Tambahkan bagian Personalized Learning Path di `SummaryScreen.tsx`: identifikasi fase SDLC dan kompetensi dengan skor `< 70%` dan tampilkan rekomendasi fase spesifik yang disarankan untuk dipelajari ulang beserta tombol langsung menuju fase tersebut (`onFocusPhase`).
-
-3. REQ-GAM-02 - Reflection Prompt Pasca-Kuis:
-   - Tambahkan kartu Refleksi Singkat di `SummaryScreen.tsx` ("Apa bagian yang paling menantang dari kuis ini?") dengan pilihan chip cepat + textarea opsional, tersimpan otomatis ke `progressStorage.ts` (`sdlc_quiz_reflections`) dengan status konfirmasi `aria-live="polite"`.
 
 Quality Gate wajib:
 - Perbarui `scoreBadge.test.ts` dan `canvasBadge.test.ts` sesuai threshold baru (uji batas 59, 60, 69, 70, 79, 80, 85, 86, 100).

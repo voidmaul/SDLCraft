@@ -734,13 +734,9 @@ function DetailPanel({
                       Timeline Proyek
                     </p>
                     <div className="relative">
-                      {/* Garis pemangku: vertikal di desktop, horizontal di mobile */}
+                      {/* Garis pemangku vertikal untuk layout desktop */}
                       <div
                         className="hidden sm:block absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-slate-300"
-                        aria-hidden="true"
-                      />
-                      <div
-                        className="sm:hidden absolute top-1/2 -translate-y-1/2 left-0 right-0 h-px bg-slate-300"
                         aria-hidden="true"
                       />
                       {phase.caseStudy.timeline.map((milestone, index) => (

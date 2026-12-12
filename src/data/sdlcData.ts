@@ -668,7 +668,7 @@ export const sdlcPhases: SdlcPhase[] = [
         },
         {
           stage: "Roadmap v1.1",
-          duration: "Bulan 6+",
+          duration: "Bulan 7+",
           milestone: "22 enhancement diprioritaskan, uptime 99,7% tercapai",
         },
       ],
