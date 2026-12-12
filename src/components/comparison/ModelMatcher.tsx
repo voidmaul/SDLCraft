@@ -8,6 +8,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { matcherQuestions, calculateModelScore } from "../../data/comparisonData";
+import { setItem, STORAGE_KEYS } from "../../utils/progressStorage";
 
 export function ModelMatcher() {
   const [answers, setAnswers] = useState<Record<string, "waterfall" | "agile">>({});
@@ -17,6 +18,14 @@ export function ModelMatcher() {
   const answeredCount = matcherQuestions.filter((q) => answers[q.id]).length;
 
   const handleAnswer = (qId: string, val: "waterfall" | "agile") => {
+    // Tandai simulasi model "sudah dicoba" setelah user benar-benar memakai
+    // Interactive Model Matcher minimal 1x (menjawab satu pertanyaan).
+    try {
+      setItem(STORAGE_KEYS.MODEL_SIMULATION, "true");
+      window.dispatchEvent(new Event("sdlc_model_simulation_accessed"));
+    } catch {
+      // Abaikan error penyimpanan.
+    }
     setAnswers((prev) => ({ ...prev, [qId]: val }));
   };
 

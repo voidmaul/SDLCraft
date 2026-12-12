@@ -32,7 +32,7 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AudioProvider } from "./context/AudioContext";
 import { useAudio } from "./hooks/useAudio";
 import { observeLazySections } from "./utils/sectionObserver";
-import { getItem, setItem } from "./utils/progressStorage";
+import { getItem, setItem, STORAGE_KEYS } from "./utils/progressStorage";
 
 // Section di bawah lipat layar dimuat secara lazy agar bundle awal ringan.
 const ModelComparison = lazy(() => import("./components/ModelComparison"));
@@ -681,10 +681,21 @@ function persistLearnedPhases(next: Set<string>): void {
   }
 }
 
+function loadModelSimulationDone(): boolean {
+  try {
+    return getItem(STORAGE_KEYS.MODEL_SIMULATION) === "true";
+  } catch {
+    return false;
+  }
+}
+
 function MainContent() {
   const [focusedPhaseId, setFocusedPhaseId] = useState<string | null>(null);
   const [learnedPhases, setLearnedPhases] = useState<Set<string>>(loadLearnedPhases);
   const [learnedAnnouncement, setLearnedAnnouncement] = useState("");
+  const [modelSimulationDone, setModelSimulationDone] = useState<boolean>(
+    loadModelSimulationDone,
+  );
   const [onboardingOpen, setOnboardingOpen] = useState(
     () => getItem(ONBOARDING_STORAGE_KEY) !== "true",
   );
@@ -745,6 +756,18 @@ function MainContent() {
     [],
   );
 
+  // Sinkronisasi status simulasi model saat ModelComparison mem-dispatch event
+  // (diakses dari tab yang sama).
+  useEffect(() => {
+    const handler = () => setModelSimulationDone(true);
+    window.addEventListener("sdlc_model_simulation_accessed", handler);
+    return () =>
+      window.removeEventListener(
+        "sdlc_model_simulation_accessed",
+        handler,
+      );
+  }, []);
+
   return (
     <div className="min-h-screen bg-slate-50 font-sans antialiased">
       <Navbar
@@ -767,6 +790,7 @@ function MainContent() {
             learnedPhases={learnedPhases}
             onToggleLearned={handleToggleLearned}
             learnedAnnouncement={learnedAnnouncement}
+            modelSimulationDone={modelSimulationDone}
           />
         </ErrorBoundary>
         <Suspense fallback={<SectionFallback label="Waterfall vs Agile" />}>

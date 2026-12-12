@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useState,
-  Fragment,
 } from "react";
 import { m, AnimatePresence } from "framer-motion";
 import {
@@ -972,6 +971,7 @@ interface SdlcRoadmapProps {
   learnedPhases: Set<string>;
   onToggleLearned: (phaseId: string) => void;
   learnedAnnouncement: string;
+  modelSimulationDone?: boolean;
 }
 
 export default function SdlcRoadmap({
@@ -980,6 +980,7 @@ export default function SdlcRoadmap({
   learnedPhases,
   onToggleLearned,
   learnedAnnouncement,
+  modelSimulationDone = false,
 }: SdlcRoadmapProps) {
   const { playChime, playPop } = useAudio();
   const [selectedPhase, setSelectedPhase] = useState<SdlcPhase | null>(null);
@@ -988,6 +989,13 @@ export default function SdlcRoadmap({
   // Progressive hydration: render Fase 1-3 segera, Fase 4-7 ditunda hingga
   // masuk viewport agar render awal tetap ringan.
   const [heavyPhasesMounted, setHeavyPhasesMounted] = useState(false);
+  // Panel Progress Siklus Keseluruhan dapat dibuka-tutup. Default terbuka di
+  // desktop dan ringkas di mobile agar tidak memakan ruang layar kecil.
+  const [showCycleProgress, setShowCycleProgress] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function")
+      return true;
+    return window.matchMedia("(min-width: 640px)").matches;
+  });
 
   // Deep-link dari kuis: buka fase yang diminta dan gulir langsung ke panel detail.
   useEffect(() => {
@@ -1088,67 +1096,56 @@ export default function SdlcRoadmap({
           {learnedAnnouncement}
         </p>
 
-        {/* Learning Pathway Banner: alur belajar bertahap */}
-        <nav aria-label="Jalur Belajar SDLC" className="mb-4 sm:mb-6">
-          <ol className="flex flex-wrap items-center gap-2 sm:gap-3 text-[10px] sm:text-xs font-bold">
-            {[
-              { label: "Jelajahi 7 Fase", status: "Sedang", done: true },
-              {
-                label: "Tandai Paham & Latihan",
-                status: learnedCount > 0 ? "Mulai" : "Belum",
-                done: learnedCount > 0,
-              },
-              { label: "Simulasi Model", status: "Belum", done: false },
-              { label: "Kuis Kompetensi", status: quizStatus(), done: false },
-            ].map((step, i) => (
-              <Fragment key={step.label}>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 font-black whitespace-nowrap ${
-                    step.done
-                      ? "bg-emerald-50 border-emerald-900 text-emerald-700"
-                      : "bg-slate-50 border-slate-300 text-slate-500"
-                  }`}
-                >
-                  {i + 1}. {step.label}
-                  <span className="text-[9px] opacity-80">({step.status})</span>
-                </span>
-                {i < 3 && (
-                  <ArrowRight className="w-3 h-3 text-slate-400" aria-hidden="true" />
-                )}
-              </Fragment>
-            ))}
-          </ol>
-        </nav>
-
-        {/* Progress Siklus Keseluruhan: Fase Dipahami, Model Matcher, Status Kuis */}
-        <div className="bg-white border-2 border-slate-900 rounded-2xl p-4 sm:p-5 shadow-neo mb-8 sm:mb-12">
-          <h3 className="text-xs font-black text-slate-700 uppercase tracking-wider mb-3 sm:mb-4">
-            Progress Siklus Keseluruhan
-          </h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
-              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">
-                Fase Dipahami
-              </p>
-              <p className="text-sm sm:text-base font-black text-slate-900">
-                {learnedCount} / {sdlcPhases.length}
-              </p>
-            </div>
-            <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
-              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">
-                Simulasi Model
-              </p>
-              <p className="text-sm sm:text-base font-black text-slate-900">
-                Belum diikuti
-              </p>
-            </div>
-            <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
-              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">
-                Kuis Kompetensi
-              </p>
-              <p className="text-sm sm:text-base font-black text-slate-900">
-                {quizStatus()}
-              </p>
+        {/* Progress Siklus Keseluruhan: bisa dibuka-tutup (collapsible) */}
+        <div className="bg-white border-2 border-slate-900 rounded-2xl shadow-neo mb-8 sm:mb-12 overflow-hidden">
+          <div className="flex items-center justify-between gap-3 p-4 sm:p-5">
+            <h3 className="text-xs font-black text-slate-700 uppercase tracking-wider">
+              Progress Siklus Keseluruhan
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowCycleProgress((value) => !value)}
+              aria-expanded={showCycleProgress}
+              aria-controls="cycle-progress-content"
+              className="flex items-center gap-1 flex-shrink-0 rounded-lg border-2 border-slate-900 bg-white px-2.5 py-1.5 text-[10px] sm:text-[11px] font-black text-slate-900 hover:bg-brand-yellow transition-colors shadow-neo-sm min-h-[44px]"
+            >
+              {showCycleProgress ? "Ringkas" : "Lihat Progress"}
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${showCycleProgress ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+          <div
+            id="cycle-progress-content"
+            hidden={!showCycleProgress}
+            className="px-4 pb-4 sm:px-5 sm:pb-5"
+          >
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
+                <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">
+                  Fase Dipahami
+                </p>
+                <p className="text-sm sm:text-base font-black text-slate-900">
+                  {learnedCount} / {sdlcPhases.length}
+                </p>
+              </div>
+              <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
+                <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">
+                  Simulasi Model
+                </p>
+                <p className="text-sm sm:text-base font-black text-slate-900">
+                  {modelSimulationDone ? "Sudah dicoba" : "Belum dicoba"}
+                </p>
+              </div>
+              <div className="rounded-xl border-2 border-slate-200 bg-slate-50 p-3 sm:p-4">
+                <p className="text-[10px] text-slate-500 uppercase tracking-wider font-bold mb-1">
+                  Kuis Kompetensi
+                </p>
+                <p className="text-sm sm:text-base font-black text-slate-900">
+                  {quizStatus()}
+                </p>
+              </div>
             </div>
           </div>
         </div>
