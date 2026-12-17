@@ -114,10 +114,36 @@ const navItems: { id: NavSection; label: string; icon: React.ElementType }[] = [
   { id: "quiz", label: "Kuis Studi Kasus", icon: HelpCircle },
 ];
 
+const smoothScrollTo = (id: string, duration = 550) => {
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  const headerOffset = 96;
+  const targetTop =
+    target.getBoundingClientRect().top + window.scrollY - headerOffset;
+  const startTop = window.scrollY;
+  const distance = targetTop - startTop;
+  if (Math.abs(distance) < 2) return;
+
+  let startTime: number | null = null;
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  const step = (timestamp: number) => {
+    if (startTime === null) startTime = timestamp;
+    const elapsed = timestamp - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    window.scrollTo(0, startTop + distance * easeInOutCubic(progress));
+    if (progress < 1) {
+      requestAnimationFrame(step);
+    }
+  };
+
+  requestAnimationFrame(step);
+};
+
 const scrollToHero = () => {
-  document
-    .getElementById("hero")
-    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  smoothScrollTo("hero");
 };
 
 interface NavbarProps {
@@ -169,9 +195,8 @@ function Navbar({
 
   const scrollTo = (id: NavSection) => {
     setMobileOpen(false);
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveSection(id);
+    smoothScrollTo(id);
   };
 
   return (
@@ -321,8 +346,7 @@ function Navbar({
 }
 
 function HeroSection() {
-  const scrollToRoadmap = () =>
-    document.getElementById("roadmap")?.scrollIntoView({ behavior: "smooth" });
+  const scrollToRoadmap = () => smoothScrollTo("roadmap");
 
   const features = [
     {
@@ -459,11 +483,7 @@ function HeroSection() {
             <m.button
               whileHover={{ y: -2, boxShadow: "4px 4px 0px #0F172A" }}
               whileTap={{ y: 1 }}
-              onClick={() =>
-                document
-                  .getElementById("quiz")
-                  ?.scrollIntoView({ behavior: "smooth" })
-              }
+              onClick={() => smoothScrollTo("quiz")}
               className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 bg-white text-slate-900 font-bold text-sm rounded-xl border-2 border-slate-900 shadow-neo-sm hover:bg-slate-50 transition-all cursor-pointer"
             >
               Langsung Coba Kuis
@@ -607,11 +627,7 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
               {navItems.map(({ id, label }) => (
                 <button
                   key={id}
-                  onClick={() =>
-                    document
-                      .getElementById(id)
-                      ?.scrollIntoView({ behavior: "smooth" })
-                  }
+                  onClick={() => smoothScrollTo(id)}
                   className="block text-slate-600 hover:text-slate-900 font-bold transition-colors mb-2 text-left"
                 >
                   {label}
