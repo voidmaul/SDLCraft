@@ -26,6 +26,8 @@ interface FeedbackCardProps {
   /** Hasil percobaan kedua; tidak mempengaruhi skor akhir. */
   retryResult?: boolean | null;
   onFocusPhase?: (phaseId: string) => void;
+  /** Pemetaan option.id -> huruf tampilan sesi saat ini (A, B, C, ...). */
+  displayLabels?: Record<string, string>;
 }
 
 export function FeedbackCard({
@@ -41,7 +43,10 @@ export function FeedbackCard({
   canReattempt = false,
   retryResult = null,
   onFocusPhase,
+  displayLabels,
 }: FeedbackCardProps) {
+  const getDisplayLetter = (id: string) =>
+    (displayLabels?.[id] ?? id).toUpperCase();
   const hintText = hint ?? question.hint;
   const focusPhaseId = phaseId ?? question.phase;
   const displaySolution = isCorrect || showSolution;
@@ -151,7 +156,7 @@ export function FeedbackCard({
                 Pembahasan jawaban benar (
                 {question.type === "matching"
                   ? "pasangan"
-                  : correctIds.join(", ").toUpperCase()}
+                  : correctIds.map(getDisplayLetter).join(", ")}
                 ):
               </p>
             )}
@@ -178,7 +183,7 @@ export function FeedbackCard({
                     <p className="text-[11px] font-black text-slate-700 uppercase tracking-wide mb-0.5">
                       {question.type === "matching"
                         ? leftLabel(key)
-                        : `${key.toUpperCase()}. ${optionLabel(key)}`}
+                        : `${getDisplayLetter(key)}. ${optionLabel(key)}`}
                     </p>
                     <p className="text-sm text-slate-600 leading-relaxed">
                       {explanation}

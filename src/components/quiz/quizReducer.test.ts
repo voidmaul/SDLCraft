@@ -298,6 +298,14 @@ describe("restoreQuizSession", () => {
     expect(restoreQuizSession(JSON.stringify(initialQuizState), questions)).toBeNull();
   });
 
+  it("menyimpan sessionSeed dari aksi START dan fallback ke 1 bila tidak dikirim", () => {
+    const withSeed = quizReducer(initialQuizState, { type: "START", seed: 4242 });
+    expect(withSeed.sessionSeed).toBe(4242);
+
+    const withoutSeed = quizReducer(initialQuizState, { type: "START" });
+    expect(withoutSeed.sessionSeed).toBe(1);
+  });
+
   it("memulihkan sesi aktif single-choice di tengah kuis (round-trip)", () => {
     let state = startState();
     state = answerSingle(state, questions[0], "b");

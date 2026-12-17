@@ -24,10 +24,12 @@ export interface QuizSessionState {
   mode: "normal" | "pre-assessment";
   /** Urutan id soal pada sesi ini (mendukung mode latihan soal lemah). */
   questionOrder: number[];
+  /** Seed deterministik per sesi untuk mengacak urutan opsi tanpa memutasi bank soal. */
+  sessionSeed: number;
 }
 
 export type QuizAction =
-  | { type: "START"; mode?: "normal" | "pre-assessment"; order?: number[] }
+  | { type: "START"; mode?: "normal" | "pre-assessment"; order?: number[]; seed?: number }
   | { type: "SELECT"; optionId: string }
   | { type: "TOGGLE_OPTION"; optionId: string }
   | { type: "SET_PAIR"; leftId: string; rightId: string }
@@ -60,6 +62,7 @@ export const initialQuizState: QuizSessionState = {
   lastUpdatedAt: Date.now(),
   mode: "normal",
   questionOrder: [],
+  sessionSeed: 1,
 };
 
 function serializeAnswer(
@@ -88,6 +91,10 @@ export function quizReducer(state: QuizSessionState, action: QuizAction): QuizSe
         quizState: "active",
         mode: action.mode ?? "normal",
         questionOrder: action.order ?? [],
+        sessionSeed:
+          typeof action.seed === "number" && Number.isFinite(action.seed)
+            ? Math.abs(Math.trunc(action.seed)) || 1
+            : 1,
       };
 
     case "SELECT":
@@ -517,6 +524,11 @@ export function restoreQuizSession(
     let streak = 0;
     for (let i = answers.length - 1; i >= 0 && answers[i].isCorrect; i--) streak++;
 
+    const sessionSeed =
+      typeof parsed.sessionSeed === "number" && Number.isFinite(parsed.sessionSeed)
+        ? Math.abs(Math.trunc(parsed.sessionSeed)) || 1
+        : 1;
+
     return {
       quizState: restoredQuizState,
       currentIndex,
@@ -531,6 +543,7 @@ export function restoreQuizSession(
       lastUpdatedAt: parsed.lastUpdatedAt,
       mode: parsed.mode === "pre-assessment" ? "pre-assessment" : "normal",
       questionOrder,
+      sessionSeed,
     };
   } catch {
     return null;

@@ -81,6 +81,8 @@ async function launchConfetti() {
 interface SummaryScreenProps {
   answers: AnswerRecord[];
   userName: string;
+  rawUserName?: string;
+  onUserNameChange?: (name: string) => void;
   onRetry: () => void;
   onFocusPhase?: (phaseId: string) => void;
   /** "pre-assessment" bila kuis diikuti tanpa semua 7 fase ditandai paham. */
@@ -98,6 +100,8 @@ interface PhaseMastery {
 export function SummaryScreen({
   answers,
   userName,
+  rawUserName,
+  onUserNameChange,
   onRetry,
   onFocusPhase,
   mode,
@@ -548,6 +552,30 @@ export function SummaryScreen({
           ))}
         </div>
       </div>
+
+      {/* Personalisasi nama pada Lencana Kompetensi sebelum unduh PNG */}
+      {onUserNameChange && (
+        <div className="mb-5 rounded-xl border-2 border-slate-200 bg-slate-50 p-4 text-left">
+          <label
+            htmlFor="summary-badge-name"
+            className="block text-xs font-black text-slate-700 uppercase tracking-wider mb-1.5"
+          >
+            Nama pada Lencana Kompetensi
+          </label>
+          <input
+            id="summary-badge-name"
+            type="text"
+            value={rawUserName ?? ""}
+            onChange={(e) => onUserNameChange(e.target.value)}
+            placeholder="Pembelajar SDLC"
+            maxLength={48}
+            className="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-900 bg-white text-slate-900 font-semibold text-sm placeholder:text-slate-500 placeholder:font-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 min-h-[44px]"
+          />
+          <p className="mt-1.5 text-xs text-slate-600">
+            Nama ini akan dicetak pada lencana PNG (bawaan: <strong>Pembelajar SDLC</strong>).
+          </p>
+        </div>
+      )}
 
       {/* Action buttons */}
       <div className="flex flex-col sm:flex-row gap-3 flex-wrap justify-center">

@@ -91,11 +91,11 @@ export const quizQuestions: QuizQuestion[] = [
     options: [
       {
         id: "a",
-        text: "Menyusun backlog teknis dan memulai spike coding terbatas agar kebutuhan cepat tervalidasi.",
+        text: "Berkoordinasi dengan PM menyusun Project Charter serta mendukung studi kelayakan sebelum pengembangan dimulai.",
       },
       {
         id: "b",
-        text: "Koordinasi dengan PM menyusun Project Charter + dukung studi kelayakan sebelum coding.",
+        text: "Menyusun backlog teknis dan memulai spike coding terbatas agar kebutuhan cepat tervalidasi.",
       },
       {
         id: "c",
@@ -106,11 +106,11 @@ export const quizQuestions: QuizQuestion[] = [
         text: "Menetapkan tech stack bersama tech lead agar estimasi biaya proyek lebih akurat.",
       },
     ],
-    correctOptionId: "b",
+    correctOptionId: "a",
     explanation:
       "Project Charter adalah artefak manajemen proyek yang disusun PM; BA berperan menyediakan konteks bisnis, business case, dan kebutuhan awal, lalu bersama PM memastikan studi kelayakan selesai sebelum aktivitas teknis. Tanpa itu, tim berisiko membangun sistem yang salah, melebihi anggaran, atau gagal memenuhi kebutuhan bisnis.",
     wrongExplanations: {
-      a: "Spike coding terdengar produktif, tetapi tetap merupakan pekerjaan implementasi sebelum ruang lingkup, business case, dan kelayakan disepakati. Hasilnya bisa tidak relevan dengan kebutuhan bisnis.",
+      b: "Spike coding terdengar produktif, tetapi tetap merupakan pekerjaan implementasi sebelum ruang lingkup, business case, dan kelayakan disepakati. Hasilnya bisa tidak relevan dengan kebutuhan bisnis.",
       c: "Wireframe adalah artefak fase Design. Membuatnya sebelum analisis kebutuhan membuat solusi berisi tebakan, bukan kebutuhan yang tervalidasi.",
       d: "Tech stack dipilih di fase Design setelah kebutuhan dan batasan jelas. Menetapkannya lebih dulu mengunci solusi dan berisiko menimbulkan technical debt.",
     },
@@ -175,20 +175,20 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "c",
-        text: "Catat konflik, eskalasi sponsor, sepakati VPN + access control + audit log + sign-off.",
+        text: "Menunda keputusan dan melanjutkan desain dengan asumsi kedua opsi bisa dikonfigurasi belakangan.",
       },
       {
         id: "d",
-        text: "Menunda keputusan dan melanjutkan desain dengan asumsi kedua opsi bisa dikonfigurasi belakangan.",
+        text: "Mencatat konflik, melakukan eskalasi ke sponsor, lalu menyepakati akses VPN, kontrol akses, audit log, dan sign-off.",
       },
     ],
-    correctOptionId: "c",
+    correctOptionId: "d",
     explanation:
       "Konflik kebutuhan adalah hal normal. SA mendokumentasikan semua kebutuhan (termasuk konflik) di SRS, memfasilitasi resolusi lewat stakeholder berwenang, dan mencari solusi yang memenuhi kedua kepentingan. Akses jarak jauh lewat VPN harus dilengkapi role-based access control, audit log aktivitas, serta sign-off formal agar keputusan dapat dipertanggungjawabkan.",
     wrongExplanations: {
       a: "Memprioritaskan kenyamanan dokter tanpa kontrol keamanan yang disepakati berisiko membuka akses data pasien dan melanggar kepatuhan privasi.",
       b: "Menutup akses jarak jauh sepenuhnya bisa menghambat layanan yang sah. Kebutuhan keamanan sebaiknya dipenuhi lewat kontrol akses, bukan pelarangan mutlak.",
-      d: "Menunda resolusi memindahkan konflik ke fase berikutnya dan memaksa developer memutuskan tanpa konteks bisnis maupun otoritas stakeholder.",
+      c: "Menunda resolusi memindahkan konflik ke fase berikutnya dan memaksa developer memutuskan tanpa konteks bisnis maupun otoritas stakeholder.",
     },
     hint: "Solusi 'win-win' tetap harus memenuhi prinsip privasi: siapa boleh mengakses, apa yang tercatat, dan siapa yang menyetujui.",
   },
@@ -242,11 +242,11 @@ export const quizQuestions: QuizQuestion[] = [
     options: [
       {
         id: "a",
-        text: "Tidak ada masalah; tabel Orders sudah memenuhi 2NF karena semua kolom bergantung pada OrderID.",
+        text: "Pisahkan Customers & Products, buat junction OrderItems(OrderID, ProductID, Quantity).",
       },
       {
         id: "b",
-        text: "Pisahkan Customers & Products, buat junction OrderItems(OrderID, ProductID, Quantity).",
+        text: "Tidak ada masalah; tabel Orders sudah memenuhi 2NF karena semua kolom bergantung pada OrderID.",
       },
       {
         id: "c",
@@ -257,11 +257,11 @@ export const quizQuestions: QuizQuestion[] = [
         text: "Tambahkan index pada CustomerEmail dan ProductName agar query tetap cepat tanpa mengubah struktur.",
       },
     ],
-    correctOptionId: "b",
+    correctOptionId: "a",
     explanation:
       "Dengan asumsi OrderID adalah primary key, atribut level order bergantung penuh pada OrderID sehingga 2NF terpenuhi. Namun CustomerName/Email/Phone bergantung pada CustomerID dan ProductName/Price pada ProductID — ketergantungan transitif yang harus dihilangkan untuk 3NF. Karena satu order bisa memuat banyak produk dan satu produk muncul di banyak order, relasi many-to-many dipecah dengan tabel junction OrderItems(OrderID, ProductID, Quantity).",
     wrongExplanations: {
-      a: "Klaim 2NF hanya benar sebagian: atribut order bergantung pada OrderID, tetapi CustomerName/Email/Phone bergantung pada CustomerID dan ProductName/Price pada ProductID. Ketergantungan transitif ini melanggar 3NF.",
+      b: "Klaim 2NF hanya benar sebagian: atribut order bergantung pada OrderID, tetapi CustomerName/Email/Phone bergantung pada CustomerID dan ProductName/Price pada ProductID. Ketergantungan transitif ini melanggar 3NF.",
       c: "Penamaan dan primary key komposit tidak menghilangkan redundansi data pelanggan/produk maupun anomali update.",
       d: "Index mempercepat pembacaan tertentu, tetapi tidak menyelesaikan redundansi, anomali update, dan duplikasi data.",
     },
@@ -288,20 +288,20 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "c",
-        text: "Hentikan modul terdampak, buat CR, impact analysis, kontrak tambahan, update SRS & test plan.",
+        text: "Memasukkan permintaan ke backlog pasca-proyek dan mencatatnya di release note agar tim tidak terganggu.",
       },
       {
         id: "d",
-        text: "Memasukkan permintaan ke backlog pasca-proyek dan mencatatnya di release note agar tim tidak terganggu.",
+        text: "Hentikan modul terdampak, buat CR, impact analysis, kontrak tambahan, update SRS & test plan.",
       },
     ],
-    correctOptionId: "c",
+    correctOptionId: "d",
     explanation:
       "Meski coding sudah 80%, perubahan besar tidak boleh langsung dieksekusi. Urutan yang benar: (1) stop-the-line pada modul terdampak agar pekerjaan tidak menumpuk di atas asumsi lama, (2) buat Change Request formal, (3) impact analysis scope/timeline/biaya, (4) sepakati kontrak tambahan, (5) perbarui SRS dan test plan setelah disetujui.",
     wrongExplanations: {
       a: "Mengerjakan fitur sebelum CR dan persetujuan berisiko merusak modul yang sudah stabil serta menambah biaya dan jadwal tanpa kompensasi yang disepakati.",
       b: "Menolak tanpa evaluasi dampak tidak profesional. Kebutuhan bisnis bisa valid; Change Request adalah jalur yang benar untuk menilainya.",
-      d: "Menyembunyikan implikasi biaya, jadwal, dan risiko dari klien adalah masalah transparansi dan dapat memicu sengketa kontrak.",
+      c: "Menyembunyikan implikasi biaya, jadwal, dan risiko dari klien adalah masalah transparansi dan dapat memicu sengketa kontrak.",
     },
     hint: "Jangan lanjut coding di modul yang akan berubah; hentikan dulu, baru proses perubahan secara formal.",
   },
@@ -360,7 +360,7 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "b",
-        text: "Tunda rilis, samakan versi di staging setara, uji migration script + rollback, lalu deploy terjadwal.",
+        text: "Menunda rilis, menyamakan versi di lingkungan staging yang setara, serta menguji skrip migrasi dan rencana rollback sebelum deploy terjadwal.",
       },
       {
         id: "c",
@@ -394,7 +394,7 @@ export const quizQuestions: QuizQuestion[] = [
     options: [
       {
         id: "a",
-        text: "Sistem perlu diganti karena beban data sudah 30x lipat dibanding saat UAT.",
+        text: "Indikasi query lambat; profiling & explain plan dulu sebelum menyimpulkan.",
       },
       {
         id: "b",
@@ -402,18 +402,18 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "c",
-        text: "Indikasi query lambat; profiling & explain plan dulu sebelum menyimpulkan.",
+        text: "Sistem perlu diganti karena beban data sudah 30x lipat dibanding saat UAT.",
       },
       {
         id: "d",
         text: "Jadwalkan laporan di luar jam kerja agar pengguna tidak menunggu 45 menit.",
       },
     ],
-    correctOptionId: "c",
+    correctOptionId: "a",
     explanation:
       "Degradasi yang tumbuh seiring volume data adalah indikasi kuat masalah query optimization, bukan kepastian. Karena itu langkah pertama adalah profiling (EXPLAIN ANALYZE), cek full table scan, index yang hilang, dan N+1 query. Setelah data diagnosis ada, baru pertimbangkan indexing, query rewriting, partitioning, atau upgrade hardware bila memang bottleneck-nya non-query.",
     wrongExplanations: {
-      a: "Mengganti sistem adalah keputusan ekstrem dan mahal. Degradasi seiring volume data lebih dulu perlu didiagnosis sebagai masalah query atau indeks.",
+      c: "Mengganti sistem adalah keputusan ekstrem dan mahal. Degradasi seiring volume data lebih dulu perlu didiagnosis sebagai masalah query atau indeks.",
       b: "Upgrade hardware tanpa profiling bisa membuang anggaran. Jika bottleneck-nya full table scan atau N+1 query, penambahan RAM tidak menyelesaikan akar masalah.",
       d: "Menjadwalkan ulang hanya mengalihkan dampak; SLA laporan tetap tidak terpenuhi dan akar penyebab perlambatan tidak diketahui.",
     },
@@ -436,7 +436,7 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "b",
-        text: "Agile Scrum: kebutuhan berubah cepat, tim kecil, demo 3 bulan; audit lewat DoD & dokumentasi.",
+        text: "Prototype evolusioner, karena investor butuh demo cepat dan tim junior perlu umpan balik pengguna.",
       },
       {
         id: "c",
@@ -444,16 +444,16 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "d",
-        text: "Prototype evolusioner, karena investor butuh demo cepat dan tim junior perlu umpan balik pengguna.",
+        text: "Agile Scrum: kebutuhan berubah cepat, tim kecil, demo 3 bulan; audit lewat DoD & dokumentasi.",
       },
     ],
-    correctOptionId: "b",
+    correctOptionId: "d",
     explanation:
       "Agile Scrum cocok karena kebutuhan berubah cepat, tim kecil, dan target demo 3 bulan. Regulasi ketat tidak otomatis berarti Waterfall: Agile dapat memenuhi audit bila Definition of Done mencakup dokumentasi, review kepatuhan, dan jejak perubahan yang disepakati sejak awal. Waterfall justru menyulitkan adaptasi terhadap regulasi yang bergerak.",
     wrongExplanations: {
       a: "Regulasi ketat tidak otomatis menuntut Waterfall. Yang penting adalah disiplin dokumentasi dan audit trail; Waterfall justru menyulitkan adaptasi saat aturan berubah cepat.",
       c: "Spiral unggul untuk proyek besar dan berisiko tinggi, tetapi membutuhkan tim berpengalaman serta upaya perencanaan yang berat untuk target demo 3 bulan.",
-      d: "Prototype evolusioner cepat menghasilkan umpan balik, tetapi bukan framework manajemen proyek lengkap dengan sprint, peran, dan definisi selesai seperti Scrum.",
+      b: "Prototype evolusioner cepat menghasilkan umpan balik, tetapi bukan framework manajemen proyek lengkap dengan sprint, peran, dan definisi selesai seperti Scrum.",
     },
     hint: "Regulasi ketat ≠ Waterfall. Yang menentukan adalah bagaimana kepatuhan dan dokumentasi dijalankan.",
   },
@@ -473,7 +473,7 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "b",
-        text: "Feature branch + PR, wajib code review, unit test & CI hijau sebelum merge ke main.",
+        text: "Menggunakan feature branch dan pull request dengan code review wajib, unit test, serta pipeline CI hijau sebelum merge ke main.",
       },
       {
         id: "c",
@@ -757,11 +757,11 @@ export const quizQuestions: QuizQuestion[] = [
     options: [
       {
         id: "a",
-        text: "Microservices penuh sejak awal agar setiap modul akademik bisa diskalakan dan dideploy independen.",
+        text: "Modular monolith dulu dengan batas modul yang jelas, lalu pecah layanan hanya bila ada kebutuhan nyata.",
       },
       {
         id: "b",
-        text: "Modular monolith dulu dengan batas modul yang jelas, lalu pecah layanan hanya bila ada kebutuhan nyata.",
+        text: "Microservices penuh sejak awal agar setiap modul akademik bisa diskalakan dan dideploy independen.",
       },
       {
         id: "c",
@@ -772,11 +772,11 @@ export const quizQuestions: QuizQuestion[] = [
         text: "Adopsi arsitektur event-driven seperti perusahaan besar karena sudah terbukti skalabel.",
       },
     ],
-    correctOptionId: "b",
+    correctOptionId: "a",
     explanation:
       "Dengan tim kecil, domain yang belum stabil, dan waktu terbatas, modular monolith memberi kecepatan awal sambil menjaga batas domain tetap rapi. Microservices menambah kompleksitas operasional (deployment, observability, jaringan, konsistensi data) yang belum sepadan sebelum batas domain terbukti.",
     wrongExplanations: {
-      a: "Microservices prematur menambah deployment, observability, konsistensi data, dan beban operasional tim kecil. Manfaat skalabilitasnya belum nyata saat batas domain masih kabur.",
+      b: "Microservices prematur menambah deployment, observability, konsistensi data, dan beban operasional tim kecil. Manfaat skalabilitasnya belum nyata saat batas domain masih kabur.",
       c: "Serverless bukan solusi universal; cold start, batasan runtime, dan kompleksitas observability bisa menjadi masalah untuk proses akademik yang transaksional.",
       d: "Meniru arsitektur perusahaan besar tanpa mempertimbangkan kapasitas tim, domain, dan anggaran adalah resep over-engineering.",
     },
@@ -875,23 +875,23 @@ export const quizQuestions: QuizQuestion[] = [
       },
       {
         id: "b",
-        text: "Menerapkan requirement ID, traceability matrix end-to-end, version control, dan change log yang ditinjau berkala.",
+        text: "Mengarsipkan keputusan penting di chat tim agar konteksnya tetap dekat dengan developer.",
       },
       {
         id: "c",
-        text: "Mengarsipkan keputusan penting di chat tim agar konteksnya tetap dekat dengan developer.",
+        text: "Menerapkan requirement ID, traceability matrix end-to-end, version control, dan change log yang ditinjau berkala.",
       },
       {
         id: "d",
         text: "Mengarsipkan requirement yang sulit dilacak sebagai 'tidak relevan' agar audit bersih.",
       },
     ],
-    correctOptionId: "b",
+    correctOptionId: "c",
     explanation:
       "Traceability end-to-end memungkinkan setiap kebutuhan dilacak ke desain, kode, dan pengujian, serta mendukung impact analysis saat perubahan. Version control dan change log menjaga riwayat keputusan tetap dapat diaudit.",
     wrongExplanations: {
       a: "Dokumen tanpa ID memperparah masalah pelacakan karena tidak dapat direferensikan secara konsisten ke desain, kode, dan test.",
-      c: "Chat bukan sistem rekam resmi; keputusan mudah hilang, tidak berversi, dan sulit diaudit.",
+      b: "Chat bukan sistem rekam resmi; keputusan mudah hilang, tidak berversi, dan sulit diaudit.",
       d: "Mengarsipkan requirement yang sulit dilacak menyembunyikan masalah dan berisiko menghilangkan kebutuhan penting.",
     },
     hint: "Cari praktik yang menghubungkan kebutuhan ke seluruh artefak dan menyimpan riwayat perubahannya.",

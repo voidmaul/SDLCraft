@@ -3,6 +3,8 @@ import { CheckCircle2, XCircle } from "lucide-react";
 
 interface OptionButtonProps {
   optionId: string;
+  /** Huruf tampilan posisi visual (A, B, C, D) pada sesi saat ini. */
+  displayLabel?: string;
   text: string;
   selected: boolean;
   answered: boolean;
@@ -21,6 +23,7 @@ interface OptionButtonProps {
 
 export function OptionButton({
   optionId,
+  displayLabel,
   text,
   selected,
   answered,
@@ -56,12 +59,13 @@ export function OptionButton({
 
   const baseClass = `w-full flex items-center gap-3 px-4 py-3.5 rounded-xl border-2 text-left transition-all duration-150 min-h-[44px] ${containerClass}`;
 
+  const visibleLabel = displayLabel ?? optionId;
   const content = (
     <>
       <span
         className={`w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center flex-shrink-0 uppercase border-2 ${labelClass}`}
       >
-        {optionId}
+        {visibleLabel}
       </span>
       <span className="text-sm text-slate-700 leading-relaxed flex-1">{text}</span>
       {iconEl}
@@ -70,7 +74,7 @@ export function OptionButton({
 
   if (readOnly) {
     return (
-      <div className={baseClass} aria-label={`Opsi ${optionId}: ${text}`}>
+      <div className={baseClass} aria-label={`Opsi ${visibleLabel}: ${text}`}>
         {content}
       </div>
     );

@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Trophy,
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   User,
   RotateCcw,
@@ -22,6 +23,11 @@ import { OptionButton } from "./quiz/OptionButton";
 import { FeedbackCard } from "./quiz/FeedbackCard";
 import { StreakBanner } from "./quiz/StreakBanner";
 import { SummaryScreen } from "./quiz/SummaryScreen";
+import {
+  getOptionDisplayLabel,
+  shuffleMatchingRightOptions,
+  shuffleQuestionOptions,
+} from "../utils/quizShuffle";
 import {
   quizReducer,
   initialQuizState,
@@ -87,6 +93,19 @@ export default function QuizSection({
   const [solutionRevealed, setSolutionRevealed] = useState(false);
   const [showPrerequisitePrompt, setShowPrerequisitePrompt] = useState(false);
   const [pendingOrder, setPendingOrder] = useState<number[] | null>(null);
+  const [viewingSavedSummary, setViewingSavedSummary] = useState(false);
+  const [lastCompletedAnswers, setLastCompletedAnswers] = useState<
+    typeof state.answers
+  >(() => {
+    try {
+      const raw = localStorage.getItem("sdlc_last_summary_answers");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [questionHistory, setQuestionHistory] = useState(loadQuestionHistory);
 
   const reviewQuestionIds = useMemo(
@@ -128,6 +147,25 @@ export default function QuizSection({
   const isNameValid = userName.trim().length >= 2;
 
   const currentQuestion = sessionQuestions[currentIndex];
+  const displayedOptions = useMemo(
+    () =>
+      currentQuestion
+        ? shuffleQuestionOptions(
+            currentQuestion.options,
+            state.sessionSeed,
+            currentQuestion.id,
+          )
+        : [],
+    [currentQuestion, state.sessionSeed],
+  );
+  const optionDisplayLabels = useMemo(
+    () =>
+      displayedOptions.reduce<Record<string, string>>((acc, opt, idx) => {
+        acc[opt.id] = getOptionDisplayLabel(idx);
+        return acc;
+      }, {}),
+    [displayedOptions],
+  );
   const totalQuestions = sessionQuestions.length;
   const totalPhases = sdlcPhases.length;
   // Hindari division-by-zero jika data kuis kosong (defensif)
@@ -167,17 +205,32 @@ export default function QuizSection({
     }
   }, [quizState, answers, bestScore]);
 
+  useEffect(() => {
+    if (quizState === "summary" && answers.length > 0) {
+      setLastCompletedAnswers(answers);
+      try {
+        localStorage.setItem(
+          "sdlc_last_summary_answers",
+          JSON.stringify(answers),
+        );
+      } catch {
+        // ignore storage errors
+      }
+    }
+  }, [quizState, answers]);
+
   const beginQuiz = (
     order: number[],
     quizMode: "normal" | "pre-assessment" = "normal",
   ) => {
     setSolutionRevealed(false);
     setShowPrerequisitePrompt(false);
-    dispatch({ type: "START", mode: quizMode, order });
+    setViewingSavedSummary(false);
+    const seed = Math.floor(Math.random() * 2147483646) + 1;
+    dispatch({ type: "START", mode: quizMode, order, seed });
   };
 
   const handleStart = () => {
-    if (!isNameValid) return;
     // Soft prerequisite (REQ-PED-02): jika belum semua fase ditandai paham,
     // tampilkan prompt non-blocking alih-alih langsung memulai kuis.
     if (learnedPhases.size < totalPhases) {
@@ -189,7 +242,7 @@ export default function QuizSection({
   };
 
   const handleStartPractice = () => {
-    if (!isNameValid || reviewQuestionIds.length === 0) return;
+    if (reviewQuestionIds.length === 0) return;
     beginQuiz(reviewQuestionIds);
   };
 
@@ -244,7 +297,7 @@ export default function QuizSection({
       return;
     }
     event.preventDefault();
-    const options = currentQuestion.options;
+    const options = displayedOptions;
     let nextIndex = index;
     if (event.key === "ArrowDown" || event.key === "ArrowRight") {
       nextIndex = (index + 1) % options.length;
@@ -300,12 +353,21 @@ export default function QuizSection({
   };
   const handleRetry = () => {
     setSolutionRevealed(false);
+    setViewingSavedSummary(false);
     dispatch({ type: "RETRY" });
   };
-  const handleViewSummary = () => dispatch({ type: "VIEW_SUMMARY" });
-  const hasLastSummary =
+  const hasCurrentSummary =
     answers.length > 0 &&
     (questionOrder.length === 0 || answers.length === questionOrder.length);
+  const hasLastSummary = hasCurrentSummary || lastCompletedAnswers.length > 0;
+  const handleViewSummary = () => {
+    if (hasCurrentSummary) {
+      setViewingSavedSummary(false);
+      dispatch({ type: "VIEW_SUMMARY" });
+    } else if (lastCompletedAnswers.length > 0) {
+      setViewingSavedSummary(true);
+    }
+  };
   const handleReattempt = () => {
     setSolutionRevealed(false);
     dispatch({ type: "REATTEMPT" });
@@ -358,7 +420,7 @@ export default function QuizSection({
         {/* Quiz container */}
         <div className="bg-white rounded-2xl border-2 border-slate-900 shadow-neo overflow-hidden">
           {/* ── IDLE ── */}
-          {quizState === "idle" && (
+          {quizState === "idle" && !viewingSavedSummary && (
             <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -549,54 +611,40 @@ export default function QuizSection({
                   </div>
                 </div>
 
-                {/* Start button: full width on mobile */}
-                <m.button
-                  type="submit"
-                  whileHover={
-                    isNameValid
-                      ? { y: -2, boxShadow: "6px 6px 0px #FFC908" }
-                      : {}
-                  }
-                  whileTap={isNameValid ? { y: 1 } : {}}
-                  disabled={!isNameValid}
-                  className={`flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-8 py-4 font-black text-sm rounded-xl border-2 shadow-neo transition-all
-                    ${
-                      isNameValid
-                        ? "bg-brand-dark text-brand-yellow border-brand-dark cursor-pointer"
-                        : "bg-slate-200 text-slate-600 border-slate-300 cursor-not-allowed shadow-none"
-                    }`}
-                >
-                  Kuis Lengkap ({quizQuestions.length} Soal)
-                  <ArrowRight className="w-5 h-5" />
-                </m.button>
-
-                {reviewQuestionIds.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleStartPractice}
-                    disabled={!isNameValid}
-                    className={`mt-3 flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-6 py-3.5 font-black text-sm rounded-xl border-2 transition-all min-h-[44px]
-                      ${
-                        isNameValid
-                          ? "bg-white text-slate-800 border-slate-900 hover:shadow-neo-sm cursor-pointer"
-                          : "bg-slate-100 text-slate-500 border-slate-200 cursor-not-allowed"
-                      }`}
+                {/* Action buttons: stacked on mobile, wrapped row with consistent gap on desktop */}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3">
+                  <m.button
+                    type="submit"
+                    whileHover={{ y: -2, boxShadow: "6px 6px 0px #FFC908" }}
+                    whileTap={{ y: 1 }}
+                    className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 font-black text-sm rounded-xl border-2 shadow-neo transition-all bg-brand-dark text-brand-yellow border-brand-dark cursor-pointer min-h-[44px]"
                   >
-                    <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                    Latih Soal Perlu Diulang ({reviewQuestionIds.length})
-                  </button>
-                )}
+                    Kuis Lengkap ({quizQuestions.length} Soal)
+                    <ArrowRight className="w-5 h-5" />
+                  </m.button>
 
-                {hasLastSummary && (
-                  <button
-                    type="button"
-                    onClick={handleViewSummary}
-                    className="mt-3 flex items-center justify-center gap-2 w-full sm:w-auto sm:inline-flex px-6 py-3.5 font-black text-sm rounded-xl border-2 border-emerald-900 bg-emerald-50 text-emerald-800 hover:shadow-neo-green transition-all min-h-[44px]"
-                  >
-                    <Trophy className="w-4 h-4" aria-hidden="true" />
-                    Lihat Hasil Terakhir
-                  </button>
-                )}
+                  {reviewQuestionIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleStartPractice}
+                      className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 font-black text-sm rounded-xl border-2 transition-all min-h-[44px] bg-white text-slate-800 border-slate-900 hover:shadow-neo-sm cursor-pointer"
+                    >
+                      <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                      Latih Soal Perlu Diulang ({reviewQuestionIds.length})
+                    </button>
+                  )}
+
+                  {hasLastSummary && (
+                    <button
+                      type="button"
+                      onClick={handleViewSummary}
+                      className="flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3.5 font-black text-sm rounded-xl border-2 border-emerald-900 bg-emerald-50 text-emerald-800 hover:shadow-neo-green transition-all min-h-[44px] cursor-pointer"
+                    >
+                      <Trophy className="w-4 h-4" aria-hidden="true" />
+                      Lihat Hasil Terakhir
+                    </button>
+                  )}
+                </div>
               </form>
             </m.div>
           )}
@@ -608,6 +656,15 @@ export default function QuizSection({
               <div className="bg-slate-50 border-b-2 border-slate-200 px-5 py-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => dispatch({ type: "RETRY" })}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-slate-900 hover:text-slate-900 transition-colors min-h-[32px]"
+                      title="Kembali ke halaman depan kuis (progres tersimpan)"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Kembali</span>
+                    </button>
                     <span className="text-xs font-black text-slate-800 font-mono">
                       {currentIndex + 1}
                       <span className="text-slate-600">/{totalQuestions}</span>
@@ -665,19 +722,16 @@ export default function QuizSection({
                   {currentQuestion.type === "matching" ? (
                     <div className="space-y-3 mb-4">
                       {(currentQuestion.pairs ?? []).map((pair) => {
-                        const rightChoices = Array.from(
-                          new Map(
-                            (currentQuestion.pairs ?? []).map((item) => [
-                              item.rightId,
-                              item.rightText,
-                            ]),
-                          ).entries(),
+                        const rightChoices = shuffleMatchingRightOptions(
+                          currentQuestion.pairs ?? [],
+                          state.sessionSeed,
+                          currentQuestion.id,
                         );
                         const selectedRight = selectedPairs[pair.leftId] ?? "";
                         const correctRight =
                           currentQuestion.correctPairs?.[pair.leftId];
                         const correctText =
-                          rightChoices.find(([id]) => id === correctRight)?.[1] ??
+                          rightChoices.find((item) => item.rightId === correctRight)?.rightText ??
                           "-";
                         return (
                           <div key={pair.leftId}>
@@ -697,7 +751,7 @@ export default function QuizSection({
                               className="w-full min-h-[44px] px-3 py-2.5 rounded-xl border-2 border-slate-900 bg-white text-sm font-semibold text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 disabled:bg-slate-50"
                             >
                               <option value="">Pilih pasangan…</option>
-                              {rightChoices.map(([rightId, rightText]) => (
+                              {rightChoices.map(({ rightId, rightText }) => (
                                 <option key={rightId} value={rightId}>
                                   {rightText}
                                 </option>
@@ -724,7 +778,7 @@ export default function QuizSection({
                       role={currentQuestion.type === "sata" ? "group" : "radiogroup"}
                       aria-labelledby={`quiz-question-${currentQuestion.id}`}
                     >
-                      {currentQuestion.options.map((opt, index) => {
+                      {displayedOptions.map((opt, index) => {
                         const isSata = currentQuestion.type === "sata";
                         const selected = isSata
                           ? selectedOptions.includes(opt.id)
@@ -745,6 +799,7 @@ export default function QuizSection({
                             key={opt.id}
                             id={`quiz-option-${opt.id}`}
                             optionId={opt.id}
+                            displayLabel={optionDisplayLabels[opt.id]}
                             text={opt.text}
                             inputType={isSata ? "checkbox" : "radio"}
                             selected={selected}
@@ -783,6 +838,7 @@ export default function QuizSection({
                       canReattempt={canReattempt}
                       retryResult={retryResult}
                       onFocusPhase={onFocusPhase}
+                      displayLabels={optionDisplayLabels}
                     />
                   )}
 
@@ -837,11 +893,15 @@ export default function QuizSection({
           )}
 
           {/* ── SUMMARY ── */}
-          {quizState === "summary" && (
+          {(quizState === "summary" || viewingSavedSummary) && (
             <div className="p-8">
               <SummaryScreen
-                answers={answers}
-                userName={userName.trim() || "Peserta"}
+                answers={
+                  quizState === "summary" ? answers : lastCompletedAnswers
+                }
+                userName={userName.trim() || "Pembelajar SDLC"}
+                rawUserName={userName}
+                onUserNameChange={handleUserNameChange}
                 onRetry={handleRetry}
                 onFocusPhase={onFocusPhase}
                 mode={mode}
