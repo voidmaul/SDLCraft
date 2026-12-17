@@ -803,6 +803,11 @@ function MainContent() {
         scrollToSection("comparison");
         return;
       }
+      if (phaseId === "Roles & Collaboration") {
+        // "Roles & Collaboration" bukan fase tunggal; arahkan ke Roadmap.
+        setFocusedPhaseId("planning");
+        return;
+      }
       setFocusedPhaseId(phaseId);
     },
     [scrollToSection],

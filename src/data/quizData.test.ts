@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   quizQuestions,
+  EXPRESS_QUIZ_QUESTION_IDS,
   getQuizPhaseLabel,
   getCorrectOptionIds,
   evaluateQuizAnswer,
@@ -21,7 +22,11 @@ const SDLC_PHASES: QuizPhase[] = [
   "maintenance",
 ];
 
-const ALLOWED_PHASES = new Set<QuizPhase>([...SDLC_PHASES, "Model Selection"]);
+const ALLOWED_PHASES = new Set<QuizPhase>([
+  ...SDLC_PHASES,
+  "Model Selection",
+  "Roles & Collaboration",
+]);
 const ALLOWED_TYPES: QuizQuestionType[] = ["single-choice", "sata", "matching"];
 const ALLOWED_DIFFICULTIES: QuizDifficulty[] = ["easy", "medium", "hard", "expert"];
 const ALLOWED_COMPETENCIES: QuizCompetency[] = [
@@ -79,6 +84,42 @@ describe("integritas bank soal kuis", () => {
     const covered = new Set(quizQuestions.map((q) => q.phase));
     SDLC_PHASES.forEach((phase) => {
       expect(covered.has(phase)).toBe(true);
+      expect(quizQuestions.filter((q) => q.phase === phase).length).toBeGreaterThanOrEqual(2);
+    });
+    ALLOWED_COMPETENCIES.forEach((competency) => {
+      expect(
+        quizQuestions.filter((q) => q.competency === competency).length,
+      ).toBeGreaterThanOrEqual(3);
+    });
+  });
+
+  it("seluruh soal SATA memiliki correctOptionRationales lengkap untuk semua kunci benarnya", () => {
+    quizQuestions
+      .filter((q) => q.type === "sata")
+      .forEach((q) => {
+        const correctIds = getCorrectOptionIds(q);
+        expect(q.correctOptionRationales).toBeDefined();
+        correctIds.forEach((id) => {
+          expect(q.correctOptionRationales?.[id]?.trim().length ?? 0).toBeGreaterThan(0);
+        });
+      });
+  });
+
+  it("EXPRESS_QUIZ_QUESTION_IDS berisi 7 soal unik yang mewakili 7 fase SDLC berbeda", () => {
+    expect(EXPRESS_QUIZ_QUESTION_IDS).toHaveLength(7);
+    expect(new Set(EXPRESS_QUIZ_QUESTION_IDS).size).toBe(7);
+    const expressQuestions = EXPRESS_QUIZ_QUESTION_IDS.map((id) =>
+      quizQuestions.find((q) => q.id === id),
+    );
+    expect(expressQuestions.every(Boolean)).toBe(true);
+    const phases = new Set(expressQuestions.map((q) => q!.phase));
+    expect(phases.size).toBe(7);
+    SDLC_PHASES.forEach((phase) => {
+      expect(phases.has(phase)).toBe(true);
+    });
+    expressQuestions.forEach((q) => {
+      expect(q!.type).toBe("single-choice");
+      expect(["easy", "medium"]).toContain(q!.difficulty);
     });
   });
 

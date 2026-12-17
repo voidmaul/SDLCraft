@@ -109,3 +109,50 @@ export function getWeakCompetencies(
     .filter((score) => score.total > 0 && score.pct < threshold)
     .sort((a, b) => a.pct - b.pct);
 }
+
+const SDLC_PHASE_IDS = new Set<string>([
+  "planning",
+  "analysis",
+  "design",
+  "development",
+  "testing",
+  "deployment",
+  "maintenance",
+]);
+
+const QUESTION_PHASE = new Map<number, string>(
+  quizQuestions.map((question) => [question.id, question.phase]),
+);
+
+/**
+ * Menentukan fase SDLC prioritas untuk dipelajari ulang berdasarkan fase aktual
+ * dari soal-soal yang dijawab salah pada kompetensi terkait.
+ * Hanya memakai `COMPETENCY_PHASE_SUGGESTION` sebagai cadangan bila tidak ada
+ * data jawaban salah pada fase SDLC.
+ */
+export function getRecommendedPhaseForCompetency(
+  competency: QuizCompetency,
+  answers: AnswerRecord[],
+): SdlcPhaseId {
+  const counts = new Map<SdlcPhaseId, number>();
+
+  for (const answer of answers) {
+    if (answer.isCorrect) continue;
+    if (getCompetencyForQuestion(answer.questionId) !== competency) continue;
+    const phase = QUESTION_PHASE.get(answer.questionId) ?? answer.phaseId;
+    if (!SDLC_PHASE_IDS.has(phase)) continue;
+    const sdlcPhase = phase as SdlcPhaseId;
+    counts.set(sdlcPhase, (counts.get(sdlcPhase) ?? 0) + 1);
+  }
+
+  let bestPhase: SdlcPhaseId | null = null;
+  let bestCount = 0;
+  for (const [phase, count] of counts.entries()) {
+    if (count > bestCount) {
+      bestPhase = phase;
+      bestCount = count;
+    }
+  }
+
+  return bestPhase ?? COMPETENCY_PHASE_SUGGESTION[competency];
+}

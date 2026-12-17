@@ -2,6 +2,7 @@ import type { AnswerRecord } from "../../utils/scoreBadge";
 import { isQuizSessionExpired } from "../../utils/progressStorage";
 
 export type QuizScreen = "idle" | "active" | "summary";
+export type QuizPackage = "full" | "express" | "review";
 
 export interface QuizSessionState {
   quizState: QuizScreen;
@@ -22,6 +23,8 @@ export interface QuizSessionState {
   lastUpdatedAt: number;
   /** "pre-assessment" bila kuis diikuti tanpa semua 7 fase ditandai paham. */
   mode: "normal" | "pre-assessment";
+  /** Paket kuis aktif: full (20 soal), express (7 soal), atau review (soal lemah). */
+  quizPackage: QuizPackage;
   /** Urutan id soal pada sesi ini (mendukung mode latihan soal lemah). */
   questionOrder: number[];
   /** Seed deterministik per sesi untuk mengacak urutan opsi tanpa memutasi bank soal. */
@@ -29,7 +32,13 @@ export interface QuizSessionState {
 }
 
 export type QuizAction =
-  | { type: "START"; mode?: "normal" | "pre-assessment"; order?: number[]; seed?: number }
+  | {
+      type: "START";
+      mode?: "normal" | "pre-assessment";
+      quizPackage?: QuizPackage;
+      order?: number[];
+      seed?: number;
+    }
   | { type: "SELECT"; optionId: string }
   | { type: "TOGGLE_OPTION"; optionId: string }
   | { type: "SET_PAIR"; leftId: string; rightId: string }
@@ -61,6 +70,7 @@ export const initialQuizState: QuizSessionState = {
   streak: 0,
   lastUpdatedAt: Date.now(),
   mode: "normal",
+  quizPackage: "full",
   questionOrder: [],
   sessionSeed: 1,
 };
@@ -90,6 +100,7 @@ export function quizReducer(state: QuizSessionState, action: QuizAction): QuizSe
         ...initialQuizState,
         quizState: "active",
         mode: action.mode ?? "normal",
+        quizPackage: action.quizPackage ?? "full",
         questionOrder: action.order ?? [],
         sessionSeed:
           typeof action.seed === "number" && Number.isFinite(action.seed)
@@ -542,6 +553,10 @@ export function restoreQuizSession(
       streak,
       lastUpdatedAt: parsed.lastUpdatedAt,
       mode: parsed.mode === "pre-assessment" ? "pre-assessment" : "normal",
+      quizPackage:
+        parsed.quizPackage === "express" || parsed.quizPackage === "review"
+          ? parsed.quizPackage
+          : "full",
       questionOrder,
       sessionSeed,
     };

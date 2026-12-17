@@ -1,6 +1,6 @@
 import type { SdlcPhaseId } from "./sdlcData";
 
-export type QuizPhase = SdlcPhaseId | "Model Selection";
+export type QuizPhase = SdlcPhaseId | "Model Selection" | "Roles & Collaboration";
 
 /** Label tampilan untuk badge fase di kuis dan layar ulasan. */
 export const quizPhaseLabels: Record<QuizPhase, string> = {
@@ -12,6 +12,7 @@ export const quizPhaseLabels: Record<QuizPhase, string> = {
   deployment: "Deployment",
   maintenance: "Maintenance",
   "Model Selection": "Model Selection",
+  "Roles & Collaboration": "Peran & Kolaborasi Tim",
 };
 
 export function getQuizPhaseLabel(phase: QuizPhase): string {
@@ -62,6 +63,8 @@ export interface QuizQuestion {
   correctOptionId: string;
   /** Kunci lengkap untuk soal SATA (Select All That Apply). */
   correctOptionIds?: string[];
+  /** Penjelasan satu kalimat mengapa setiap opsi kunci pada soal SATA wajib dipilih. */
+  correctOptionRationales?: Record<string, string>;
   /** Daftar pasangan untuk soal matching. */
   pairs?: MatchingPair[];
   /** Kunci matching: `leftId` -> `rightId`. */
@@ -76,6 +79,8 @@ export interface QuizQuestion {
   /** Petunjuk singkat untuk remediasi sebelum pembahasan lengkap. */
   hint?: string;
 }
+
+export const EXPRESS_QUIZ_QUESTION_IDS: readonly number[] = [1, 3, 5, 6, 7, 8, 9];
 
 export const quizQuestions: QuizQuestion[] = [
   {
@@ -161,36 +166,36 @@ export const quizQuestions: QuizQuestion[] = [
     difficulty: "easy",
     competency: "requirements",
     scenario:
-      "Anda adalah System Analyst di proyek pengembangan aplikasi klinik. Saat sesi wawancara dengan dokter dan staf administrasi, Anda menemukan kebutuhan yang saling bertentangan: dokter ingin rekam medis bisa diakses dari mana saja, sementara Kepala Klinik menginginkan akses dibatasi hanya dari jaringan internal untuk alasan keamanan.",
+      "Anda adalah System Analyst di proyek sistem manajemen belajar kampus (LMS). Saat wawancara, mahasiswa meminta seluruh materi video bisa diunduh untuk diputar luring, sementara tim dosen khawatir materi berhak cipta tersebar di luar kampus.",
     question:
-      "Bagaimana cara terbaik Anda menangani konflik kebutuhan ini sebagai System Analyst?",
+      "Apa tujuan utama tahap Analysis ketika menghadapi dua kebutuhan pengguna yang saling bertentangan seperti ini?",
     options: [
       {
         id: "a",
-        text: "Mengikuti dokter karena akses jarak jauh mempercepat pelayanan pasien, lalu meminta admin menyesuaikan keamanannya nanti.",
+        text: "Memilih permintaan mahasiswa secara sepihak karena jumlah penggunanya lebih banyak.",
       },
       {
         id: "b",
-        text: "Mengikuti Kepala Klinik dan menutup akses jarak jauh, karena perlindungan data pasien adalah prioritas hukum.",
+        text: "Menggali akar kebutuhan kedua pihak, mendokumentasikan batasan, dan menyepakati solusi resmi di dalam SRS.",
       },
       {
         id: "c",
-        text: "Menunda keputusan dan melanjutkan desain dengan asumsi kedua opsi bisa dikonfigurasi belakangan.",
+        text: "Menyerahkan keputusan sepenuhnya kepada programmer saat proses coding berlangsung.",
       },
       {
         id: "d",
-        text: "Mencatat konflik, melakukan eskalasi ke sponsor, lalu menyepakati akses VPN, kontrol akses, audit log, dan sign-off.",
+        text: "Menunda seluruh fitur pemutar video hingga aplikasi selesai dirilis ke produksi.",
       },
     ],
-    correctOptionId: "d",
+    correctOptionId: "b",
     explanation:
-      "Konflik kebutuhan adalah hal normal. SA mendokumentasikan semua kebutuhan (termasuk konflik) di SRS, memfasilitasi resolusi lewat stakeholder berwenang, dan mencari solusi yang memenuhi kedua kepentingan. Akses jarak jauh lewat VPN harus dilengkapi role-based access control, audit log aktivitas, serta sign-off formal agar keputusan dapat dipertanggungjawabkan.",
+      "Fase Analysis bertujuan menyelaraskan kebutuhan pengguna yang bertentangan melalui klarifikasi dan kompromi terukur (misalnya fitur unduh terenkripsi khusus di aplikasi kampus), lalu menguncinya di dokumen SRS sebelum desain dimulai.",
     wrongExplanations: {
-      a: "Memprioritaskan kenyamanan dokter tanpa kontrol keamanan yang disepakati berisiko membuka akses data pasien dan melanggar kepatuhan privasi.",
-      b: "Menutup akses jarak jauh sepenuhnya bisa menghambat layanan yang sah. Kebutuhan keamanan sebaiknya dipenuhi lewat kontrol akses, bukan pelarangan mutlak.",
-      c: "Menunda resolusi memindahkan konflik ke fase berikutnya dan memaksa developer memutuskan tanpa konteks bisnis maupun otoritas stakeholder.",
+      a: "Mengabaikan kekhawatiran dosen berisiko melanggar hak cipta dan membuat sistem ditolak oleh pemilik materi.",
+      c: "Programmer tidak seharusnya menebak kebijakan bisnis di tengah proses coding tanpa dasar spesifikasi.",
+      d: "Menunda fitur inti tanpa analisis hanya memindahkan masalah ke fase berikutnya.",
     },
-    hint: "Solusi 'win-win' tetap harus memenuhi prinsip privasi: siapa boleh mengakses, apa yang tercatat, dan siapa yang menyetujui.",
+    hint: "Ingat fungsi utama dokumen SRS sebagai titik temu antara kebutuhan pengguna dan batasan bisnis.",
   },
   {
     id: 4,
@@ -236,36 +241,36 @@ export const quizQuestions: QuizQuestion[] = [
     difficulty: "easy",
     competency: "design",
     scenario:
-      "Anda merancang basis data untuk sistem e-commerce. Tabel Orders memiliki kolom: OrderID, CustomerName, CustomerEmail, CustomerPhone, ProductName, ProductPrice, Quantity, TotalPrice. Klien meminta sistem bisa berjalan cepat dan data tidak redundan.",
+      "Anda sedang merancang basis data untuk aplikasi pemesanan tiket transportasi daring. Saat ini tabel TiketPemesanan menggabungkan kolom IDTiket, NamaPenumpang, NoHP, NamaRute, KotaAsal, KotaTujuan, dan HargaTiket dalam satu tabel tunggal.",
     question:
-      "Apa masalah utama desain tabel tersebut dari perspektif Database Design dan bagaimana solusinya?",
+      "Mengapa struktur tabel tunggal seperti ini perlu dinormalisasi pada fase Design?",
     options: [
       {
         id: "a",
-        text: "Pisahkan Customers & Products, buat junction OrderItems(OrderID, ProductID, Quantity).",
+        text: "Agar data penumpang dan rute tidak ditulis berulang-ulang di setiap transaksi pemesanan tiket.",
       },
       {
         id: "b",
-        text: "Tidak ada masalah; tabel Orders sudah memenuhi 2NF karena semua kolom bergantung pada OrderID.",
+        text: "Supaya seluruh data bisa disimpan dalam satu file teks tanpa perlu relasi antar-tabel.",
       },
       {
         id: "c",
-        text: "Masalahnya hanya penamaan kolom; ubah ke snake_case dan tambahkan primary key komposit.",
+        text: "Agar ukuran kode antarmuka frontend menjadi lebih kecil saat dibuka di ponsel.",
       },
       {
         id: "d",
-        text: "Tambahkan index pada CustomerEmail dan ProductName agar query tetap cepat tanpa mengubah struktur.",
+        text: "Untuk menghapus seluruh kunci utama (Primary Key) dari basis data.",
       },
     ],
     correctOptionId: "a",
     explanation:
-      "Dengan asumsi OrderID adalah primary key, atribut level order bergantung penuh pada OrderID sehingga 2NF terpenuhi. Namun CustomerName/Email/Phone bergantung pada CustomerID dan ProductName/Price pada ProductID — ketergantungan transitif yang harus dihilangkan untuk 3NF. Karena satu order bisa memuat banyak produk dan satu produk muncul di banyak order, relasi many-to-many dipecah dengan tabel junction OrderItems(OrderID, ProductID, Quantity).",
+      "Normalisasi (hingga 3NF) memisahkan entitas Penumpang, Rute, dan Pemesanan ke tabel masing-masing agar tidak terjadi duplikasi data berulang dan perubahan harga rute atau nomor HP cukup dilakukan di satu tempat.",
     wrongExplanations: {
-      b: "Klaim 2NF hanya benar sebagian: atribut order bergantung pada OrderID, tetapi CustomerName/Email/Phone bergantung pada CustomerID dan ProductName/Price pada ProductID. Ketergantungan transitif ini melanggar 3NF.",
-      c: "Penamaan dan primary key komposit tidak menghilangkan redundansi data pelanggan/produk maupun anomali update.",
-      d: "Index mempercepat pembacaan tertentu, tetapi tidak menyelesaikan redundansi, anomali update, dan duplikasi data.",
+      b: "Basis data relasional justru mengandalkan relasi antar-tabel melalui Primary Key dan Foreign Key.",
+      c: "Normalisasi basis data berkaitan dengan struktur penyimpanan di backend, bukan ukuran bundel frontend.",
+      d: "Primary Key justru wajib ada di setiap tabel untuk mengidentifikasi baris secara unik.",
     },
-    hint: "Cari atribut yang bergantung pada entitas lain, lalu pikirkan relasi many-to-many antara Orders dan Products.",
+    hint: "Bayangkan apa yang terjadi jika satu penumpang memesan 20 tiket berbeda pada tabel yang sama.",
   },
   {
     id: 6,
@@ -388,36 +393,36 @@ export const quizQuestions: QuizQuestion[] = [
     difficulty: "medium",
     competency: "qa",
     scenario:
-      "Enam bulan setelah go-live, pengguna melaporkan bahwa laporan bulanan sistem HRD membutuhkan waktu 45 menit untuk dihasilkan (sebelumnya 3 menit saat UAT). Data karyawan telah berkembang dari 500 menjadi 15.000 orang.",
+      "Tiga bulan setelah peluncuran dompet pembayaran layanan publik, pengguna mengeluhkan halaman riwayat transaksi melambat dari 2 detik menjadi 40 detik karena jumlah transaksi melonjak 20 kali lipat.",
     question:
-      "Sebagai System Analyst yang menangani maintenance, analisis paling tepat untuk akar masalah ini adalah...",
+      "Langkah pertama yang paling tepat dilakukan tim Maintenance untuk menangani masalah performa ini adalah...",
     options: [
       {
         id: "a",
-        text: "Indikasi query lambat; profiling & explain plan dulu sebelum menyimpulkan.",
+        text: "Menghapus data transaksi lama secara permanen agar ukuran tabel kembali kecil.",
       },
       {
         id: "b",
-        text: "Upgrade RAM dan CPU server, karena waktu proses naik seiring bertambahnya volume data.",
+        text: "Menganalisis kueri basis data yang lambat dan menambahkan indeks pada kolom pencarian yang sering dipakai.",
       },
       {
         id: "c",
-        text: "Sistem perlu diganti karena beban data sudah 30x lipat dibanding saat UAT.",
+        text: "Meminta seluruh pengguna membuka halaman riwayat hanya pada malam hari.",
       },
       {
         id: "d",
-        text: "Jadwalkan laporan di luar jam kerja agar pengguna tidak menunggu 45 menit.",
+        text: "Menulis ulang seluruh aplikasi dari awal menggunakan bahasa pemrograman lain.",
       },
     ],
-    correctOptionId: "a",
+    correctOptionId: "b",
     explanation:
-      "Degradasi yang tumbuh seiring volume data adalah indikasi kuat masalah query optimization, bukan kepastian. Karena itu langkah pertama adalah profiling (EXPLAIN ANALYZE), cek full table scan, index yang hilang, dan N+1 query. Setelah data diagnosis ada, baru pertimbangkan indexing, query rewriting, partitioning, atau upgrade hardware bila memang bottleneck-nya non-query.",
+      "Pada fase Maintenance, perlambatan akibat pertumbuhan data biasanya disebabkan oleh full table scan. Memeriksa execution plan kueri dan menambahkan indeks yang tepat adalah langkah terukur dan aman tanpa mengganggu data historis.",
     wrongExplanations: {
-      c: "Mengganti sistem adalah keputusan ekstrem dan mahal. Degradasi seiring volume data lebih dulu perlu didiagnosis sebagai masalah query atau indeks.",
-      b: "Upgrade hardware tanpa profiling bisa membuang anggaran. Jika bottleneck-nya full table scan atau N+1 query, penambahan RAM tidak menyelesaikan akar masalah.",
-      d: "Menjadwalkan ulang hanya mengalihkan dampak; SLA laporan tetap tidak terpenuhi dan akar penyebab perlambatan tidak diketahui.",
+      a: "Menghapus riwayat transaksi pembayaran publik melanggar aturan audit dan merugikan pengguna.",
+      c: "Membatasi jam akses pengguna tidak menyelesaikan akar masalah performa kueri.",
+      d: "Menulis ulang seluruh aplikasi memakan biaya besar dan belum tentu menyelesaikan kueri yang tidak terindeks.",
     },
-    hint: "Indikasi kuat bukan diagnosis final; kumpulkan bukti lewat profiling dulu.",
+    hint: "Pikirkan cara mempercepat pencarian data di tabel besar tanpa menghapus data historis.",
   },
   {
     id: 10,
@@ -464,35 +469,35 @@ export const quizQuestions: QuizQuestion[] = [
     difficulty: "hard",
     competency: "qa",
     scenario:
-      "Tim 6 developer mengerjakan fitur checkout e-commerce. Beberapa developer ingin commit langsung ke main agar cepat, sementara kualitas rilis mulai menurun karena bug lolos ke staging.",
-    question: "Praktik development seperti apa yang paling tepat diterapkan?",
+      "Tim beranggotakan 5 developer sedang membangun modul pelacakan pengiriman logistik secara paralel. Akhir-akhir ini, kode di branch utama sering gagal di-build karena beberapa developer langsung melakukan push ke branch main tanpa pemeriksaan.",
+    question: "Kebijakan alur kerja Git dan CI/CD apa yang paling efektif untuk menghentikan masalah tersebut?",
     options: [
       {
         id: "a",
-        text: "Commit langsung ke main dengan pre-commit hook dan review singkat agar kecepatan rilis tetap tinggi.",
+        text: "Mengunci branch main agar hanya bisa menerima Pull Request yang lulus lint, unit test otomatis, dan minimal 1 persetujuan reviewer.",
       },
       {
         id: "b",
-        text: "Menggunakan feature branch dan pull request dengan code review wajib, unit test, serta pipeline CI hijau sebelum merge ke main.",
+        text: "Meminta developer saling mengirim file kode melalui grup chat sebelum diunggah ke main.",
       },
       {
         id: "c",
-        text: "Branch per developer, merge mingguan, dan CI dijalankan menjelang rilis untuk menghemat waktu.",
+        text: "Menghapus seluruh unit test sementara agar proses build di branch main selalu hijau.",
       },
       {
         id: "d",
-        text: "Tunda unit test dan code review ke akhir sprint agar developer fokus menyelesaikan fitur.",
+        text: "Menunjuk satu developer saja untuk mengerjakan seluruh modul logistik sendirian.",
       },
     ],
-    correctOptionId: "b",
+    correctOptionId: "a",
     explanation:
-      "Branch strategy yang sehat memisahkan pekerjaan per fitur (feature branch), mewajibkan pull request dan code review, serta menjalankan unit test/lint/build di CI sebelum merge. Main dilindungi dari commit langsung. Ini menurunkan risiko bug lolos ke staging tanpa mengorbankan kecepatan kolaborasi.",
+      "Branch protection pada main yang mewajibkan Pull Request, pemeriksaan CI/CD otomatis (lint & unit test), serta peer code review memastikan kode rusak tidak pernah masuk ke branch utama.",
     wrongExplanations: {
-      a: "Pre-commit hook dan review singkat tidak setara dengan CI penuh dan review menyeluruh. Perubahan belum teruji tetap bercampur di main dan sulit dilacak saat regresi.",
-      c: "Merge mingguan tanpa review memperbesar konflik integrasi dan menunda deteksi bug sampai mendekati rilis.",
-      d: "Menunda test dan review memperbesar biaya perbaikan karena cacat ditemukan saat waktu perbaikan sudah sempit.",
+      b: "Berbagi file lewat chat rawan salah versi dan menghilangkan jejak riwayat perubahan Git.",
+      c: "Menghapus unit test hanya menyembunyikan bug dan memperparah kualitas rilis.",
+      d: "Menghentikan kolaborasi paralel memperlambat pengiriman fitur tanpa memperbaiki proses.",
     },
-    hint: "Cari praktik yang menggabungkan isolasi pekerjaan, review manusia, dan verifikasi otomatis.",
+    hint: "Kombinasikan aturan perlindungan branch utama dengan gerbang pemeriksaan otomatis.",
   },
   {
     id: 12,
@@ -528,6 +533,11 @@ export const quizQuestions: QuizQuestion[] = [
     ],
     correctOptionId: "a",
     correctOptionIds: ["a", "b", "d"],
+    correctOptionRationales: {
+      a: "Wawancara, observasi, dan analisis dokumen memastikan kebutuhan digali langsung dari proses nyata, bukan asumsi.",
+      b: "Prototipe cepat membantu pengguna memvalidasi alur sebelum dokumen SRS dikunci.",
+      d: "Requirement register menjaga keterlacakan setiap kebutuhan dari sumber hingga status persetujuannya.",
+    },
     explanation:
       "Elisitasi yang sehat menggabungkan beberapa teknik (wawancara, observasi, analisis dokumen), memvalidasi pemahaman lewat prototipe, dan mendokumentasikan hasilnya secara terlacak di requirement register. Solusi teknis dan hierarki jabatan tidak boleh menggantikan pemahaman masalah.",
     wrongExplanations: {
@@ -570,6 +580,11 @@ export const quizQuestions: QuizQuestion[] = [
     ],
     correctOptionId: "a",
     correctOptionIds: ["a", "b", "c"],
+    correctOptionRationales: {
+      a: "Menutup defect pemblokir memastikan penguji bisnis tidak terhenti di tengah skenario utama.",
+      b: "Lingkungan staging yang setara produksi menjamin hasil UAT mencerminkan perilaku sistem nyata.",
+      c: "Kesiapan skenario, data uji, dan penguji bisnis membuat sesi UAT berjalan terarah dan terukur.",
+    },
     explanation:
       "UAT baru bermakna bila lingkungannya representatif, kualitas dasar terverifikasi, dan penguji bisnis siap. Defect minor yang tidak memblokir alur kerja dapat diterima dengan persetujuan; perubahan kode saat UAT merusak validitas hasil pengujian.",
     wrongExplanations: {
@@ -612,6 +627,11 @@ export const quizQuestions: QuizQuestion[] = [
     ],
     correctOptionId: "a",
     correctOptionIds: ["a", "b", "c"],
+    correctOptionRationales: {
+      a: "SRS/SyRS ber-ID dan berstatus persetujuan menjadi rujukan resmi ruang lingkup proyek.",
+      b: "Traceability matrix menghubungkan setiap kebutuhan ke desain dan pengujian agar dampak perubahan mudah dilacak.",
+      c: "Asumsi, batasan, dan kriteria penerimaan mencegah perbedaan tafsir saat perubahan scope diajukan.",
+    },
     explanation:
       "Baseline kebutuhan adalah kumpulan artefak yang disetujui dan menjadi acuan perubahan: spesifikasi ber-ID, traceability, serta asumsi/batasan/kriteria penerimaan. Source code adalah artefak implementasi, sedangkan chat informal bukan dokumen yang disetujui.",
     wrongExplanations: {
@@ -684,7 +704,7 @@ export const quizQuestions: QuizQuestion[] = [
   },
   {
     id: 16,
-    phase: "Model Selection",
+    phase: "Roles & Collaboration",
     type: "matching",
     difficulty: "expert",
     competency: "pm",
@@ -784,39 +804,39 @@ export const quizQuestions: QuizQuestion[] = [
   },
   {
     id: 18,
-    phase: "analysis",
+    phase: "deployment",
     type: "single-choice",
     difficulty: "expert",
-    competency: "requirements",
+    competency: "design",
     scenario:
-      "Di proyek platform kesehatan, tim legal menuntut retensi data rekam medis 5 tahun, sementara tim produk ingin menyimpan log aktivitas hanya 30 hari demi privasi. Keduanya menganggap kebutuhannya paling benar.",
+      "Layanan dompet pembayaran transportasi publik melayani 200.000 pengguna harian dan akan merilis pembaruan skema basis data serta API baru tanpa boleh mengalami waktu henti (zero-downtime).",
     question:
-      "Sebagai System Analyst, tindakan terbaik menghadapi konflik kebutuhan ini adalah...",
+      "Kombinasi arsitektur rilis mana yang paling aman untuk meminimalkan risiko kegagalan di produksi?",
     options: [
       {
         id: "a",
-        text: "Mengikuti produk: simpan 30 hari karena minimisasi data adalah prinsip privasi yang utama.",
+        text: "Mematikan server selama 2 jam di siang hari agar migrasi basis data selesai sekaligus.",
       },
       {
         id: "b",
-        text: "Mengikuti legal: simpan semua data 5 tahun karena kepatuhan hukum tidak bisa dikompromikan.",
+        text: "Mengubah skema basis data secara destruktif sebelum kode aplikasi baru diaktifkan.",
       },
       {
         id: "c",
-        text: "Dokumentasikan konflik, klarifikasi jenis data dan regulasi, sepakati kebijakan retensi berlapis, lalu minta sign-off.",
+        text: "Menerapkan migrasi backward-compatible (expand-contract) disertai Canary/Blue-Green Deployment dan rollback otomatis.",
       },
       {
         id: "d",
-        text: "Terapkan retensi otomatis 30 hari untuk semua data agar konflik dan risiko kebocoran selesai.",
+        text: "Menyalin kode baru langsung ke server produksi tanpa tahap staging untuk memangkas waktu.",
       },
     ],
     correctOptionId: "c",
     explanation:
-      "Konflik harus diselesaikan berdasarkan data: bedakan data rekam medis (yang diatur regulasi) dari log teknis (yang bisa lebih singkat). SA memfasilitasi kesepakatan kebijakan retensi berlapis, akses berbasis peran, dan sign-off stakeholder, bukan memihak salah satu tim.",
+      "Rilis zero-downtime membutuhkan keselarasan desain basis data dan strategi deployment: pola expand-contract menjaga skema lama dan baru tetap kompatibel selama transisi, sementara Canary atau Blue-Green memungkinkan pemulihan instan jika metrik galat meningkat.",
     wrongExplanations: {
-      a: "Minimisasi data adalah prinsip penting, tetapi menerapkannya seragam pada rekam medis bisa melanggar kewajiban retensi hukum.",
-      b: "Kepatuhan hukum penting, tetapi menyimpan semua jenis data selama 5 tahun melanggar prinsip minimisasi pada log yang tidak memerlukannya.",
-      d: "Retensi otomatis tanpa klasifikasi data berisiko menghapus bukti medis yang wajib disimpan sekaligus mempertahankan data yang seharusnya dibuang.",
+      a: "Mematikan layanan 2 jam di jam sibuk melanggar target zero-downtime dan mengganggu transaksi pengguna.",
+      b: "Perubahan destruktif sebelum aplikasi baru aktif akan membuat versi aplikasi yang sedang berjalan langsung gagal.",
+      d: "Melewati staging dan mekanisme rollback memperbesar risiko gangguan fatal di produksi.",
     },
     hint: "Pisahkan jenis data dan dasar regulasinya; cari kebijakan berlapis, bukan pemenang tunggal.",
   },

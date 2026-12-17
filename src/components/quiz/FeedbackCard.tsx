@@ -34,6 +34,7 @@ export function FeedbackCard({
   question,
   selectedOptionId,
   selectedOptionIds,
+  selectedPairs,
   isCorrect,
   phaseId,
   hint,
@@ -63,6 +64,24 @@ export function FeedbackCard({
   const wrongExplanationEntries = Object.entries(question.wrongExplanations).filter(
     ([key]) => !correctIds.includes(key),
   );
+
+  const missedCorrectIds =
+    question.type === "sata" && !isCorrect
+      ? correctIds.filter((id) => !selectedIds.includes(id))
+      : [];
+
+  const sataSelectedCorrectCount =
+    question.type === "sata"
+      ? selectedIds.filter((id) => correctIds.includes(id)).length
+      : 0;
+
+  const matchingTotalPairs = question.pairs?.length ?? 0;
+  const matchingCorrectCount =
+    question.type === "matching" && question.correctPairs && selectedPairs
+      ? Object.entries(question.correctPairs).filter(
+          ([leftId, rightId]) => selectedPairs[leftId] === rightId,
+        ).length
+      : 0;
 
   const optionLabel = (id: string) =>
     question.options.find((option) => option.id === id)?.text ?? id;
@@ -102,6 +121,18 @@ export function FeedbackCard({
         <p className="mb-3 text-xs font-semibold text-emerald-700">
           Skor akhir tetap dihitung dari percobaan pertama, tetapi pemahamanmu
           sudah meningkat.
+        </p>
+      )}
+
+      {!isCorrect && question.type === "sata" && (
+        <p className="mb-3 text-xs font-bold text-slate-700 bg-white/80 rounded-lg px-2.5 py-1.5 border border-rose-200 inline-block">
+          Ketepatan pilihan: {sataSelectedCorrectCount} dari {correctIds.length} opsi benar terpilih
+        </p>
+      )}
+
+      {!isCorrect && question.type === "matching" && matchingTotalPairs > 0 && (
+        <p className="mb-3 text-xs font-bold text-slate-700 bg-white/80 rounded-lg px-2.5 py-1.5 border border-rose-200 inline-block">
+          Ketepatan pasangan: {matchingCorrectCount} dari {matchingTotalPairs} pasangan sesuai
         </p>
       )}
 
@@ -165,6 +196,29 @@ export function FeedbackCard({
             </p>
           </div>
 
+          {!isCorrect && missedCorrectIds.length > 0 && (
+            <div className="mt-3 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 space-y-2">
+              <p className="text-xs font-black text-amber-800 uppercase tracking-wider">
+                Opsi benar yang terlewat:
+              </p>
+              {missedCorrectIds.map((id) => (
+                <div
+                  key={id}
+                  className="rounded-lg border border-amber-200 bg-white p-2.5"
+                >
+                  <p className="text-[11px] font-black text-slate-800 uppercase tracking-wide mb-0.5">
+                    {`${getDisplayLetter(id)}. ${optionLabel(id)}`}
+                  </p>
+                  {question.correctOptionRationales?.[id] && (
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      {question.correctOptionRationales[id]}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+
           {!isCorrect && wrongExplanationEntries.length > 0 && (
             <details className="mt-3 group rounded-xl border-2 border-slate-200 bg-white overflow-hidden">
               <summary className="cursor-pointer list-none px-3 py-2.5 text-xs font-black text-slate-700 hover:bg-slate-50 flex items-center justify-between gap-2 min-h-[44px]">
@@ -208,7 +262,11 @@ export function FeedbackCard({
           onClick={() => onFocusPhase(focusPhaseId)}
           className="mt-3 flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 underline underline-offset-2 transition-colors"
         >
-          {focusPhaseId === "Model Selection" ? "Lihat komparasi model" : "Lihat materi fase ini"}
+          {focusPhaseId === "Model Selection"
+            ? "Lihat komparasi model"
+            : focusPhaseId === "Roles & Collaboration"
+              ? "Lihat Peran & Tim di Roadmap"
+              : "Lihat materi fase ini"}
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       )}

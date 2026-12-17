@@ -26,7 +26,7 @@ import {
 import {
   calculateCompetencyScores,
   getWeakCompetencies,
-  COMPETENCY_PHASE_SUGGESTION,
+  getRecommendedPhaseForCompetency,
 } from "../../utils/competencyMapping";
 import {
   getLatestQuizReflection,
@@ -87,6 +87,8 @@ interface SummaryScreenProps {
   onFocusPhase?: (phaseId: string) => void;
   /** "pre-assessment" bila kuis diikuti tanpa semua 7 fase ditandai paham. */
   mode?: "normal" | "pre-assessment";
+  quizPackage?: "full" | "express" | "review";
+  onStartFull?: () => void;
 }
 
 interface PhaseMastery {
@@ -105,6 +107,8 @@ export function SummaryScreen({
   onRetry,
   onFocusPhase,
   mode,
+  quizPackage = "full",
+  onStartFull,
 }: SummaryScreenProps) {
   const correct = answers.filter((a) => a.isCorrect).length;
   // Hindari division-by-zero jika answers kosong (defensif)
@@ -236,6 +240,28 @@ export function SummaryScreen({
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 0.35 }}
     >
+      {quizPackage === "express" && (
+        <div className="mb-6 rounded-xl border-2 border-slate-900 bg-brand-yellow/25 p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-black text-slate-900 uppercase tracking-wider mb-1">
+              Hasil Kuis Cepat (7 Soal)
+            </p>
+            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              Skor ini belum memperbarui rekor skor tertinggi utama. Jika sudah siap, coba Tantangan Lengkap (20 soal) untuk membuka analisis penuh Skill Wheel dan Lencana Utama.
+            </p>
+          </div>
+          {onStartFull && (
+            <button
+              type="button"
+              onClick={onStartFull}
+              className="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border-2 border-brand-dark bg-brand-dark text-brand-yellow text-xs font-black hover:shadow-neo-sm transition-all min-h-[44px] cursor-pointer"
+            >
+              Coba Tantangan 20 Soal
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Score ring */}
       <div className="flex flex-col items-center mb-8">
         <div className="relative w-36 h-36 mb-4">
@@ -497,7 +523,7 @@ export function SummaryScreen({
                 <div className="space-y-1.5">
                   {weakCompetencies.map((item) => {
                     const suggestedPhase =
-                      COMPETENCY_PHASE_SUGGESTION[item.key];
+                      getRecommendedPhaseForCompetency(item.key, answers);
                     return (
                       <div
                         key={item.key}

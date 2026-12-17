@@ -4,6 +4,7 @@ import {
   calculateCompetencyScores,
   getCompetencyForQuestion,
   getWeakCompetencies,
+  getRecommendedPhaseForCompetency,
 } from "./competencyMapping";
 import type { AnswerRecord } from "./scoreBadge";
 
@@ -45,13 +46,13 @@ describe("competencyMapping", () => {
   });
 
   it("menghitung akurasi per kompetensi dari jawaban", () => {
-    // Soal 1, 3, 12, 18 semuanya berkompetensi requirements.
+    // Soal 1, 3, 12 berkompetensi requirements; soal 5, 18 berkompetensi design.
     const scores = calculateCompetencyScores([
       answer(1, true),
       answer(3, false),
       answer(12, true),
-      answer(18, false),
       answer(5, true), // design
+      answer(18, false), // design
       answer(7, true), // qa
       answer(7, false), // qa
       answer(2, true), // pm
@@ -60,8 +61,8 @@ describe("competencyMapping", () => {
 
     const byKey = Object.fromEntries(scores.map((score) => [score.key, score]));
 
-    expect(byKey.requirements).toMatchObject({ correct: 2, total: 4, pct: 50 });
-    expect(byKey.design).toMatchObject({ correct: 1, total: 1, pct: 100 });
+    expect(byKey.requirements).toMatchObject({ correct: 2, total: 3, pct: 67 });
+    expect(byKey.design).toMatchObject({ correct: 1, total: 2, pct: 50 });
     expect(byKey.qa).toMatchObject({ correct: 1, total: 2, pct: 50 });
     expect(byKey.pm).toMatchObject({ correct: 1, total: 1, pct: 100 });
     expect(byKey.documentation).toMatchObject({ correct: 1, total: 1, pct: 100 });
@@ -99,5 +100,19 @@ describe("competencyMapping", () => {
       "requirements",
     ]);
     expect(getWeakCompetencies(scores, 40)).toHaveLength(0);
+  });
+
+  it("getRecommendedPhaseForCompetency memilih fase aktual dari jawaban salah", () => {
+    // Soal 14 berkompetensi documentation di fase analysis (bukan maintenance).
+    const phase = getRecommendedPhaseForCompetency("documentation", [
+      answer(14, false),
+    ]);
+    expect(phase).toBe("analysis");
+  });
+
+  it("getRecommendedPhaseForCompetency memakai peta statis sebagai cadangan jika tidak ada jawaban salah SDLC", () => {
+    // Soal 16 berfase "Roles & Collaboration" (non-SDLC), sehingga jatuh ke cadangan pm -> planning.
+    expect(getRecommendedPhaseForCompetency("pm", [answer(16, false)])).toBe("planning");
+    expect(getRecommendedPhaseForCompetency("documentation", [])).toBe("maintenance");
   });
 });

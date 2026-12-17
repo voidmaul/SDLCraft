@@ -6,12 +6,12 @@ import {
   Trophy,
   AlertCircle,
   ArrowLeft,
-  ArrowRight,
   User,
   RotateCcw,
 } from "lucide-react";
 import {
   quizQuestions,
+  EXPRESS_QUIZ_QUESTION_IDS,
   getQuizPhaseLabel,
   getCorrectOptionIds,
   evaluateQuizAnswer,
@@ -86,6 +86,7 @@ export default function QuizSection({
     answers,
     streak,
     mode,
+    quizPackage,
     questionOrder,
   } = state;
 
@@ -192,6 +193,7 @@ export default function QuizSection({
   // Simpan skor terbaik saat mencapai layar hasil.
   useEffect(() => {
     if (quizState !== "summary" || answers.length === 0) return;
+    if (quizPackage !== "full") return;
     const correct = answers.filter((a) => a.isCorrect).length;
     const score = Math.round((correct / answers.length) * 100);
     const nextBest = bestScore === null ? score : Math.max(bestScore, score);
@@ -203,7 +205,7 @@ export default function QuizSection({
         // ignore storage errors
       }
     }
-  }, [quizState, answers, bestScore]);
+  }, [quizState, answers, bestScore, quizPackage]);
 
   useEffect(() => {
     if (quizState === "summary" && answers.length > 0) {
@@ -222,12 +224,13 @@ export default function QuizSection({
   const beginQuiz = (
     order: number[],
     quizMode: "normal" | "pre-assessment" = "normal",
+    pkg: "full" | "express" | "review" = "full",
   ) => {
     setSolutionRevealed(false);
     setShowPrerequisitePrompt(false);
     setViewingSavedSummary(false);
     const seed = Math.floor(Math.random() * 2147483646) + 1;
-    dispatch({ type: "START", mode: quizMode, order, seed });
+    dispatch({ type: "START", mode: quizMode, quizPackage: pkg, order, seed });
   };
 
   const handleStart = () => {
@@ -238,12 +241,16 @@ export default function QuizSection({
       setShowPrerequisitePrompt(true);
       return;
     }
-    beginQuiz(quizQuestions.map((question) => question.id));
+    beginQuiz(quizQuestions.map((question) => question.id), "normal", "full");
+  };
+
+  const handleStartExpress = () => {
+    beginQuiz([...EXPRESS_QUIZ_QUESTION_IDS], "normal", "express");
   };
 
   const handleStartPractice = () => {
     if (reviewQuestionIds.length === 0) return;
-    beginQuiz(reviewQuestionIds);
+    beginQuiz(reviewQuestionIds, "normal", "review");
   };
 
   const handleContinueAsPreAssessment = () => {
@@ -611,18 +618,58 @@ export default function QuizSection({
                   </div>
                 </div>
 
-                {/* Action buttons: stacked on mobile, wrapped row with consistent gap on desktop */}
-                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3">
+                {/* Dua Pilihan Paket Kuis */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-w-2xl mx-auto mb-5 text-left">
+                  <button
+                    type="button"
+                    onClick={handleStartExpress}
+                    className="group flex flex-col justify-between gap-3 p-4 rounded-xl border-2 border-slate-900 bg-white hover:shadow-neo-sm transition-all min-h-[44px] text-left cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-black uppercase tracking-wider text-slate-900">
+                          Kuis Cepat • Explorer
+                        </span>
+                        <span className="whitespace-nowrap flex-shrink-0 text-[10px] font-black px-2 py-0.5 rounded-md border border-slate-900 bg-slate-100 text-slate-800">
+                          {EXPRESS_QUIZ_QUESTION_IDS.length} Soal • ~5 mnt
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        1 soal per fase SDLC untuk uji pemahaman ringkas.
+                      </p>
+                    </div>
+                    <span className="text-xs font-black text-slate-900 group-hover:underline underline-offset-2">
+                      Mulai Kuis Cepat →
+                    </span>
+                  </button>
+
                   <m.button
                     type="submit"
                     whileHover={{ y: -2, boxShadow: "6px 6px 0px #FFC908" }}
                     whileTap={{ y: 1 }}
-                    className="flex items-center justify-center gap-2 w-full sm:w-auto px-7 py-3.5 font-black text-sm rounded-xl border-2 shadow-neo transition-all bg-brand-dark text-brand-yellow border-brand-dark cursor-pointer min-h-[44px]"
+                    className="group flex flex-col justify-between gap-3 p-4 rounded-xl border-2 border-brand-dark bg-brand-dark text-brand-yellow shadow-neo transition-all min-h-[44px] text-left cursor-pointer"
                   >
-                    Kuis Lengkap ({quizQuestions.length} Soal)
-                    <ArrowRight className="w-5 h-5" />
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-black uppercase tracking-wider">
+                          Tantangan Lengkap
+                        </span>
+                        <span className="whitespace-nowrap flex-shrink-0 text-[10px] font-black px-2 py-0.5 rounded-md bg-brand-yellow text-brand-dark">
+                          {quizQuestions.length} Soal • ~15 mnt
+                        </span>
+                      </div>
+                      <p className="text-xs text-amber-100 leading-relaxed">
+                        Membuka analisis penuh Skill Wheel 5 Kompetensi &amp; rekor Lencana Utama.
+                      </p>
+                    </div>
+                    <span className="text-xs font-black text-brand-yellow group-hover:underline underline-offset-2">
+                      Mulai Tantangan Lengkap →
+                    </span>
                   </m.button>
+                </div>
 
+                {/* Action buttons tambahan */}
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 max-w-2xl mx-auto">
                   {reviewQuestionIds.length > 0 && (
                     <button
                       type="button"
@@ -905,6 +952,8 @@ export default function QuizSection({
                 onRetry={handleRetry}
                 onFocusPhase={onFocusPhase}
                 mode={mode}
+                quizPackage={quizState === "summary" ? quizPackage : "full"}
+                onStartFull={handleStart}
               />
             </div>
           )}
