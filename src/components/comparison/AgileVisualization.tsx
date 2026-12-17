@@ -18,7 +18,7 @@ export function AgileVisualization() {
         className="w-full max-w-[260px] mx-auto block"
         style={{ overflow: "visible" }}
         role="img"
-        aria-label="Diagram siklus sprint berputar yang mencakup Planning, Daily Scrum, Review, Retrospective, Product Backlog, dan Execution"
+        aria-label="Diagram siklus sprint berputar searah jarum jam yang mencakup Product Backlog, Sprint Planning, Sprint Execution, Daily Scrum, Sprint Review, dan Sprint Retrospective"
       >
         <title>Siklus Sprint Agile Scrum</title>
         {/* Dashed orbit ring */}

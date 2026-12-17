@@ -92,7 +92,7 @@ export const sdlcPhases: SdlcPhase[] = [
       {
         title: "Design Thinking Facilitator",
         description:
-          "Mempraktikkan empatasi pengguna dan bengkel pemecahan masalah kreatif agar solusi fintech memenuhi kebutuhan nyata pekerja gig.",
+          "Mempraktikkan empati pengguna dan bengkel pemecahan masalah kreatif agar solusi digital memenuhi kebutuhan nyata pengguna.",
       },
     ],
     artifacts: {
@@ -124,7 +124,7 @@ export const sdlcPhases: SdlcPhase[] = [
       executiveSummary:
         "Startup fintech DanaCepat meluncurkan aplikasi pinjaman online untuk pekerja gig. Tim menyusun Project Charter dan studi kelayakan TELOS yang menunjukkan ROI positif dalam 14 bulan, lalu mendapatkan go decision dari steering committee sebelum pengembangan dimulai.",
       description:
-        "DanaCepat adalah startup fintech yang ingin meluncurkan aplikasi pinjaman online khusus untuk pekerja gig yang sulit mendapat kredit konvensional karena tidak memiliki slip gaji. Fase Planning dimulai dengan Business Analyst dan Project Manager wawancarai 30 pekerja gabungan, mitra pembiayaan, serta tim hukum untuk memetakan pain point dan persyaratan regulasi OJK. Temuan utama adalah kebutuhan model scoring alternatif berdasarkan data transaksi dompet digital, bukan slip gaji konvensional. Tim kemudian menyusun Business Case yang membandingkan tiga opsi: bekerja sama dengan bank mitra, membangun scoring kredit sendiri, atau membeli solusi white-label. Studi kelayakan TELOS dijalankan: dari sisi teknis, butuh integrasi API core banking, verifikasi identitas elektronik, dan infrastruktur cloud yang scalable; dari sisi ekonomi, investasi Rp2,1 miliar dengan proyeksi pendapatan bunga dan fee administrasi menghasilkan ROI positif dalam 14 bulan; dari sisi operasional, kesiapan tim customer support dan kepatuhan AML/PPKATS diverifikasi. Project Charter mencakup ruang lingkup, milestone 12 bulan, RACI Matrix, serta Risk Register awal yang mencatat risiko regulator, default pinjaman, dan kebocoran data. KPI ditetapkan berupa penyaluran dana Rp50 miliar dalam setahun pertama dan rasio NPL di bawah 5%. Gantt Chart 12 bulan disetujui steering committee, anggaran fase awal dikunci, dan go decision diberikan sebelum tim melanjutkan ke analisis kebutuhan detail dan pengembangan model scoring.",
+        "DanaCepat adalah startup fintech yang ingin meluncurkan aplikasi pinjaman online khusus untuk pekerja gig yang sulit mendapat kredit konvensional karena tidak memiliki slip gaji. Fase Planning dimulai dengan Business Analyst dan Project Manager mewawancarai 30 pekerja gig, mitra pembiayaan, serta tim hukum untuk memetakan pain point dan persyaratan regulasi OJK. Temuan utama adalah kebutuhan model scoring alternatif berdasarkan data transaksi dompet digital, bukan slip gaji konvensional. Tim kemudian menyusun Business Case yang membandingkan tiga opsi: bekerja sama dengan bank mitra, membangun scoring kredit sendiri, atau membeli solusi white-label. Studi kelayakan TELOS dijalankan: dari sisi teknis, butuh integrasi API core banking, verifikasi identitas elektronik, dan infrastruktur cloud yang scalable; dari sisi ekonomi, investasi Rp2,1 miliar dengan proyeksi pendapatan bunga dan fee administrasi menghasilkan ROI positif dalam 14 bulan; dari sisi operasional, kesiapan tim customer support dan kepatuhan APU-PPT (Anti Pencucian Uang) diverifikasi. Project Charter mencakup ruang lingkup, milestone 12 bulan, RACI Matrix, serta Risk Register awal yang mencatat risiko regulator, default pinjaman, dan kebocoran data. KPI ditetapkan berupa penyaluran dana Rp50 miliar dalam setahun pertama dan rasio NPL di bawah 5%. Gantt Chart 12 bulan disetujui steering committee, anggaran fase awal dikunci, dan go decision diberikan sebelum tim melanjutkan ke analisis kebutuhan detail dan pengembangan model scoring.",
       highlight:
         "Output kunci: Project Charter, Studi Kelayakan TELOS dengan ROI positif dalam 14 bulan, dan Risk Register awal.",
       timeline: [
@@ -356,7 +356,7 @@ export const sdlcPhases: SdlcPhase[] = [
       {
         title: "Citizen Developer",
         description:
-          "Membuat alat bantu internal dan prototipa fitur dengan platform low-code untuk mempercepat kolaborasi tim non-teknis dan teknis.",
+          "Membuat alat bantu internal dan prototipe fitur dengan platform low-code untuk mempercepat kolaborasi tim non-teknis dan teknis.",
       },
     ],
     artifacts: {
@@ -534,7 +534,7 @@ export const sdlcPhases: SdlcPhase[] = [
       {
         title: "Community Manager",
         description:
-          "Mengelola feedback loop pengguna dan komunikasi rilis publik, sehingga masukan masyarakat accommodated dalam pelatihan dan helpdesk pasca-rilis.",
+          "Mengelola feedback loop pengguna dan komunikasi rilis publik, sehingga masukan pengguna diakomodasi dalam pelatihan dan helpdesk pasca-rilis.",
       },
     ],
     artifacts: {

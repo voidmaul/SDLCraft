@@ -57,16 +57,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Contoh jawaban: (1) Apakah manfaat finansial (ROI/payback period) melebihi biaya pengembangan dan operasional? (2) Apakah infrastruktur, data, dan tim tersedia secara teknis? (3) Apakah proses bisnis dan regulasi koperasi mendukung, serta siapa sponsor yang menyetujui ruang lingkup?",
     requiredConcepts: [
       {
-        label: "Kelayakan Bisnis & Finansial",
-        keywords: ["kelayakan", "feasibility", "biaya", "manfaat", "ROI", "payback", "finansial", "anggaran"],
+        label: "Kelayakan Finansial & Manfaat Bisnis",
+        keywords: ["ROI", "payback", "biaya", "anggaran", "manfaat", "finansial"],
       },
       {
-        label: "Stakeholder & Sponsor",
-        keywords: ["stakeholder", "sponsor", "direktur", "pemegang keputusan", "scope", "ruang lingkup", "persetujuan"],
+        label: "Kesiapan Teknis, Infrastruktur & Tim",
+        keywords: ["teknis", "infrastruktur", "data", "tim", "tersedia"],
       },
       {
-        label: "TELOS & Infrastruktur",
-        keywords: ["TELOS", "teknis", "ekonomis", "hukum", "operasional", "jadwal", "infrastruktur", "tim"],
+        label: "Proses Bisnis, Regulasi & Sponsor",
+        keywords: ["proses bisnis", "regulasi", "sponsor", "ruang lingkup", "scope", "persetujuan", "menyetujui"],
       },
     ],
   },
@@ -77,16 +77,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Dokumentasikan kedua kebutuhan di SRS sebagai konflik, catat dampak masing-masing, fasilitasi diskusi dengan sponsor, lalu sepakati solusi yang memenuhi keduanya (mis. VPN + role-based access control + audit log) dan minta sign-off.",
     requiredConcepts: [
       {
-        label: "Elicitasi Kebutuhan",
-        keywords: ["wawancara", "observasi", "FGD", "kuesioner", "kebutuhan", "stakeholder", "elicitasi"],
+        label: "Dokumentasi Konflik di SRS",
+        keywords: ["SRS", "konflik", "dokumentasikan", "kebutuhan"],
       },
       {
-        label: "Spesifikasi & Pemodelan",
-        keywords: ["SRS", "DFD", "Use Case", "spesifikasi", "pemodelan", "as-is", "to-be", "kebutuhan fungsional"],
+        label: "Analisis Dampak & Diskusi Kompromi",
+        keywords: ["dampak", "diskusi", "sponsor", "kompromi", "fasilitasi"],
       },
       {
-        label: "Validasi & Prioritas",
-        keywords: ["validasi", "MoSCoW", "prioritas", "acceptance criteria", "sign-off", "konflik", "diskusi"],
+        label: "Pengendalian Akses & Sign-off",
+        keywords: ["VPN", "role-based access control", "RBAC", "audit log", "sign-off", "pengendalian akses"],
       },
     ],
   },
@@ -97,16 +97,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Pisahkan menjadi Customers(CustomerID, Name, Email), Products(ProductID, Name, Price), Orders(OrderID, CustomerID, …), dan OrderItems(OrderID, ProductID, Quantity). Dengan OrderID sebagai PK, atribut order bergantung pada order; ketergantungan transitif ke customer/product dihapus sehingga 3NF terpenuhi.",
     requiredConcepts: [
       {
-        label: "Arsitektur & Tech Stack",
-        keywords: ["arsitektur", "monolith", "microservices", "tech stack", "SDD", "integrasi", "blueprint"],
+        label: "Pemisahan Tabel Master (Customers & Products)",
+        keywords: ["Customers", "Products", "CustomerID", "ProductID", "tabel master", "pisahkan"],
       },
       {
-        label: "Basis Data & ERD",
-        keywords: ["ERD", "normalisasi", "3NF", "basis data", "tabel", "relasi", "primary key", "foreign key"],
+        label: "Tabel Transaksi & Penghubung (Orders & OrderItems)",
+        keywords: ["Orders", "OrderItems", "OrderID", "primary key", "PK", "foreign key", "FK"],
       },
       {
-        label: "UI/UX & API",
-        keywords: ["wireframe", "mockup", "Figma", "UI/UX", "API", "OpenAPI", "prototype", "design system"],
+        label: "Penghapusan Redundansi & Kaidah 3NF",
+        keywords: ["3NF", "normalisasi", "ketergantungan transitif", "redundansi", "atribut"],
       },
     ],
   },
@@ -117,16 +117,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Buat feature branch dari develop, commit kecil dan terfokus, buka pull request, wajib minimal satu reviewer, jalankan unit test + lint + build di CI, selesaikan konflik, lalu merge setelah pipeline hijau. Main dilindungi dari commit langsung.",
     requiredConcepts: [
       {
-        label: "Version Control & Branching",
-        keywords: ["Git", "branch", "Git Flow", "repository", "commit", "merge", "pull request", "develop"],
+        label: "Isolasi Feature Branch & Proteksi Main",
+        keywords: ["feature branch", "develop", "main", "dilindungi", "commit langsung", "proteksi"],
       },
       {
-        label: "Code Review & CI/CD",
-        keywords: ["code review", "CI/CD", "pipeline", "lint", "unit test", "build", "reviewer", "pull request"],
+        label: "Peninjauan Kode (Pull Request & Reviewer)",
+        keywords: ["pull request", "PR", "reviewer", "minimal satu", "code review", "konflik"],
       },
       {
-        label: "Implementasi & Dokumentasi",
-        keywords: ["implementasi", "coding", "frontend", "backend", "JSDoc", "dokumentasi teknis", "Sprint", "fitur"],
+        label: "Pipeline CI Otomatis Sebelum Merge",
+        keywords: ["CI", "unit test", "lint", "build", "pipeline", "merge"],
       },
     ],
   },
@@ -137,16 +137,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Uji batas bawah (0), tepat di atas batas bawah (1), nilai tengah (5.000.000), tepat di batas atas (10.000.000), dan di atas batas (10.000.001). Tambahkan kasus negatif, kosong, dan non-angka.",
     requiredConcepts: [
       {
-        label: "Test Plan & Test Case",
-        keywords: ["test plan", "test case", "acceptance criteria", "use case", "skenario uji", "kasus uji"],
+        label: "Pengujian Nilai Batas Bawah",
+        keywords: ["batas bawah", "0", "1", "negatif", "-1"],
       },
       {
-        label: "Blackbox & Whitebox",
-        keywords: ["blackbox", "whitebox", "Boundary Value", "Equivalence Partitioning", "regression", "BVA"],
+        label: "Pengujian Nilai Batas Atas",
+        keywords: ["batas atas", "10.000.000", "10.000.001", "10000000", "10000001"],
       },
       {
-        label: "Bug & UAT",
-        keywords: ["bug", "defect log", "UAT", "sign-off", "QA", "pengguna akhir", "kesalahan"],
+        label: "Nilai Tengah Valid & Masukan Tidak Valid",
+        keywords: ["nilai tengah", "5.000.000", "5000000", "kosong", "null", "huruf", "non-angka"],
       },
     ],
   },
@@ -157,16 +157,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Contoh: (1) build artifact final yang sudah lulus UAT, (2) migration script teruji di staging setara produksi, (3) backup database dan rollback plan, (4) smoke test pasca-deploy, (5) monitoring/alerting aktif, (6) jadwal dan penanggung jawab rilis.",
     requiredConcepts: [
       {
-        label: "Deployment Plan & Rollback",
-        keywords: ["deployment plan", "rollback", "smoke test", "checklist", "migrasi", "data legacy", "jadwal rilis"],
+        label: "Build Artifact Lulus UAT & Staging",
+        keywords: ["build artifact", "UAT", "migration script", "staging", "produksi"],
       },
       {
-        label: "Produksi & Monitoring",
-        keywords: ["produksi", "staging", "load balancer", "monitoring", "alerting", "uptime", "jendela rilis"],
+        label: "Pengamanan Backup & Rollback Plan",
+        keywords: ["backup", "database", "basis data", "rollback", "rollback plan"],
       },
       {
-        label: "Pelatihan & Dokumentasi",
-        keywords: ["pelatihan", "user manual", "training", "end user", "dokumentasi", "helpdesk", "user manual"],
+        label: "Pemeriksaan Pasca-Rilis & Penanggung Jawab",
+        keywords: ["smoke test", "monitoring", "alerting", "jadwal", "penanggung jawab", "rilis"],
       },
     ],
   },
@@ -177,16 +177,16 @@ export const practiceByPhase: Record<SdlcPhaseId, PracticeItem> = {
       "Lakukan profiling query (EXPLAIN ANALYZE), cek full table scan dan index yang hilang, deteksi N+1 query, tinjau ukuran tabel dan partitioning, ukur dampak per query. Baru setelah data menunjukkan bottleneck non-query, pertimbangkan upgrade hardware.",
     requiredConcepts: [
       {
-        label: "Monitoring & Performa",
-        keywords: ["monitoring", "performa", "uptime", "profiling", "query", "bottleneck", "EXPLAIN", "lambat"],
+        label: "Diagnosis Eksekusi Query (Profiling)",
+        keywords: ["profiling", "EXPLAIN ANALYZE", "EXPLAIN", "query", "diagnosis"],
       },
       {
-        label: "Bug Produksi & SLA",
-        keywords: ["bug produksi", "hotfix", "SLA", "triage", "helpdesk", "patch", "kritis"],
+        label: "Pemeriksaan Penyebab Pelambatan Skema",
+        keywords: ["full table scan", "index", "N+1", "ukuran tabel", "partitioning"],
       },
       {
-        label: "Change Request & Roadmap",
-        keywords: ["change request", "CR", "roadmap", "enhancement", "versi", "prioritas", "backlog"],
+        label: "Verifikasi Bottleneck Berbasis Data",
+        keywords: ["bottleneck", "data", "upgrade hardware", "perangkat keras", "ukur dampak"],
       },
     ],
   },

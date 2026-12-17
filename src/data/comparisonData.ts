@@ -31,12 +31,12 @@ export interface AgileSprintItem {
 }
 
 export const agileSprintCycle: AgileSprintItem[] = [
+  { name: "Product\nBacklog", color: "bg-green-700 border-green-900" },
   { name: "Sprint\nPlanning", color: "bg-indigo-700 border-indigo-900" },
+  { name: "Sprint\nExecution", color: "bg-emerald-700 border-emerald-900" },
   { name: "Daily\nScrum", color: "bg-blue-700 border-blue-900" },
   { name: "Sprint\nReview", color: "bg-cyan-700 border-cyan-900" },
-  { name: "Retro-\nspective", color: "bg-teal-700 border-teal-900" },
-  { name: "Product\nBacklog", color: "bg-green-700 border-green-900" },
-  { name: "Sprint\nExecute", color: "bg-emerald-700 border-emerald-900" },
+  { name: "Sprint\nRetrospective", color: "bg-teal-700 border-teal-900" },
 ];
 
 export interface ComparisonRow {
@@ -151,8 +151,8 @@ export const matcherQuestions: MatcherQuestion[] = [
     question: "Bagaimana pola perubahan dan kesiapan dokumentasi tim?",
     weight: 3,
     options: [
-      { label: "Perubahan jarang & kontrak fixed → waterfall", value: "waterfall" },
-      { label: "Kebutuhan berubah & tim menjaga DoD terdokumentasi → agile", value: "agile" },
+      { label: "Perubahan jarang & kontrak fixed dengan dokumentasi formal di awal", value: "waterfall" },
+      { label: "Kebutuhan berubah & tim menjaga Definition of Done terdokumentasi", value: "agile" },
     ],
   },
   {

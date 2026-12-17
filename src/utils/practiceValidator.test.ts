@@ -8,6 +8,8 @@ import {
   PRACTICE_DRAFT_MIN_WORDS,
 } from "./practiceValidator";
 import { getItem, setItem, STORAGE_KEYS } from "./progressStorage";
+import { practiceByPhase } from "../data/learningOutcomes";
+import type { SdlcPhaseId } from "../data/sdlcData";
 
 // Mock localStorage untuk menguji persistensi sdlc_practice_drafts per fase.
 const originalLocalStorage = globalThis.localStorage;
@@ -183,4 +185,31 @@ describe("practiceValidator - persistensi sdlc_practice_drafts per fase", () => 
     expect(finalDrafts[phaseId]).toBe(draft);
     expect(finalDrafts.analysis).toBe("draft analysis");
   });
+});
+
+describe("practiceValidator - invarian expectedAnswer pada seluruh fase", () => {
+  const phaseIds: SdlcPhaseId[] = [
+    "planning",
+    "analysis",
+    "design",
+    "development",
+    "testing",
+    "deployment",
+    "maintenance",
+  ];
+
+  it.each(phaseIds)(
+    "fase %s: expectedAnswer menghasilkan skor >= 90, kategori Sangat Sesuai, dan missing kosong",
+    (phaseId) => {
+      const item = practiceByPhase[phaseId];
+      const result = computePracticeAccuracy(
+        item.expectedAnswer,
+        item.expectedAnswer,
+        item.requiredConcepts,
+      );
+      expect(result.score).toBeGreaterThanOrEqual(90);
+      expect(result.category).toBe("Sangat Sesuai");
+      expect(result.missing).toEqual([]);
+    },
+  );
 });

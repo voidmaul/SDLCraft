@@ -25,7 +25,7 @@ const SLIDES: Slide[] = [
   {
     id: 2,
     title: "Bedah Detail Fase (5 Tab Materi)",
-    body: "Gunakan 5 tab — Tujuan, Peran SI, Artefak, Studi Kasus, dan Latihan — untuk memahami praktik industri setiap fase secara menyeluruh.",
+    body: "Gunakan 5 tab — Tujuan, Peran & Tim, Artefak, Studi Kasus, dan Latihan — untuk memahami praktik industri setiap fase secara menyeluruh.",
     icon: BookOpen,
   },
   {

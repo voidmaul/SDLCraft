@@ -3,20 +3,20 @@ import { getScoreBadge, isPassingScore, PASS_SCORE } from "./scoreBadge";
 import { calculateModelScore, matcherQuestions } from "../data/comparisonData";
 
 describe("scoreBadge & certification tiers", () => {
-  it("Junior Analyst untuk skor < 60 (batas 59)", () => {
+  it("SDLC Explorer untuk skor < 60 (batas 59)", () => {
     [0, 40, 59].forEach((score) => {
       const badge = getScoreBadge(score);
-      expect(badge.label).toBe("Junior Analyst");
-      expect(badge.subtitle).toBe("Perlu penguatan konsep dasar");
+      expect(badge.label).toBe("SDLC Explorer");
+      expect(badge.subtitle).toBe("Fondasi awal - belum lulus");
       expect(badge.passed).toBe(false);
     });
   });
 
-  it("System Analyst belum lulus untuk skor 60–69", () => {
+  it("Junior Analyst belum lulus untuk skor 60–69", () => {
     [60, 65, 69].forEach((score) => {
       const badge = getScoreBadge(score);
-      expect(badge.label).toBe("System Analyst");
-      expect(badge.subtitle).toBe("Progres baik - belum lulus");
+      expect(badge.label).toBe("Junior Analyst");
+      expect(badge.subtitle).toBe("Hampir lulus - butuh minimal 70%");
       expect(badge.passed).toBe(false);
     });
   });
@@ -50,9 +50,9 @@ describe("scoreBadge & certification tiers", () => {
 
   it("memetakan semua batas threshold secara konsisten", () => {
     const boundaries: Array<[number, string, boolean]> = [
-      [59, "Junior Analyst", false],
-      [60, "System Analyst", false],
-      [69, "System Analyst", false],
+      [59, "SDLC Explorer", false],
+      [60, "Junior Analyst", false],
+      [69, "Junior Analyst", false],
       [70, "System Analyst · Emerging", true],
       [79, "System Analyst · Emerging", true],
       [80, "System Analyst · Proficient", true],

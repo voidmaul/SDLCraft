@@ -83,8 +83,8 @@ export function getScoreBadge(score: number): ScoreBadge {
 
   if (score >= 60) {
     return {
-      label: "System Analyst",
-      subtitle: "Progres baik - belum lulus",
+      label: "Junior Analyst",
+      subtitle: "Hampir lulus - butuh minimal 70%",
       color: "text-sky-700",
       bg: "bg-sky-50",
       border: "border-sky-900",
@@ -95,8 +95,8 @@ export function getScoreBadge(score: number): ScoreBadge {
   }
 
   return {
-    label: "Junior Analyst",
-    subtitle: "Perlu penguatan konsep dasar",
+    label: "SDLC Explorer",
+    subtitle: "Fondasi awal - belum lulus",
     color: "text-amber-700",
     bg: "bg-amber-50",
     border: "border-amber-900",

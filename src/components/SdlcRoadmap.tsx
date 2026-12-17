@@ -196,7 +196,7 @@ function DetailPanel({
     () =>
       [
         { id: "overview", label: "Tujuan", icon: BookOpen },
-        { id: "roles", label: "Peran SI", icon: Users },
+        { id: "roles", label: "Peran & Tim", icon: Users },
         { id: "artifacts", label: "Artefak", icon: FileText },
         { id: "casestudy", label: "Studi Kasus", icon: Search },
         { id: "practice", label: "Latihan", icon: Target },
@@ -206,7 +206,7 @@ function DetailPanel({
 
   const tabLabelMap: Record<DetailTab, string> = {
     overview: "Tujuan",
-    roles: "Peran SI",
+    roles: "Peran & Tim",
     artifacts: "Artefak",
     casestudy: "Studi Kasus",
     practice: "Latihan",
@@ -906,9 +906,11 @@ function DetailPanel({
                   <p className="text-sm text-slate-700 leading-relaxed mb-3">
                     {phase.practice.expectedAnswer}
                   </p>
-                  <div className="space-y-1">
+                  <div className="space-y-1.5">
                     <p className="text-[10px] font-black text-emerald-700 uppercase tracking-wider mb-0.5">
-                      Rincian konsep kunci
+                      Cakupan Poin Kunci:{" "}
+                      {accuracy ? accuracy.covered.length : 0} dari{" "}
+                      {phase.practice.requiredConcepts.length} poin terdeteksi
                     </p>
                     <p className="text-sm text-slate-700 leading-relaxed">
                       <span className="font-bold">Tercakup:</span>{" "}
@@ -917,6 +919,9 @@ function DetailPanel({
                     <p className="text-sm text-slate-700 leading-relaxed">
                       <span className="font-bold">Perlu ditambahkan:</span>{" "}
                       {missingText}
+                    </p>
+                    <p className="text-xs text-slate-600 italic pt-1">
+                      Catatan: Evaluasi ini menggunakan pencocokan kata kunci otomatis; bandingkan logika jawabanmu dengan contoh jawaban resmi di atas.
                     </p>
                   </div>
                 </m.div>

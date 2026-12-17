@@ -44,8 +44,9 @@
 Dibangun dengan arsitektur modern (React 18, TypeScript, Tailwind CSS, dan Framer Motion), platform ini menolak metode belajar hafalan pasif. Setiap pengguna diajak untuk:
 1. **Menjelajahi** 7 fase SDLC dalam kanvas interaktif dan mencatat kemajuan belajar secara mandiri.
 2. **Mensimulasikan** pemilihan model pengembangan (*Waterfall* vs *Agile Scrum*) lewat *decision matrix* diagnostik.
-3. **Menguji Logika** melalui 11 soal studi kasus ilustratif berbasis skenario industri dengan instant feedback analitis.
-4. **Mengklaim Lencana Kompetensi** yang bisa dibagikan melalui Instagram Story (rasio 9:16).
+3. **Menguji Logika** melalui 20 soal evaluasi beragam format (*single-choice*, *select-all-that-apply*, dan *matching*) berbasis skenario industri dengan *instant feedback* analitis.
+4. **Melatih Konsep & Terminologi** lewat *Practice Validator*, *Glossary Lab* berbasis *Spaced Repetition System* (SRS), *Concept Map*, dan *Skill Wheel* 5 kompetensi.
+5. **Mengklaim Lencana Kompetensi** yang bisa dibagikan melalui Instagram Story (rasio 9:16), serta mengelola ekspor-impor progres belajar lokal.
 
 ---
 
@@ -98,9 +99,11 @@ Jelajahi alur lengkap rekayasa perangkat lunak melalui visual pipeline 7 fase de
   - **Tujuan Utama (Objective)** fase.
   - **Peran Profesional Industri** yang bertanggung jawab (BA, SA, PO, QA, DevOps, DBA).
   - **Artefak Input & Output** standar industri (Project Charter, SRS, SDD, ERD, Test Scenario, Migration Script).
-  - **Studi Kasus Ilustratif** (SIMRS, E-Kampus, Marketplace UMKM, hingga Portal Layanan Publik).
+  - **Studi Kasus Ilustratif** (DanaCepat Fintech, KlinikMedika Telemedicine, PasarLokal UMKM, Edutech BelajarKita, FinPay Gateway, LogistikCepat, hingga AnalitikToko).
   - **Capaian Pembelajaran & Glosarium**: dua capaian terukur per fase beserta istilah kunci yang dipakai di fase tersebut.
-  - **Latihan Aplikasi**: satu prompt singkat per fase dengan contoh jawaban yang dapat dibuka setelah mencoba.
+  - **Latihan Aplikasi & Practice Validator**: prompt studi kasus per fase dengan validasi otomatis cakupan poin kunci (*required concepts*) dan contoh jawaban resmi.
+  - **Glossary Lab (SRS), Concept Map & Skill Wheel**: latihan kartu istilah berbasis *Spaced Repetition System*, peta keterkaitan konsep antar-fase, dan visualisasi 5 kompetensi utama.
+  - **Ekspor-Impor Progres Lokal**: cadangkan dan pulihkan progres belajar, catatan fase, draf latihan, serta riwayat kuis dalam format JSON.
 - **Navigasi Antar-Fase**: tombol *"Berikutnya"* di bawah panel detail memindahkan fokus ke fase selanjutnya tanpa menutup konteks belajar.
 
 <details>
@@ -108,13 +111,13 @@ Jelajahi alur lengkap rekayasa perangkat lunak melalui visual pipeline 7 fase de
 
 | No | Fase | Output Kunci | Contoh Studi Kasus |
 |---|---|---|---|
-| 1 | **Planning** | Project Charter, Feasibility Study, WBS | SIMRS RSU Medika Nusantara |
-| 2 | **Analysis** | SRS, Use Case, Activity Diagram | E-Kampus Universitas Digital Nusantara |
-| 3 | **Design** | SDD, ERD, Wireframe/Mockup | Marketplace UMKM Pasar Digital Lokal |
-| 4 | **Development** | Source Code, Unit Testing, CI/CD Pipeline | Presensi Digital Dinas Pendidikan Kota |
-| 5 | **Testing** | Test Case, Bug Reports, UAT Sign-off | Sistem Informasi Perpustakaan Universitas Regional |
-| 6 | **Deployment** | Release Notes, Data Migration, Parity Staging | Portal Layanan Publik Pemerintah Kabupaten |
-| 7 | **Maintenance** | Incident Log, Change Request, SLA Metric | Evaluasi SIMRS Enam Bulan Pasca Rilis |
+| 1 | **Planning** | Project Charter, Feasibility Study, WBS | DanaCepat (Fintech Pinjaman Pekerja Gig) |
+| 2 | **Analysis** | SRS, Use Case, Activity Diagram | KlinikMedika (Telemedicine & Rekam Medis) |
+| 3 | **Design** | SDD, ERD, Wireframe/Mockup | PasarLokal (Marketplace UMKM & Kurasi Produk) |
+| 4 | **Development** | Source Code, Unit Testing, CI/CD Pipeline | BelajarKita (Platform Edutech & Kelas Daring) |
+| 5 | **Testing** | Test Case, Bug Reports, UAT Sign-off | FinPay (Payment Gateway & Rekonsiliasi) |
+| 6 | **Deployment** | Release Notes, Data Migration, Parity Staging | LogistikCepat (Tracking Pengiriman Nasional) |
+| 7 | **Maintenance** | Incident Log, Change Request, SLA Metric | AnalitikToko (Optimasi Performa Laporan) |
 
 </details>
 
