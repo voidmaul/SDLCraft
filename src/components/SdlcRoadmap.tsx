@@ -187,6 +187,7 @@ function DetailPanel({
     }
   });
   const [showFullStory, setShowFullStory] = useState(false);
+  const [showWorkedExample, setShowWorkedExample] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   // Fallback agar tidak render crash jika ikon belum terdaftar di iconMap
   const Icon: React.ElementType = iconMap[phase.icon] || HelpCircle;
@@ -535,6 +536,28 @@ function DetailPanel({
         >
           {activeTab === "overview" && (
             <div className="space-y-5">
+              <div
+                className={`rounded-xl border-2 ${colors.border} ${colors.bg} p-4 shadow-neo-sm`}
+              >
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Lightbulb
+                    className={`w-4 h-4 flex-shrink-0 ${colors.accent}`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`text-[11px] font-black ${colors.accent} uppercase tracking-wider`}
+                  >
+                    Bayangkan Seperti...
+                  </span>
+                </div>
+                <p className="text-sm font-black text-slate-900 mb-1">
+                  {phase.analogy.title}
+                </p>
+                <p className="text-sm text-slate-700 leading-relaxed">
+                  {phase.analogy.scenario}
+                </p>
+              </div>
+
               <div>
                 <h4 className="text-xs font-black text-slate-700 mb-2 uppercase tracking-wider flex items-center gap-2">
                   <span
@@ -641,54 +664,180 @@ function DetailPanel({
                   </p>
                 </m.div>
               ))}
+
+              <div className="pt-2 space-y-4">
+                <div className="rounded-xl border-2 border-slate-900 bg-white p-4 shadow-neo-sm">
+                  <h4 className="text-xs font-black text-slate-900 mb-3 uppercase tracking-wider flex items-center gap-2">
+                    <Users className="w-4 h-4 text-slate-700" aria-hidden="true" />
+                    Kolaborasi & Serah-Terima Tim
+                  </h4>
+                  <ul className="space-y-2.5">
+                    {phase.careerContext.handoffs.map((handoff, i) => (
+                      <li
+                        key={i}
+                        className="rounded-lg border-2 border-slate-200 bg-slate-50 p-3 text-sm text-slate-700"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5 font-black text-xs text-slate-900 mb-1">
+                          <span>{handoff.from}</span>
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                          <span>{handoff.to}</span>
+                        </div>
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                          {handoff.deliverable}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <details className="rounded-xl border-2 border-slate-900 bg-brand-yellow/25 p-4">
+                  <summary className="text-xs font-black text-slate-900 uppercase tracking-wider cursor-pointer select-none min-h-[28px] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-slate-800 flex-shrink-0" aria-hidden="true" />
+                    Sorotan Wawancara Kerja
+                  </summary>
+                  <div className="mt-3 space-y-2.5">
+                    <div className="rounded-lg border-2 border-slate-900 bg-white p-3">
+                      <p className="text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1">
+                        Pertanyaan Umum
+                      </p>
+                      <p className="text-sm font-bold text-slate-900 leading-relaxed">
+                        {phase.careerContext.interviewQuestion}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border-2 border-slate-200 bg-white p-3">
+                      <p className="text-[11px] font-black text-slate-600 uppercase tracking-wider mb-1">
+                        Panduan Inti Jawaban
+                      </p>
+                      <p className="text-sm text-slate-700 leading-relaxed">
+                        {phase.careerContext.interviewGuide}
+                      </p>
+                    </div>
+                  </div>
+                </details>
+              </div>
             </div>
           )}
 
           {activeTab === "artifacts" && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-              <div>
-                <h4 className="text-xs font-black text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-sm bg-slate-400 inline-block" />
-                  Input Dokumen
-                </h4>
-                <ul className="space-y-2">
-                  {phase.artifacts.inputs.map((item, i) => (
-                    <li
-                      key={i}
-                      className="flex items-start gap-2 text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border-2 border-slate-200"
-                    >
-                      <ChevronRight
-                        className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-500"
-                        aria-hidden="true"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <div>
+                  <h4 className="text-xs font-black text-slate-600 mb-3 uppercase tracking-wider flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-sm bg-slate-400 inline-block" />
+                    Input Dokumen
+                  </h4>
+                  <ul className="space-y-2">
+                    {phase.artifacts.inputs.map((item, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-2 text-sm text-slate-600 bg-slate-50 rounded-lg px-3 py-2 border-2 border-slate-200"
+                      >
+                        <ChevronRight
+                          className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-slate-500"
+                          aria-hidden="true"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4
+                    className={`text-xs font-black ${colors.accent} mb-3 uppercase tracking-wider flex items-center gap-2`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-sm ${colors.solid} inline-block`}
+                    />
+                    Output Artefak
+                  </h4>
+                  <ul className="space-y-2">
+                    {phase.artifacts.outputs.map((item, i) => (
+                      <li
+                        key={i}
+                        className={`flex items-start gap-2 text-sm text-slate-700 ${colors.bg} rounded-lg px-3 py-2 border-2 ${colors.border}`}
+                      >
+                        <ChevronRight
+                          className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${colors.accent}`}
+                          aria-hidden="true"
+                        />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
+
               <div>
-                <h4
-                  className={`text-xs font-black ${colors.accent} mb-3 uppercase tracking-wider flex items-center gap-2`}
+                <button
+                  type="button"
+                  onClick={() => setShowWorkedExample((value) => !value)}
+                  aria-expanded={showWorkedExample}
+                  aria-controls={`worked-example-${phase.id}`}
+                  className="flex w-full min-h-[44px] items-center justify-between gap-2 px-4 py-3 rounded-xl border-2 border-slate-900 bg-white text-slate-900 text-xs font-black hover:shadow-neo-sm transition-all"
                 >
-                  <span
-                    className={`w-2 h-2 rounded-sm ${colors.solid} inline-block`}
+                  <span className="flex items-center gap-2">
+                    <FileText className="w-4 h-4" aria-hidden="true" />
+                    {showWorkedExample
+                      ? "Tutup Contoh Mini Artefak"
+                      : "Lihat Contoh Mini Artefak"}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-200 ${showWorkedExample ? "rotate-180" : ""}`}
+                    aria-hidden="true"
                   />
-                  Output Artefak
-                </h4>
-                <ul className="space-y-2">
-                  {phase.artifacts.outputs.map((item, i) => (
-                    <li
-                      key={i}
-                      className={`flex items-start gap-2 text-sm text-slate-700 ${colors.bg} rounded-lg px-3 py-2 border-2 ${colors.border}`}
-                    >
-                      <ChevronRight
-                        className={`w-3.5 h-3.5 mt-0.5 flex-shrink-0 ${colors.accent}`}
-                        aria-hidden="true"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                </button>
+
+                <div
+                  id={`worked-example-${phase.id}`}
+                  hidden={!showWorkedExample}
+                  className={`mt-3 rounded-xl border-2 ${colors.border} ${colors.bg} p-4 space-y-3`}
+                >
+                  <div>
+                    <span className="inline-block text-[10px] font-black uppercase tracking-wider text-slate-900 bg-brand-yellow px-2 py-0.5 rounded-md border-2 border-slate-900 mb-1.5">
+                      {phase.workedExample.artifactName}
+                    </span>
+                    <h5 className="text-sm font-black text-slate-900">
+                      {phase.workedExample.title}
+                    </h5>
+                    <p className="text-xs text-slate-600 leading-relaxed mt-1">
+                      {phase.workedExample.context}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {phase.workedExample.sections.map((section, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-lg border-2 border-slate-200 bg-white p-3"
+                      >
+                        <p className="text-xs font-black text-slate-800 mb-1.5">
+                          {section.heading}
+                        </p>
+                        {section.content && (
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                            {section.content}
+                          </p>
+                        )}
+                        {section.items && section.items.length > 0 && (
+                          <ul className="space-y-1.5">
+                            {section.items.map((item, itemIdx) => (
+                              <li
+                                key={itemIdx}
+                                className="flex items-start gap-2 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                              >
+                                <ChevronRight
+                                  className={`w-3.5 h-3.5 mt-1 flex-shrink-0 ${colors.accent}`}
+                                  aria-hidden="true"
+                                />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -805,6 +954,28 @@ function DetailPanel({
                   <p className="text-sm text-slate-700 leading-relaxed">
                     <GlossaryText text={phase.caseStudy.description} />
                   </p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border-2 border-slate-900 bg-white p-4 shadow-neo-sm">
+                <p className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-2.5 flex items-center gap-2">
+                  <Network className="w-4 h-4 text-slate-700" aria-hidden="true" />
+                  Bagaimana di Industri Lain?
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {phase.caseStudy.crossIndustryNotes.map((note, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-lg border-2 border-slate-200 bg-slate-50 p-3"
+                    >
+                      <p className="text-xs font-black text-slate-900 mb-1">
+                        {note.sector}
+                      </p>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        {note.adaptation}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

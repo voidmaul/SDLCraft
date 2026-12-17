@@ -21,6 +21,11 @@ export interface SdlcTimelineMilestone {
   milestone: string;
 }
 
+export interface SdlcCrossIndustryNote {
+  sector: string;
+  adaptation: string;
+}
+
 export interface SdlcCaseStudy {
   projectName: string;
   domainTag?: string;
@@ -28,6 +33,37 @@ export interface SdlcCaseStudy {
   description: string;
   highlight: string;
   timeline: SdlcTimelineMilestone[];
+  crossIndustryNotes: SdlcCrossIndustryNote[];
+}
+
+export interface SdlcAnalogy {
+  title: string;
+  scenario: string;
+}
+
+export interface SdlcWorkedExampleSection {
+  heading: string;
+  content?: string;
+  items?: string[];
+}
+
+export interface SdlcWorkedExample {
+  title: string;
+  artifactName: string;
+  context: string;
+  sections: SdlcWorkedExampleSection[];
+}
+
+export interface SdlcHandoff {
+  from: string;
+  to: string;
+  deliverable: string;
+}
+
+export interface SdlcCareerContext {
+  handoffs: SdlcHandoff[];
+  interviewQuestion: string;
+  interviewGuide: string;
 }
 
 export interface SdlcPhaseTheme {
@@ -55,6 +91,9 @@ export interface SdlcPhase {
   learningOutcomes: string[];
   glossary: { term: string; definition: string }[];
   practice: PracticeItem;
+  analogy: SdlcAnalogy;
+  workedExample: SdlcWorkedExample;
+  careerContext: SdlcCareerContext;
 }
 
 export const sdlcPhases: SdlcPhase[] = [
@@ -119,35 +158,98 @@ export const sdlcPhases: SdlcPhase[] = [
       "Penetapan KPI & success criteria",
     ],
     caseStudy: {
-      projectName: "Aplikasi Pinjaman Online Startup Fintech DanaCepat",
-      domainTag: "Startup Tech / Fintech",
+      projectName: "KlinikKita: Platform Layanan Klinik Terpadu",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Startup fintech DanaCepat meluncurkan aplikasi pinjaman online untuk pekerja gig. Tim menyusun Project Charter dan studi kelayakan TELOS yang menunjukkan ROI positif dalam 14 bulan, lalu mendapatkan go decision dari steering committee sebelum pengembangan dimulai.",
+        "Jaringan 12 klinik pratama menggagas platform KlinikKita untuk memangkas antrean pendaftaran manual yang mencapai 45 menit. Tim menyusun Project Charter dan studi kelayakan TELOS yang membuktikan ROI positif dalam 10 bulan, sehingga proyek mendapat lampu hijau untuk masuk ke fase analisis kebutuhan.",
       description:
-        "DanaCepat adalah startup fintech yang ingin meluncurkan aplikasi pinjaman online khusus untuk pekerja gig yang sulit mendapat kredit konvensional karena tidak memiliki slip gaji. Fase Planning dimulai dengan Business Analyst dan Project Manager mewawancarai 30 pekerja gig, mitra pembiayaan, serta tim hukum untuk memetakan pain point dan persyaratan regulasi OJK. Temuan utama adalah kebutuhan model scoring alternatif berdasarkan data transaksi dompet digital, bukan slip gaji konvensional. Tim kemudian menyusun Business Case yang membandingkan tiga opsi: bekerja sama dengan bank mitra, membangun scoring kredit sendiri, atau membeli solusi white-label. Studi kelayakan TELOS dijalankan: dari sisi teknis, butuh integrasi API core banking, verifikasi identitas elektronik, dan infrastruktur cloud yang scalable; dari sisi ekonomi, investasi Rp2,1 miliar dengan proyeksi pendapatan bunga dan fee administrasi menghasilkan ROI positif dalam 14 bulan; dari sisi operasional, kesiapan tim customer support dan kepatuhan APU-PPT (Anti Pencucian Uang) diverifikasi. Project Charter mencakup ruang lingkup, milestone 12 bulan, RACI Matrix, serta Risk Register awal yang mencatat risiko regulator, default pinjaman, dan kebocoran data. KPI ditetapkan berupa penyaluran dana Rp50 miliar dalam setahun pertama dan rasio NPL di bawah 5%. Gantt Chart 12 bulan disetujui steering committee, anggaran fase awal dikunci, dan go decision diberikan sebelum tim melanjutkan ke analisis kebutuhan detail dan pengembangan model scoring.",
+        "Jaringan 12 klinik pratama menghadapi keluhan pasien karena antrean pendaftaran manual rata-rata memakan waktu 45 menit dan berkas rekam kunjungan kertas kerap terselip saat jam sibuk. Pada fase Planning, Project Manager dan Business Analyst mengawali langkah dengan membaca Business Problem Statement dari manajemen klinik serta mewawancarai 24 pasien, 8 petugas loket, dan 6 dokter umum. Hasil wawancara menunjukkan bahwa 70 persen keterlambatan terjadi karena verifikasi data pasien lama dan pencatatan nomor antrean dilakukan berulang di loket. Tim kemudian menyusun studi kelayakan menggunakan kerangka TELOS. Secara teknis, infrastruktur cloud dan integrasi BPJS P-Care memungkinkan dengan arsitektur web responsif. Secara ekonomi, investasi awal Rp650 juta diproyeksikan mencapai titik impas dalam 10 bulan melalui efisiensi administrasi dan peningkatan kapasitas kunjungan harian sebesar 25 persen. Secara hukum dan operasional, sistem wajib menjaga kerahasiaan data medis sesuai regulasi rekam medis elektronik serta mudah dipakai petugas loket senior. Seluruh temuan dirangkum ke dalam Project Charter KlinikKita yang menetapkan ruang lingkup MVP berupa pendaftaran daring, antrean digital real-time, dan ringkasan kunjungan pasien, lengkap dengan struktur tim RACI, anggaran terkunci, jadwal induk 16 minggu, serta Risk Register awal yang mencatat risiko migrasi data. Dokumen Project Charter dan Feasibility Study ini menjadi masukan resmi bagi fase Analysis berikutnya agar seluruh tim memiliki acuan ruang lingkup yang sama.",
       highlight:
-        "Output kunci: Project Charter, Studi Kelayakan TELOS dengan ROI positif dalam 14 bulan, dan Risk Register awal.",
+        "Output kunci: Project Charter KlinikKita, Studi Kelayakan TELOS (ROI 10 bulan), dan Risk Register awal.",
       timeline: [
         {
-          stage: "Awal Proyek",
-          duration: "Minggu 1-2",
-          milestone: "Business Problem Statement dan wawancara 30 pekerja gig selesai",
+          stage: "Identifikasi Masalah",
+          duration: "Minggu 1",
+          milestone: "Wawancara 24 pasien, 8 petugas loket, dan 6 dokter selesai",
         },
         {
           stage: "Studi Kelayakan",
-          duration: "Minggu 3-5",
-          milestone: "Studi kelayakan TELOS selesai dengan ROI positif dalam 14 bulan",
+          duration: "Minggu 2-3",
+          milestone: "Analisis TELOS membuktikan ROI positif dalam 10 bulan",
         },
         {
           stage: "Go Decision",
-          duration: "Minggu 6-8",
-          milestone: "Project Charter disetujui steering committee, anggaran fase awal dikunci",
+          duration: "Minggu 4",
+          milestone: "Project Charter KlinikKita disetujui komite pengarah",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "Studi kelayakan menekankan kepatuhan regulasi OJK/BI, audit keamanan siber sejak hari pertama, dan perhitungan risiko kredit atau fraud.",
+        },
+        {
+          sector: "Layanan Pemerintah (GovTech)",
+          adaptation:
+            "Perencanaan berfokus pada keselarasan anggaran tahunan instansi, standar interoperabilitas data nasional, serta kesiapan adopsi aparatur lintas daerah.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.planning,
     glossary: glossaryByPhase.planning,
     practice: practiceByPhase.planning,
+    analogy: {
+      title: "Merencanakan Pesta Pernikahan Sebelum Sewa Gedung",
+      scenario:
+        "Sebelum memesan katering atau mencetak undangan, Anda menentukan anggaran, jumlah tamu, dan tanggal agar acara tidak membengkak di tengah jalan. Di SDLC, fase Planning memastikan proyek layak secara biaya, waktu, dan manfaat sebelum satu baris kode pun ditulis.",
+    },
+    workedExample: {
+      title: "Ringkasan Project Charter KlinikKita v1.0",
+      artifactName: "Project Charter (Dokumen Kontrak Proyek)",
+      context:
+        "Dokumen ringkas yang disetujui sponsor proyek sebagai dasar resmi memulai pengembangan platform KlinikKita.",
+      sections: [
+        {
+          heading: "Tujuan & Ruang Lingkup MVP",
+          content:
+            "Membangun modul pendaftaran pasien daring, antrean poli real-time, dan ringkasan rekam kunjungan untuk 12 klinik pratama dalam 16 minggu.",
+        },
+        {
+          heading: "Kriteria Keberhasilan (KPI)",
+          items: [
+            "Waktu tunggu pendaftaran turun dari 45 menit menjadi di bawah 10 menit.",
+            "Minimal 60% pasien melakukan check-in mandiri melalui ponsel dalam 3 bulan pertama.",
+            "Nol kehilangan data riwayat kunjungan pasien.",
+          ],
+        },
+        {
+          heading: "Batasan & Risiko Utama",
+          items: [
+            "Di luar ruang lingkup MVP: modul penagihan asuransi swasta dan apotek eksternal.",
+            "Risiko utama: resistensi petugas loket senior (mitigasi: pelatihan bertahap 2 minggu sebelum rilis).",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "Business Analyst",
+          to: "Project Manager",
+          deliverable: "Business Case & hasil studi kelayakan TELOS",
+        },
+        {
+          from: "Project Manager",
+          to: "System Analyst & Tim Analysis",
+          deliverable: "Project Charter resmi yang telah ditandatangani sponsor",
+        },
+      ],
+      interviewQuestion:
+        "Bagaimana Anda meyakinkan pemangku kepentingan ketika anggaran yang diminta tidak mencukupi seluruh fitur yang mereka inginkan?",
+      interviewGuide:
+        "Jelaskan cara memprioritaskan fitur berbasis dampak bisnis dan biaya (seperti kerangka MoSCoW), memisahkan MVP dari fase lanjutan, serta menunjukkan angka ROI yang terukur.",
+    },
   },
   {
     id: "analysis",
@@ -205,35 +307,90 @@ export const sdlcPhases: SdlcPhase[] = [
       "Prioritisasi kebutuhan (MoSCoW Method)",
     ],
     caseStudy: {
-      projectName: "Sistem Manajemen Donasi dan Program Non-Profit Yayasan Cahaya Nusantara",
-      domainTag: "Non-Profit / Sosial",
+      projectName: "KlinikKita: Spesifikasi Kebutuhan & Alur Antrean",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Yayasan Cahaya Nusantara perlu mengintegrasikan data donasi, pemberdayaan masyarakat, dan distribusi bantuan yang masih terpisah. System Analyst memimpin elicitasi dengan warga dan donatur, menghasilkan SRS yang mencakup 22 use case dan disetujui sebagai baseline pengembangan.",
+        "Berbekal Project Charter KlinikKita dari fase Planning, System Analyst memetakan alur pendaftaran pasien dari kondisi manual ke digital. Tim menghasilkan Software Requirements Specification (SRS) berisi 18 use case dan Product Backlog terukur sebagai dasar perancangan sistem.",
       description:
-        "Yayasan Cahaya Nusantara adalah organisasi non-profit yang mengelola program pemberdayaan masyarakat dan distribusi bantuan sosial di beberapa wilayah. Sekarang ini data donasi, pencatatan penerima manfaat, dan pelaporan distribusi masih dicatat secara manual di lapangan, sehingga laporan keuangan dan pertanggungjawaban kepada donatur sering terlambat. Fase Analysis dijalankan untuk menerjemahkan kebutuhan yayasan menjadi spesifikasi sistem yang dapat diuji. System Analyst memimpin sesi elicitasi dengan wawancara kepada pengurus yayasan, para donatur, relawan lapangan, serta kelompok masyarakat penerima bantuan. Serta dilakukan observasi langsung saat distribusi sembako dan pendaftaran penerima manfaat di lokasi. Tim memetakan proses bisnis As-Is menggunakan BPMN, lalu menyusun To-Be yang menghilangkan pencatatan ganda dan menambahkan validasi otomatis pada formulir penerima bantuan. Dari 40 kebutuhan awal, tim memvalidasi dan memprioritaskan menggunakan MoSCoW, menghasilkan 22 use case yang mencakup manajemen donasi, penerima manfaat, distribusi bantuan, dan pelaporan keuangan. Setiap kebutuhan diberi ID unik, aktor, prekondisi, alur utama, dan acceptance criteria yang dapat diuji bersama stakeholder. Hasilnya didokumentasikan dalam SRS yang menjadi baseline, ditandatangani oleh pengurus yayasan dan sponsor utama. Dengan baseline ini, setiap perubahan kebutuhan setelah fase berjalan harus melalui change request, sehingga tim teknis bekerja dari sumber kebenaran yang sama dan pertanggungjawaban sosial dapat diperhitungkan dengan baik. Setiap donasi dapat ditelusuri dari pemberi hingga penerima manfaat, menjamin transparansi yang diharapkan donatur.",
+        "Berangkat dari Project Charter KlinikKita yang disetujui pada fase Planning, tim Analysis bertugas menerjemahkan target pemangkasan waktu tunggu menjadi spesifikasi teknis yang tidak ambigu. System Analyst dan Business Analyst menggelar lokakarya elicitasi bersama kepala klinik, perawat triase, petugas loket, serta perwakilan pasien. Melalui observasi langsung di jam sibuk pagi, tim memetakan diagram proses As-Is yang memperlihatkan penumpukan berkas di meja pendaftaran, lalu merancang proses To-Be dengan check-in kode QR mandiri. Dari 32 permintaan fitur yang masuk, tim melakukan prioritisasi menggunakan metode MoSCoW dan menyepakati 18 use case inti untuk rilis MVP, meliputi registrasi pasien baru, verifikasi nomor BPJS, pemesanan nomor antrean poli, serta pencatatan ringkasan kunjungan oleh dokter. Setiap kebutuhan fungsional ditulis berpasangan dengan kebutuhan non-fungsional, seperti waktu respons pencarian pasien di bawah dua detik dan enkripsi data medis saat transit maupun tersimpan. Tim juga menyusun Data Flow Diagram untuk memastikan alur data pasien dari loket hingga ruang periksa tidak mengalami duplikasi. Seluruh rincian dirangkum ke dalam dokumen Software Requirements Specification (SRS) KlinikKita beserta Product Backlog berisi User Story dan Acceptance Criteria berformat Given-When-Then. Setelah ditinjau dan ditandatangani oleh perwakilan manajemen klinik, dokumen SRS ini resmi dikunci sebagai masukan utama bagi tim arsitek dan desainer pada fase Design agar perancangan teknis berjalan akurat.",
       highlight:
-        "Output kunci: SRS dengan 22 use case, DFD Level 1-2, dan sign-off pengurus yayasan serta donatur.",
+        "Output kunci: SRS KlinikKita (18 use case), Product Backlog dengan Given-When-Then, dan BPMN To-Be.",
       timeline: [
         {
           stage: "Elicitasi",
-          duration: "Minggu 1-3",
-          milestone: "Wawancara donatur, relawan, dan masyarakat penerima bantuan selesai",
+          duration: "Minggu 5",
+          milestone: "Observasi loket klinik dan pemetaan proses As-Is selesai",
         },
         {
-          stage: "Pemodelan & Validasi",
-          duration: "Minggu 4-6",
-          milestone: "BPMN As-Is dan To-Be disusun, 22 use case tervalidasi stakeholder",
+          stage: "Pemodelan",
+          duration: "Minggu 6",
+          milestone: "18 use case MVP dan kebutuhan non-fungsional terdokumentasi",
         },
         {
-          stage: "Baseline",
-          duration: "Minggu 7-8",
-          milestone: "SRS ditandatangani sebagai baseline pengembangan",
+          stage: "Sign-off SRS",
+          duration: "Minggu 7",
+          milestone: "SRS KlinikKita disetujui manajemen klinik sebagai baseline",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "Logistik & Rantai Pasok",
+          adaptation:
+            "Analisis kebutuhan berfokus pada pelacakan status barang secara luring (offline-first) di area gudang minim sinyal serta integrasi pemindai barcode.",
+        },
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "SRS wajib memuat aturan validasi kepatuhan ketat seperti batas transaksi harian, verifikasi biometrik e-KYC, dan jejak audit yang tidak dapat diubah.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.analysis,
     glossary: glossaryByPhase.analysis,
     practice: practiceByPhase.analysis,
+    analogy: {
+      title: "Mencatat Pesanan Pelanggan Restoran Sebelum Memasak",
+      scenario:
+        "Pelayan memastikan apakah pelanggan ingin pedas, tanpa kacang, atau dibungkus agar koki tidak salah masak. Di SDLC, fase Analysis memastikan seluruh kebutuhan pengguna tercatat jelas dan dapat diuji sebelum tim mulai merancang sistem.",
+    },
+    workedExample: {
+      title: "User Story: Check-In Antrean Mandiri KlinikKita",
+      artifactName: "Product Backlog Item (User Story & Acceptance Criteria)",
+      context:
+        "Salah satu cerita pengguna prioritas tinggi dari SRS KlinikKita untuk memangkas antrean loket.",
+      sections: [
+        {
+          heading: "User Story",
+          content:
+            "Sebagai pasien lama KlinikKita, saya ingin melakukan check-in antrean poli melalui ponsel sebelum tiba di klinik agar saya tidak perlu mengantre di loket pendaftaran.",
+        },
+        {
+          heading: "Acceptance Criteria (Given-When-Then)",
+          items: [
+            "Given pasien sudah terdaftar dan memiliki jadwal kunjungan hari ini, When pasien menekan tombol 'Check-In Sekarang' dalam radius 5 km dari klinik, Then sistem menerbitkan nomor antrean poli dan menampilkan estimasi waktu panggil.",
+            "Given pasien menekan tombol 'Check-In Sekarang' di luar jam operasional poli, When sistem memvalidasi jadwal dokter, Then sistem menampilkan pesan informatif jadwal buka poli berikutnya.",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "Business Analyst",
+          to: "System Analyst",
+          deliverable: "Daftar kebutuhan bisnis tervalidasi & hasil wawancara pengguna",
+        },
+        {
+          from: "System Analyst",
+          to: "Software Architect & UI/UX Designer",
+          deliverable: "Dokumen SRS resmi & Product Backlog berformat Given-When-Then",
+        },
+      ],
+      interviewQuestion:
+        "Bagaimana cara Anda memastikan kebutuhan yang ditulis tidak multitafsir bagi tim developer dan QA?",
+      interviewGuide:
+        "Tekankan penggunaan Acceptance Criteria yang terukur (seperti Given-When-Then), definisi batasan yang jelas, serta sesi review bersama antara BA, developer, dan QA sebelum sprint dimulai.",
+    },
   },
   {
     id: "design",
@@ -292,35 +449,92 @@ export const sdlcPhases: SdlcPhase[] = [
       "Penetapan standar coding & naming convention",
     ],
     caseStudy: {
-      projectName: "Platform Pemantauan Pertanian Berkelanjutan TaniLestari (Agritech)",
-      domainTag: "Lingkungan / Agritech",
+      projectName: "KlinikKita: Arsitektur Sistem, ERD 3NF, & Prototipe UI",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Perusahaan agritech TaniLestari membangun platform pemantauan lahan pertanian berkelanjutan untuk petani. Tim desain merancang ERD, UI/UX, dan API specification dengan sistem geospasial, lalu diuji ke petani sebelum coding dimulai.",
+        "Menggunakan dokumen SRS KlinikKita dari fase Analysis, tim Design merancang blueprint arsitektur, skema basis data 3NF, kontrak API, serta prototipe antarmuka. Seluruh desain diuji langsung kepada petugas loket dan pasien sebelum fase penulisan kode dimulai.",
       description:
-        "TaniLestari adalah startup agritech yang ingin membangun platform pemantauan lahan pertanian berkelanjutan untuk ribuan petani kecil. Setelah kebutuhan dianalisis, tim Design menyusun blueprint teknis yang menjadi acuan implementasi. Solution Architect memilih arsitektur modular untuk mendukung integrasi data sensor tanah, cuaca, dan citra satelit, dengan pemisahan domain katalog lahan, monitoring panen, dan rantai pasokan. Keputusan ini didokumentasikan dalam System Design Document bersama diagram deployment dan strategi skalabilitas. Database Administrator merancang ERD 24 entitas yang mendukung data spasial lahan, siklus tanam, dan riwayat panen. Normalisasi diterapkan hingga 3NF untuk menghindari redundansi data sensor yang besar, sementara tabel hasil panen dipartisi berdasarkan musim tanam. Tim UI/UX membangun design system yang ramah petani dengan ikon visual besar dan bahasa lokal, lalu membuat 60 layar mockup di Figma untuk alur petani, agronomi, dan admin. Mockup diuji melalui usability testing dengan sepuluh petani di lapangan; temuan utama adalah kerumitan input data panen, yang kemudian disederhanakan menjadi tiga langkah. API Specification ditulis dengan OpenAPI untuk setiap endpoint, mencakup skema data sensor, jadwal pengiriman, dan aturan autentikasi. Design review bersama developer menutup fase ini dengan checklist kesiapan coding, sehingga implementasi platform agritech tidak menebak keputusan arsitektur. Hasil desain ini menjadi referensi tunggal bagi tim developer selama implementasi berjalan.",
+        "Berbekal dokumen SRS KlinikKita dan Product Backlog dari fase Analysis, tim Design menerjemahkan 18 use case ke dalam rancangan teknis yang siap dibangun. Solution Architect memilih arsitektur modular monolith berbasis REST API agar pengembangan cepat namun tetap rapi memisahkan modul pasien, antrean, dan rekam kunjungan. Database Administrator merancang Entity Relationship Diagram (ERD) berisi 14 tabel yang dinormalisasi hingga bentuk normal ketiga (3NF) untuk mencegah duplikasi data dokter, poli, dan riwayat kunjungan pasien. Sementara itu, tim UI/UX merancang Design System dengan kontras warna tinggi serta ukuran tombol besar agar mudah dibaca oleh pasien lansia maupun petugas loket senior. Sebanyak 34 layar prototipe interaktif di Figma diuji melalui sesi usability testing bersama 6 pasien dan 4 petugas loket. Hasilnya menunjukkan alur pemilihan jadwal dokter perlu disederhanakan dari empat langkah menjadi dua langkah saja. Seluruh endpoint pendaftaran dan antrean juga didokumentasikan menggunakan standar OpenAPI (Swagger) lengkap dengan contoh payload JSON dan kode status galat. Pada akhir fase, tim menggelar design review bersama perwakilan developer dan QA untuk memastikan tidak ada celah arsitektur maupun ambiguitas antarmuka. Blueprint ERD 3NF, OpenAPI Contract, dan prototipe Figma ini menjadi masukan resmi bagi fase Development sehingga tim pengembang dapat langsung menulis kode aplikasi tanpa menebak keputusan desain arsitektur.",
       highlight:
-        "Output kunci: SDD, ERD 24 entitas, Figma prototype 60 screen yang diuji langsung ke petani.",
+        "Output kunci: ERD 14 tabel (3NF), OpenAPI Contract, dan prototipe Figma 34 layar teruji.",
       timeline: [
         {
-          stage: "Arsitektur & Basis Data",
-          duration: "Minggu 1-3",
-          milestone: "Arsitektur modular dan ERD 24 entitas disetujui",
+          stage: "Arsitektur & ERD",
+          duration: "Minggu 8",
+          milestone: "Arsitektur modular dan ERD 14 tabel 3NF disetujui",
         },
         {
-          stage: "Desain UI/UX & API",
-          duration: "Minggu 4-6",
-          milestone: "60 layar mockup Figma dan OpenAPI specification selesai",
+          stage: "UI/UX & Kontrak API",
+          duration: "Minggu 9",
+          milestone: "Prototipe Figma 34 layar dan OpenAPI Contract rampung",
         },
         {
-          stage: "Pengujian Desain",
-          duration: "Minggu 7-8",
-          milestone: "Usability testing dengan 10 petani, checklist kesiapan coding ditetapkan",
+          stage: "Design Review",
+          duration: "Minggu 10",
+          milestone: "Usability testing selesai dan blueprint siap dikodekan",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "Desain arsitektur memprioritaskan mekanisme idempotency pada API pembayaran agar transaksi tidak terpotong dua kali saat jaringan tidak stabil.",
+        },
+        {
+          sector: "Layanan Pemerintah (GovTech)",
+          adaptation:
+            "Perancangan antarmuka wajib memenuhi standar aksesibilitas WCAG AA agar dapat diakses penyandang disabilitas dan perangkat berspesifikasi rendah.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.design,
     glossary: glossaryByPhase.design,
     practice: practiceByPhase.design,
+    analogy: {
+      title: "Membuat Denah Rumah Sebelum Memasang Batu Bata",
+      scenario:
+        "Arsitek menggambar letak kamar, jalur pipa air, dan instalasi listrik agar tukang tidak membongkar tembok di kemudian hari. Di SDLC, fase Design menyusun denah tampilan, struktur data, dan alur sistem sebelum pemrograman dimulai.",
+    },
+    workedExample: {
+      title: "Normalisasi Tabel Kunjungan Pasien (Sebelum vs Sesudah 3NF)",
+      artifactName: "Database Schema Design (ERD 3NF)",
+      context:
+        "Contoh pemisahan tabel pada basis data KlinikKita agar nama dokter dan nama poli tidak berulang di setiap baris transaksi.",
+      sections: [
+        {
+          heading: "Sebelum Normalisasi (Masih Redundan)",
+          content:
+            "Tabel kunjungan_mentah(id_kunjungan, tanggal, nama_pasien, no_hp_pasien, nama_dokter, spesialisasi_dokter, nama_poli). Jika satu dokter melayani 100 pasien, nama dan spesialisasinya ditulis ulang 100 kali.",
+        },
+        {
+          heading: "Sesudah Normalisasi 3NF (Terpisah & Rapi)",
+          items: [
+            "pasien(id_pasien, nama_pasien, no_hp_pasien)",
+            "poli(id_poli, nama_poli)",
+            "dokter(id_dokter, nama_dokter, spesialisasi, id_poli)",
+            "kunjungan(id_kunjungan, tanggal, id_pasien, id_dokter, nomor_antrean)",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "UI/UX Designer",
+          to: "Frontend Developer",
+          deliverable: "Design System, prototipe Figma interaktif, & spesifikasi aset",
+        },
+        {
+          from: "Software Architect & DBA",
+          to: "Backend Developer",
+          deliverable: "Dokumen SDD, ERD 3NF, & kontrak OpenAPI (Swagger)",
+        },
+      ],
+      interviewQuestion:
+        "Mengapa normalisasi database hingga 3NF penting, dan kapan kita justru boleh melakukan denormalisasi?",
+      interviewGuide:
+        "Jelaskan bahwa 3NF mencegah anomali pembaruan dan duplikasi data, sedangkan denormalisasi terkontrol boleh dilakukan untuk mempercepat kueri analitik atau laporan yang sering dibaca.",
+    },
   },
   {
     id: "development",
@@ -384,35 +598,94 @@ export const sdlcPhases: SdlcPhase[] = [
       "Integrasi CI/CD pipeline otomatis",
     ],
     caseStudy: {
-      projectName: "Aplikasi Presensi Digital Dinas Pendidikan Kota",
-      domainTag: "GovTech",
+      projectName: "KlinikKita: Implementasi Kode, Git Flow, & CI/CD",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Dinas Pendidikan Kota membutuhkan sistem presensi guru terintegrasi untuk 340 sekolah. Tim enam developer menerapkan Git Flow, code review berlapis, dan CI/CD otomatis untuk menjaga kualitas setiap perubahan. Setelah empat sprint, aplikasi mencapai 1.200+ commit, cakupan unit test 85%, dan release candidate yang siap diuji.",
+        "Berpedoman pada ERD 3NF, OpenAPI Contract, dan prototipe Figma dari fase Design, empat developer membangun platform KlinikKita dalam tiga sprint. Penerapan Git Flow, code review wajib, dan unit test coverage 84% menghasilkan build release candidate yang stabil untuk fase Testing.",
       description:
-        "Dinas Pendidikan Kota mengelola 340 sekolah negeri dan membutuhkan sistem presensi guru yang terintegrasi dengan payroll serta rekap kehadiran bulanan. Setelah desain disetujui, tim berisi enam developer, satu System Analyst, dan satu DevOps Engineer mulai mengimplementasikan aplikasi web dan mobile. Pekerjaan dipecah menjadi sprint dua minggu dengan backlog yang diturunkan langsung dari SRS dan SDD. Setiap fitur dikerjakan pada feature branch yang bercabang dari develop, dengan commit kecil dan pesan yang menjelaskan konteks perubahan. Sebelum merge, setiap pull request wajib melewati code review minimal dua reviewer, serta pipeline GitHub Actions yang menjalankan lint, unit test, dan build. Aturan ini menjaga branch utama tetap stabil dan mengurangi regresi antarfitur. Developer menulis unit test untuk logika inti seperti perhitungan keterlambatan, validasi radius lokasi, dan rekap jam mengajar, dengan target cakupan minimal 80%. Integration test memverifikasi interaksi dengan layanan kepegawaian dan modul penggajian. DevOps menyiapkan tiga environment terpisah, yaitu development, staging, dan production, menggunakan container Docker agar konfigurasi konsisten. Setiap build menghasilkan image yang diberi tag versi dan disimpan di registry. System Analyst menjadi penghubung ketika muncul pertanyaan implementasi atau permintaan perubahan kecil, dan memastikan setiap penyimpangan dari spesifikasi dicatat. Pada akhir sprint, tim melakukan demo kepada Product Owner dan perwakilan dinas, lalu menerima umpan balik yang masuk ke backlog berikutnya. Setelah empat sprint, aplikasi memiliki 1.200 lebih commit terstruktur, cakupan unit test 85%, dan pipeline CI/CD yang berjalan otomatis. Fase ini ditutup dengan release candidate yang siap masuk pengujian menyeluruh.",
+        "Berangkat dari ERD 3NF, OpenAPI Contract, dan prototipe Figma yang disahkan pada fase Design, tim Development KlinikKita mulai menulis kode produksi. Empat developer (dua frontend dan dua backend) bekerja paralel dalam tiga sprint berdurasi dua minggu per sprint. Agar pekerjaan tidak saling menimpa, tim menerapkan alur percabangan Git Flow sederhana: setiap fitur baru dikerjakan di branch feature/nama-fitur dari branch develop. Sebelum kode digabungkan, developer wajib membuka Pull Request (PR) yang harus disetujui minimal satu rekan tim serta lolos pemeriksaan otomatis CI/CD berupa linter, TypeScript check, dan unit test. Tim backend membangun endpoint antrean real-time dan integrasi verifikasi BPJS sesuai kontrak OpenAPI, sedangkan tim frontend menerjemahkan prototipe Figma menjadi komponen React aksesibel yang terhubung ke API. Untuk menjaga keandalan logika bisnis seperti perhitungan nomor antrean poli dan validasi jadwal dokter, developer menulis unit test hingga mencapai cakupan 84 persen. DevOps Engineer menyiapkan lingkungan staging berbasis Docker agar hasil build setiap akhir sprint dapat langsung didemokan kepada perwakilan klinik untuk mendapatkan umpan balik cepat. Pada akhir minggu ke-13, seluruh 18 use case MVP selesai dikodekan dengan lebih dari 420 commit terstruktur dan menghasilkan Build Artifact Release Candidate v1.0-rc1 yang siap diserahkan ke tim QA pada fase Testing untuk diuji secara menyeluruh dan terstruktur sebelum dirilis.",
       highlight:
-        "Output kunci: 1.200+ commit terstruktur, unit test coverage 85%, CI/CD pipeline fully automated.",
+        "Output kunci: Build Artifact Release Candidate v1.0-rc1, 420+ commit terstruktur, dan unit test coverage 84%.",
       timeline: [
         {
-          stage: "Setup & Sprint Awal",
-          duration: "Minggu 1-2",
-          milestone: "Git Flow dan CI/CD pipeline dikonfigurasi, sprint 1 dimulai",
+          stage: "Sprint 1",
+          duration: "Minggu 11",
+          milestone: "Setup repositori Git, CI/CD pipeline, dan modul registrasi pasien",
         },
         {
-          stage: "Implementasi & Code Review",
-          duration: "Minggu 3-10",
-          milestone: "1.200+ commit, code review berlapis, unit test coverage 85%",
+          stage: "Sprint 2",
+          duration: "Minggu 12",
+          milestone: "Modul antrean poli real-time dan integrasi BPJS selesai",
         },
         {
-          stage: "Release Candidate",
-          duration: "Minggu 11-12",
-          milestone: "Release candidate siap, demo kepada Product Owner dan dinas",
+          stage: "Sprint 3",
+          duration: "Minggu 13",
+          milestone: "Modul rekam kunjungan rampung, Build Release Candidate v1.0-rc1 dirilis",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "Setiap Pull Request wajib melewati pemindaian keamanan statis (SAST) dan pemeriksaan ketergantungan pustaka sebelum diizinkan merge.",
+        },
+        {
+          sector: "E-Commerce & Ritel",
+          adaptation:
+            "Tim sering memakai feature flags agar fitur promo musiman dapat digabungkan ke branch utama lebih awal tanpa langsung aktif di produksi.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.development,
     glossary: glossaryByPhase.development,
     practice: practiceByPhase.development,
+    analogy: {
+      title: "Merakit Mobil di Lini Produksi dengan Pemeriksaan Tiap Stasiun",
+      scenario:
+        "Setiap teknisi memasang komponen sesuai cetak biru, lalu baut dan rem diperiksa sebelum mobil berpindah ke stasiun berikutnya. Di SDLC, fase Development mengubah rancangan menjadi kode nyata yang diperiksa lewat code review dan tes otomatis.",
+    },
+    workedExample: {
+      title: "Alur Percabangan Git & Syarat Pull Request KlinikKita",
+      artifactName: "Git Branching & Pull Request Policy",
+      context:
+        "Aturan standar yang dijalankan tim developer KlinikKita agar kode di branch utama selalu siap rilis.",
+      sections: [
+        {
+          heading: "Alur Percabangan (Branching)",
+          items: [
+            "main: berisi kode produksi yang sudah teruji.",
+            "develop: branch integrasi untuk fitur yang selesai diuji di staging.",
+            "feature/antrean-poli: branch kerja harian developer untuk satu fitur spesifik.",
+          ],
+        },
+        {
+          heading: "Syarat Wajib Sebelum Merge Pull Request",
+          items: [
+            "Minimal 1 persetujuan (approval) dari rekan developer melalui code review.",
+            "Pipeline CI/CD hijau: npm run lint, tsc --noEmit, dan unit test lulus 100%.",
+            "Tidak ada konflik merge dan deskripsi PR mencantumkan ID tiket fitur.",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "Backend & Frontend Developer",
+          to: "Tech Lead / Peer Reviewer",
+          deliverable: "Pull Request berisi kode fitur + unit test untuk ditinjau",
+        },
+        {
+          from: "Tim Development & DevOps",
+          to: "QA Engineer (Tim Testing)",
+          deliverable: "Build Artifact Release Candidate (v1.0-rc1) di lingkungan staging",
+        },
+      ],
+      interviewQuestion:
+        "Apa yang Anda perhatikan saat melakukan code review terhadap Pull Request rekan tim?",
+      interviewGuide:
+        "Fokus pada kebenaran logika terhadap acceptance criteria, keterbacaan kode, penanganan error atau edge case, cakupan unit test, serta tidak adanya celah keamanan, bukan sekadar gaya penulisan.",
+    },
   },
   {
     id: "testing",
@@ -470,35 +743,94 @@ export const sdlcPhases: SdlcPhase[] = [
       "Pelaksanaan UAT & pengumpulan sign-off klien",
     ],
     caseStudy: {
-      projectName: "Sistem Informasi Perpustakaan Universitas Regional",
-      domainTag: "Education",
+      projectName: "KlinikKita: Pengujian QA, Uji Beban, & UAT Klinik",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Sistem Perpustakaan Universitas Regional harus terbukti memenuhi seluruh acceptance criteria sebelum dirilis. QA menyusun 185 test case dari 28 use case dan menemukan 23 bug kritis, termasuk kesalahan kalkulasi denda dan konflik reservasi. Setelah perbaikan, regression test, performance test, dan dua iterasi UAT, sistem memperoleh sign-off dengan nol bug kritis tersisa.",
+        "Menerima Build Release Candidate v1.0-rc1 dari fase Development serta SRS dari fase Analysis, tim QA menguji KlinikKita dengan 96 test case. Sebanyak 11 bug berhasil ditemukan dan diperbaiki sebelum UAT bersama petugas klinik menghasilkan sign-off resmi.",
       description:
-        "Sistem Informasi Perpustakaan Universitas Regional melayani 25.000 mahasiswa dan menyimpan lebih dari 400.000 judul koleksi. Setelah pengembangan selesai, QA Engineer menyusun Test Plan yang memetakan setiap acceptance criteria pada SRS ke satu atau lebih skenario uji. Dari 28 use case, tim menurunkan 185 test case yang mencakup peminjaman, pengembalian, perpanjangan, denda, reservasi, dan pencarian katalog. Teknik Equivalence Partitioning dan Boundary Value Analysis digunakan untuk menguji input tanggal, jumlah pinjaman, serta nominal denda, sehingga kombinasi valid dan tidak valid terwakili tanpa menguji setiap nilai. Blackbox testing menemukan 23 bug kritis, termasuk kesalahan kalkulasi denda keterlambatan yang membuat tagihan mahasiswa terlalu besar, serta kegagalan reservasi ketika dua pengguna memilih buku yang sama pada waktu hampir bersamaan. Setiap temuan dicatat dalam defect log dengan langkah reproduksi, tingkat keparahan, prioritas, dan bukti tangkapan layar. Developer memperbaiki bug, lalu QA menjalankan regression testing untuk memastikan perbaikan tidak merusak fitur lain. Selain pengujian fungsional, tim melakukan performance testing dengan 500 pengguna simultan dan menemukan query katalog yang lambat pada pencarian kata kunci umum. Query dioptimalkan dan diuji ulang hingga waktu respons di bawah dua detik. Tahap akhir adalah User Acceptance Testing yang dilaksanakan dua iterasi bersama 15 staf perpustakaan. Staf mencoba skenario nyata, memberikan masukan tentang label tombol dan alur kerja, lalu menandatangani berita acara. Setelah seluruh bug kritis tertutup dan Test Summary Report disetujui, sistem dinyatakan layak dilanjutkan ke deployment.",
+        "Menerima Build Artifact Release Candidate v1.0-rc1 dari fase Development serta acuan Acceptance Criteria dari SRS fase Analysis, tim QA KlinikKita memulai pengujian menyeluruh di lingkungan staging. QA Engineer menyusun Test Plan berisi 96 test case menggunakan teknik Blackbox Equivalence Partitioning dan Boundary Value Analysis, misalnya menguji input NIK 16 digit, batas usia pasien, serta skenario dua pasien menekan tombol check-in pada detik yang sama. Selama eksekusi pengujian fungsional, QA menemukan 11 bug, termasuk 2 bug berstatus Critical: nomor antrean poli sempat melompat ganda saat koneksi internet klinik terputus sesaat, dan ringkasan alergi obat tidak tampil di layar dokter. Setiap temuan dicatat ke dalam Bug Report lengkap dengan langkah reproduksi, tingkat Severity, dan Priority agar tim developer segera memperbaikinya. Setelah perbaikan selesai, QA menjalankan regression testing untuk memastikan tidak ada fitur lain yang rusak, serta load testing dengan simulasi 300 pasien melakukan check-in bersamaan pada jam buka pagi. Seluruh metrik respons bertahan di bawah 1,5 detik. Pada tahap akhir, 6 petugas loket dan 4 dokter mitra mengikuti User Acceptance Testing (UAT) selama tiga hari menggunakan skenario kunjungan nyata. Setelah nol bug kritis tersisa, manajemen klinik menandatangani UAT Sign-off Report sebagai tiket masuk fase Deployment agar aplikasi dapat dirilis ke produksi dengan aman.",
       highlight:
-        "Output kunci: 185 test case, 0 bug kritis tersisa sebelum UAT sign-off, Test Summary Report disetujui stakeholder.",
+        "Output kunci: 96 test case lulus, 0 bug kritis tersisa, dan UAT Sign-off Report ditandatangani klinik.",
       timeline: [
         {
-          stage: "Penyusunan Test Plan",
-          duration: "Minggu 1-2",
-          milestone: "Test Plan memetakan acceptance criteria SRS, 185 test case disusun",
+          stage: "Test Plan & Kasus Uji",
+          duration: "Minggu 14 (Hari 1-2)",
+          milestone: "96 test case diturunkan dari Acceptance Criteria SRS KlinikKita",
         },
         {
-          stage: "Eksekusi Pengujian",
-          duration: "Minggu 3-6",
-          milestone: "Blackbox & regression testing, 23 bug kritis ditemukan dan dicatat",
+          stage: "Eksekusi & Bug Fixing",
+          duration: "Minggu 14 (Hari 3-5)",
+          milestone: "11 bug ditemukan, diperbaiki developer, dan lulus regression test",
         },
         {
-          stage: "UAT & Sign-off",
-          duration: "Minggu 7-8",
-          milestone: "Dua iterasi UAT, nol bug kritis tersisa, Test Summary Report disetujui",
+          stage: "Load Test & UAT",
+          duration: "Minggu 15 (Hari 1-3)",
+          milestone: "Uji beban 300 pengguna lulus, UAT Sign-off Report ditandatangani",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "Pengujian wajib mencakup penetration testing oleh pihak ketiga independen serta uji rekonsiliasi saldo hingga tingkat sen rupiah.",
+        },
+        {
+          sector: "Logistik & Rantai Pasok",
+          adaptation:
+            "QA melakukan pengujian lapangan di kondisi sinyal lemah dan simulasi ribuan pemindaian resi serentak saat puncak kampanye belanja.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.testing,
     glossary: glossaryByPhase.testing,
     practice: practiceByPhase.testing,
+    analogy: {
+      title: "Uji Laik Jalan Mobil Sebelum Dikirim ke Dealer",
+      scenario:
+        "Sebelum mobil dijual ke pembeli, penguji mengetes rem di jalan basah, lampu sein, hingga sabuk pengaman agar tidak ada cacat berbahaya. Di SDLC, fase Testing memastikan seluruh fitur bekerja sesuai janji dan bebas bug kritis sebelum dipakai pengguna nyata.",
+    },
+    workedExample: {
+      title: "Contoh Test Case & Bug Report KlinikKita",
+      artifactName: "Test Case & Defect Log (QA)",
+      context:
+        "Contoh nyata bagaimana QA menguji fitur check-in KlinikKita dan melaporkan temuan bug kepada developer.",
+      sections: [
+        {
+          heading: "Test Case TC-014: Check-In Antrean Poli",
+          items: [
+            "Prasyarat: Pasien terdaftar dengan jadwal Poli Umum hari ini.",
+            "Langkah: Buka menu Check-In -> Tekan 'Check-In Sekarang' -> Muat ulang halaman.",
+            "Hasil Diharapkan: Sistem menampilkan 1 nomor antrean unik (misal A-012) yang tidak berubah saat halaman dimuat ulang.",
+          ],
+        },
+        {
+          heading: "Bug Report BUG-007: Nomor Antrean Ganda Saat Offline",
+          items: [
+            "Severity: Critical | Priority: P1 (Harus diperbaiki sebelum rilis).",
+            "Deskripsi: Jika koneksi terputus tepat setelah klik Check-In lalu pengguna menekan ulang, sistem menerbitkan dua nomor antrean berbeda untuk satu pasien.",
+            "Status: Fixed & Verified di v1.0-rc2.",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "QA Engineer",
+          to: "Developer",
+          deliverable: "Bug Report lengkap dengan langkah reproduksi, Severity, & Priority",
+        },
+        {
+          from: "QA Lead & Perwakilan Klien",
+          to: "DevOps & Release Manager",
+          deliverable: "UAT Sign-off Report & Test Summary Report (lulus 0 bug kritis)",
+        },
+      ],
+      interviewQuestion:
+        "Apa perbedaan antara Severity dan Priority dalam sebuah Bug Report? Berikan contohnya.",
+      interviewGuide:
+        "Severity mengukur dampak teknis kerusakan pada sistem, sedangkan Priority mengukur urgensi bisnis untuk memperbaikinya. Contoh: salah ketik nama klinik di halaman utama memiliki Severity rendah (kosmetik) tetapi Priority tinggi (berdampak pada citra bisnis).",
+    },
   },
   {
     id: "deployment",
@@ -561,35 +893,93 @@ export const sdlcPhases: SdlcPhase[] = [
       "Aktivasi monitoring & alerting system",
     ],
     caseStudy: {
-      projectName: "Portal Layanan Publik Pemerintah Kabupaten X",
-      domainTag: "GovTech",
+      projectName: "KlinikKita: Rilis Produksi Bertahap & Pelatihan Staf",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Portal Layanan Publik Kabupaten X dirilis tanpa downtime melalui jendela rilis dini hari dan checklist deployment yang ketat. Tim memigrasikan 85.000 arsip lama, menjalankan smoke test, serta menyiapkan rollback plan sebelum mengalihkan trafik. Pasca-rilis, 120 staf dilatih dan monitoring aktif memastikan layanan stabil.",
+        "Berbekal UAT Sign-off Report dari fase Testing, tim DevOps merilis KlinikKita ke server produksi dengan strategi bertahap tanpa downtime. Sebanyak 48 petugas klinik dilatih, dan sistem monitoring aktif diserahkan ke tim operasional pada fase Maintenance.",
       description:
-        "Portal Layanan Publik Pemerintah Kabupaten X menggantikan proses pengajuan izin yang sebelumnya dilakukan melalui loket dan formulir kertas. Sistem harus tersedia bagi 120 staf kelurahan dan masyarakat luas tanpa mengganggu layanan yang sedang berjalan. Fase Deployment dimulai dengan menyusun Deployment Plan dan Rollback Plan. DevOps memilih jendela rilis Sabtu pukul 00.00 sampai 04.00 ketika trafik paling rendah, serta menyiapkan maintenance page dan kanal komunikasi darurat. Build artifact final yang telah lulus UAT dipromosikan ke staging, lalu menjalani smoke test dengan data tiruan yang menyerupai produksi. Script migrasi data diuji berulang kali untuk memindahkan 85.000 arsip permohonan lama tanpa kehilangan riwayat. Sebelum eksekusi, backup penuh dibuat dan titik pemulihan diverifikasi. Pada malam rilis, tim menjalankan checklist langkah demi langkah: menghentikan layanan lama, menjalankan migrasi, men-deploy aplikasi, mengaktifkan load balancer, dan memeriksa health endpoint. Smoke test pasca-deploy mencakup login, pengajuan izin, unggah dokumen, dan pencarian status. Karena semuanya hijau, lalu lintas pengguna dialihkan secara bertahap dan sistem lama dimatikan setelah masa observasi. Tidak ada downtime yang berarti bagi masyarakat. Setelah rilis, Business Analyst menggelar pelatihan bagi 120 staf dalam tiga sesi selama seminggu, membagikan user manual, dan membuka helpdesk. Monitoring dan alerting diaktifkan melalui dashboard serta notifikasi Telegram agar gangguan terdeteksi lebih cepat. Post-Deployment Verification Report mencatat seluruh langkah, kendala, dan tindakan perbaikan sebagai pelajaran untuk rilis berikutnya.",
+        "Berbekal UAT Sign-off Report dan Release Candidate v1.0-rc2 dari fase Testing, tim Deployment KlinikKita mengeksekusi rencana rilis ke lingkungan produksi. Sebelum menyentuh server utama, Release Manager memimpin rapat Go/No-Go bersama Tech Lead, QA Lead, dan perwakilan manajemen klinik untuk memverifikasi seluruh daftar periksa kesiapan, termasuk ketersediaan backup basis data serta skenario rollback otomatis jika terjadi galat kritis. DevOps Engineer memilih jendela rilis hari Minggu pukul 22.00 WIB saat seluruh klinik tutup, lalu memigrasikan 18.500 data master pasien lama ke skema 3NF baru dengan verifikasi checksum agar tidak ada satu pun rekam kunjungan yang terlewat. Aplikasi dirilis menggunakan strategi canary deployment: dua klinik percontohan diaktifkan lebih dulu pada Senin pagi selama dua hari, baru kemudian sepuluh klinik lainnya menyusul setelah metrik error rate tercatat nol persen. Pasca-deploy, tim menjalankan smoke test pada alur login, check-in antrean, dan penyimpanan ringkasan medis untuk memastikan seluruh layanan berjalan normal. Sementara itu, Business Analyst melatih 48 petugas loket dan perawat menggunakan panduan bergambar serta menyiapkan kanal helpdesk khusus minggu pertama agar transisi dari loket manual berjalan mulus. Seluruh catatan rilis, log konfigurasi server produksi, dan dashboard monitoring aktif menjadi masukan resmi bagi fase Maintenance guna menjaga keandalan layanan operasional seluruh klinik mitra setiap hari tanpa gangguan berarti.",
       highlight:
-        "Output kunci: Zero-downtime deployment, 120 staf terlatih, monitoring aktif dengan alerting via Telegram Bot.",
+        "Output kunci: Go/No-Go Release Checklist, zero-downtime canary deployment di 12 klinik, dan 48 staf terlatih.",
       timeline: [
         {
-          stage: "Persiapan Rilis",
-          duration: "Minggu 1-2",
-          milestone: "Deployment dan rollback plan disusun, backup verifikasi selesai",
+          stage: "Rapat Go/No-Go",
+          duration: "Minggu 15 (Hari 4)",
+          milestone: "Checklist kesiapan, backup penuh, dan rollback plan disetujui",
         },
         {
-          stage: "Eksekusi Deployment",
-          duration: "Minggu 3",
-          milestone: "Zero-downtime deployment via jendela dini hari, smoke test hijau",
+          stage: "Canary Deployment",
+          duration: "Minggu 16 (Hari 1-3)",
+          milestone: "Rilis di 2 klinik percontohan lalu diperluas ke 12 klinik",
         },
         {
-          stage: "Pelatihan & Monitoring",
-          duration: "Minggu 4-5",
-          milestone: "120 staf terlatih, monitoring dan alerting via Telegram aktif",
+          stage: "Pelatihan & Serah-Terima",
+          duration: "Minggu 16 (Hari 4-5)",
+          milestone: "48 staf klinik terlatih dan dashboard monitoring aktif",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "E-Commerce & Ritel",
+          adaptation:
+            "Rilis besar dihindari menjelang puncak kampanye tanggal kembar (code freeze) dan memakai blue-green deployment untuk pemulihan instan.",
+        },
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "Setiap perubahan produksi memerlukan persetujuan Change Advisory Board (CAB) serta pemisahan hak akses ketat antara pembuat kode dan eksekutor rilis.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.deployment,
     glossary: glossaryByPhase.deployment,
     practice: practiceByPhase.deployment,
+    analogy: {
+      title: "Pembukaan Resmi Restoran Setelah Uji Coba Dapur",
+      scenario:
+        "Sebelum pintu dibuka untuk umum, pemilik mengecek gas, kasir, dan kesiapan pelayan, lalu membuka untuk beberapa tamu dulu agar aman. Di SDLC, fase Deployment merilis aplikasi ke pengguna nyata secara bertahap dengan rencana cadangan jika terjadi gangguan.",
+    },
+    workedExample: {
+      title: "Daftar Periksa Go / No-Go Release KlinikKita v1.0",
+      artifactName: "Go/No-Go Release Checklist",
+      context:
+        "Daftar periksa terakhir yang ditinjau tim lintas peran beberapa jam sebelum aplikasi KlinikKita dibuka ke produksi.",
+      sections: [
+        {
+          heading: "Kesiapan Teknis & Keamanan",
+          items: [
+            "[GO] UAT Sign-off Report ditandatangani dan 0 bug Critical/High tersisa.",
+            "[GO] Backup penuh database produksi selesai dan teruji dapat dipulihkan (restore test).",
+            "[GO] Rollback plan otomatis siap dijalankan dalam waktu kurang dari 5 menit.",
+          ],
+        },
+        {
+          heading: "Kesiapan Operasional & Bisnis",
+          items: [
+            "[GO] 48 petugas loket dari 12 klinik telah mengikuti sesi simulasi penggunaan.",
+            "[GO] Tim on-call DevOps dan kanal helpdesk siaga selama 72 jam pertama pasca-rilis.",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "DevOps / Release Manager",
+          to: "Tim Operasional & Support",
+          deliverable: "Aplikasi aktif di produksi, Release Notes, & dashboard monitoring",
+        },
+        {
+          from: "Business Analyst",
+          to: "Pengguna Akhir (Staf Klinik)",
+          deliverable: "User Manual bergambar & sesi pelatihan operasional",
+        },
+      ],
+      interviewQuestion:
+        "Apa perbedaan strategi Blue-Green Deployment dan Canary Deployment, serta kapan Anda memilih masing-masing?",
+      interviewGuide:
+        "Blue-Green menyiapkan dua lingkungan identik untuk perpindahan trafik instan (cocok saat butuh rollback super cepat), sedangkan Canary merilis ke sebagian kecil pengguna dulu untuk memantau metrik nyata sebelum rilis penuh.",
+    },
   },
   {
     id: "maintenance",
@@ -647,35 +1037,94 @@ export const sdlcPhases: SdlcPhase[] = [
       "Perencanaan versi rilis berikutnya",
     ],
     caseStudy: {
-      projectName: "Evaluasi SIMRS RSU Medika Nusantara Enam Bulan Pasca Rilis",
-      domainTag: "Healthcare",
+      projectName: "KlinikKita: Pemeliharaan SLA, Hotfix, & Roadmap v1.1",
+      domainTag: "Healthtech • KlinikKita",
       executiveSummary:
-        "Enam bulan pasca-rilis, SIMRS RSU Medika Nusantara menangani 34 change request dengan 12 bug kritis yang semuanya selesai sesuai SLA. Tim memprioritaskan 22 enhancement untuk versi 1.1 dan mengoptimalkan query pelaporan yang melambat. Hasilnya adalah uptime 99,7% dan roadmap perbaikan berkelanjutan yang disetujui stakeholder.",
+        "Tiga bulan pasca-rilis dari fase Deployment, tim operasional memantau KlinikKita dengan uptime 99,8%. Seluruh tiket Incident diselesaikan di bawah batas SLA, sementara masukan fitur baru dari 12 klinik dirangkum menjadi Change Request untuk siklus Planning versi 1.1.",
       description:
-        "Enam bulan setelah SIMRS RSU Medika Nusantara digunakan, tim pemeliharaan menghadapi arus laporan pengguna yang terus bertambah. Support Engineer menerima tiket melalui helpdesk, melakukan triase berdasarkan dampak dan urgensi, lalu meneruskannya ke developer atau System Analyst. Service Level Agreement menetapkan bug kritis harus ditangani dalam empat jam, sedangkan permintaan perubahan non-mendesak masuk ke backlog. Dari 34 change request yang tercatat, 12 di antaranya adalah bug kritis: kegagalan cetak label farmasi, data pasien tidak tersinkron setelah pendaftaran ulang, dan antrean poli yang tidak ter-reset pada pergantian shift. Semua bug kritis diselesaikan dalam SLA melalui hotfix yang diuji di staging sebelum dirilis. Dua puluh dua permintaan lain berupa enhancement, seperti laporan pendapatan per poli, integrasi klaim asuransi, dan tampilan dashboard manajemen. System Analyst mengevaluasi dampak teknis, estimasi usaha, dan nilai bisnis setiap permintaan bersama Product Owner, lalu memprioritaskannya untuk roadmap versi 1.1. Selain penanganan tiket, tim memantau performa sistem melalui dashboard. Ditemukan modul pelaporan melambat dari tiga menit menjadi dua puluh menit setelah volume data naik. Analisis EXPLAIN ANALYZE menunjukkan full table scan pada tabel kunjungan dan indeks yang tidak terpakai. Query diperbaiki, indeks ditambahkan, dan waktu laporan kembali di bawah empat menit. Tim juga menerapkan security patching bulanan serta memperbarui dependensi yang rentan. Post-Implementation Review dilakukan setiap kuartal untuk menilai uptime, kepatuhan SLA, dan kepuasan pengguna, menghasilkan uptime 99,7% dan rencana peningkatan berkelanjutan.",
+        "Tiga bulan setelah platform KlinikKita resmi beroperasi di 12 klinik pratama pada fase Deployment, tim Maintenance menjaga keandalan sistem sekaligus menampung kebutuhan pengembangan lanjutan. Support Engineer memantau dashboard telemetri serta kanal helpdesk setiap hari untuk memilah laporan yang masuk menjadi dua kategori tegas: Incident (gangguan fungsi yang sudah ada) dan Change Request (permintaan fitur baru). Ketika terjadi satu insiden prioritas tinggi berupa kegagalan sinkronisasi status BPJS akibat pembaruan sertifikat API eksternal, tim segera mengeksekusi hotfix di staging dan merilisnya dalam waktu 2 jam 15 menit, jauh di bawah batas SLA 4 jam, lengkap dengan dokumen Root Cause Analysis. Tim juga melakukan pembaruan keamanan rutin serta mengoptimalkan indeks tabel kunjungan setelah volume data menembus 45.000 transaksi agar waktu muat laporan tetap di bawah dua detik. Di sisi lain, manajemen klinik mengajukan 9 usulan fitur baru, seperti notifikasi WhatsApp otomatis dan integrasi apotek internal. System Analyst mengevaluasi dampak teknis dan nilai bisnis usulan tersebut bersama Product Owner, lalu menyusunnya menjadi dokumen Change Request (CR) resmi untuk masuk ke siklus Planning KlinikKita versi 1.1. Dengan demikian, akhir fase Maintenance menjadi jembatan kembali menuju fase awal SDLC secara berkesinambungan demi peningkatan kualitas layanan kesehatan pasien di seluruh jaringan klinik pratama mitra kami secara berkelanjutan.",
       highlight:
-        "Output kunci: Uptime 99.7%, semua CR dikategori Critical diselesaikan dalam SLA, roadmap v1.1 disetujui.",
+        "Output kunci: Uptime 99,8%, 100% Incident selesai di bawah SLA, dan dokumen Change Request v1.1.",
       timeline: [
         {
-          stage: "Pemantauan & Triage",
-          duration: "Bulan 1-3",
-          milestone: "Helpdesk dan monitoring aktif, 34 change request dicatat",
+          stage: "Operasional & SLA",
+          duration: "Bulan 1",
+          milestone: "Monitoring aktif dan triase tiket helpdesk harian berjalan",
         },
         {
-          stage: "Penanganan Bug Kritis",
-          duration: "Bulan 4-6",
-          milestone: "12 bug kritis selesai sesuai SLA melalui hotfix staging",
+          stage: "Hotfix & Optimasi",
+          duration: "Bulan 2",
+          milestone: "Incident sinkronisasi BPJS tuntas dalam 2 jam 15 menit (SLA 4 jam)",
         },
         {
-          stage: "Roadmap v1.1",
-          duration: "Bulan 7+",
-          milestone: "22 enhancement diprioritaskan, uptime 99,7% tercapai",
+          stage: "Change Request v1.1",
+          duration: "Bulan 3",
+          milestone: "9 usulan fitur baru dirangkum menjadi CR untuk fase Planning berikutnya",
+        },
+      ],
+      crossIndustryNotes: [
+        {
+          sector: "Perbankan & Fintech",
+          adaptation:
+            "SLA insiden pembayaran sangat ketat (sering di bawah 30 menit) dan setiap gangguan wajib dilaporkan dalam Post-Incident Review ke regulator.",
+        },
+        {
+          sector: "Layanan Pemerintah (GovTech)",
+          adaptation:
+            "Pemeliharaan mencakup pembaruan rutin sesuai perubahan peraturan daerah atau kebijakan kementerian serta dukungan migrasi data antar-tahun anggaran.",
         },
       ],
     },
     learningOutcomes: learningOutcomesByPhase.maintenance,
     glossary: glossaryByPhase.maintenance,
     practice: practiceByPhase.maintenance,
+    analogy: {
+      title: "Servis Berkala Kendaraan Agar Tetap Prima di Jalan",
+      scenario:
+        "Setelah mobil dipakai setiap hari, pemilik mengganti oli secara rutin, menambal ban jika bocor di jalan, dan mempertimbangkan memasang aksesori baru. Di SDLC, fase Maintenance menjaga aplikasi tetap stabil, aman, dan terus berkembang mengikuti kebutuhan pengguna.",
+    },
+    workedExample: {
+      title: "Perbandingan Tiket Incident (SLA) vs Change Request (v1.1)",
+      artifactName: "Incident Ticket & Change Request Log",
+      context:
+        "Contoh nyata bagaimana tim Maintenance KlinikKita membedakan gangguan darurat dari permintaan fitur baru.",
+      sections: [
+        {
+          heading: "Tiket Incident: INC-104 (Ditangani Segera Sesuai SLA)",
+          items: [
+            "Masalah: Verifikasi nomor BPJS pasien gagal dengan kode galat 502 sejak pukul 08.10 WIB.",
+            "Target SLA: Maksimal 4 jam (Severity High).",
+            "Tindakan: Hotfix pembaruan sertifikat SSL API BPJS dirilis pukul 10.25 WIB, disertai Root Cause Analysis (RCA).",
+          ],
+        },
+        {
+          heading: "Change Request: CR-019 (Dijadwalkan ke Siklus Planning v1.1)",
+          items: [
+            "Permintaan: Tambahkan pengingat jadwal kontrol pasien otomatis melalui WhatsApp H-1.",
+            "Evaluasi Dampak: Membutuhkan integrasi vendor WhatsApp Business dan persetujuan anggaran baru.",
+            "Keputusan: Disetujui masuk backlog KlinikKita v1.1, bukan dikerjakan sebagai hotfix.",
+          ],
+        },
+      ],
+    },
+    careerContext: {
+      handoffs: [
+        {
+          from: "Support Engineer",
+          to: "Developer On-Call",
+          deliverable: "Tiket Incident tervalidasi lengkap dengan log galat & tingkat SLA",
+        },
+        {
+          from: "System Analyst",
+          to: "Product Manager (Siklus Planning v1.1)",
+          deliverable: "Dokumen Change Request (CR) beserta estimasi dampak teknis",
+        },
+      ],
+      interviewQuestion:
+        "Bagaimana Anda membedakan mana laporan pengguna yang harus ditangani sebagai Hotfix/Incident dan mana yang harus masuk sebagai Change Request?",
+      interviewGuide:
+        "Incident adalah penyimpangan dari perilaku sistem yang sudah disepakati (fitur rusak/down) dan harus segera dipulihkan sesuai SLA. Change Request adalah penambahan atau pengubahan cakupan di luar spesifikasi awal yang harus dievaluasi biaya dan prioritasnya.",
+    },
   },
 ];
 
