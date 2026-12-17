@@ -622,24 +622,26 @@ function Footer({ onOpenOnboarding, onOpenProgressManager }: FooterProps) {
               <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">
                 Bantuan & Progres
               </p>
-              <button
-                type="button"
-                onClick={onOpenOnboarding}
-                aria-label="Buka Panduan (tutorial FTUE)"
-                className="flex min-h-[44px] items-center gap-1.5 text-left font-bold text-slate-600 transition-colors hover:text-slate-900"
-              >
-                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                Panduan
-              </button>
-              <button
-                type="button"
-                onClick={onOpenProgressManager}
-                aria-label="Kelola Progres Belajar (ekspor/impor)"
-                className="flex min-h-[44px] items-center gap-1.5 text-left font-bold text-slate-600 transition-colors hover:text-slate-900"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Kelola Progres
-              </button>
+              <div className="flex flex-col items-start gap-2">
+                <button
+                  type="button"
+                  onClick={onOpenOnboarding}
+                  aria-label="Buka Panduan (tutorial FTUE)"
+                  className="flex items-center gap-1.5 text-left font-bold text-slate-600 transition-colors hover:text-slate-900"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Panduan
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenProgressManager}
+                  aria-label="Kelola Progres Belajar (ekspor/impor)"
+                  className="flex items-center gap-1.5 text-left font-bold text-slate-600 transition-colors hover:text-slate-900"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Kelola Progres
+                </button>
+              </div>
             </div>
             <div>
               <p className="font-black text-slate-900 mb-3 uppercase tracking-wider text-[11px]">

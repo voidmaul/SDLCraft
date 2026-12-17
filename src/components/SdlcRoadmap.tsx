@@ -747,23 +747,18 @@ function DetailPanel({
                     <p className="text-[11px] font-black text-slate-600 uppercase tracking-widest mb-3">
                       Timeline Proyek
                     </p>
-                    <div className="relative">
-                      {/* Garis pemangku vertikal untuk layout desktop */}
-                      <div
-                        className="hidden sm:block absolute left-1/2 -translate-x-1/2 top-0 bottom-0 w-px bg-slate-300"
-                        aria-hidden="true"
-                      />
+                    <div className="flex flex-col md:flex-row gap-6 md:gap-4">
                       {phase.caseStudy.timeline.map((milestone, index) => (
                         <div
                           key={milestone.stage}
-                          className="relative z-10 flex-1 sm:w-1/3 px-2 sm:px-0 flex flex-col items-center sm:items-start text-left sm:text-start"
+                          className="flex-1 px-2 flex flex-col items-center text-center"
                         >
-                          <div className="w-8 h-8 rounded-full bg-brand-yellow border-2 border-slate-900 flex items-center justify-center flex-shrink-0 shadow-neo-sm mx-auto sm:mx-0 relative">
+                          <div className="w-8 h-8 rounded-full bg-brand-yellow border-2 border-slate-900 flex items-center justify-center flex-shrink-0 shadow-neo-sm mx-auto">
                             <span className="text-[10px] font-black text-brand-dark">
                               {index + 1}
                             </span>
                           </div>
-                          <div className="mt-3 sm:mt-1 w-full">
+                          <div className="mt-2 w-full">
                             <p className="text-[10px] font-black text-slate-700 uppercase tracking-wider mb-0.5">
                               {milestone.stage}
                             </p>
